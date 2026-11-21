@@ -18,6 +18,13 @@ import {
   Heart,
   AlertCircle,
   ShieldAlert,
+  MapPin,
+  Edit3,
+  Plus,
+  Check,
+  X,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { NorthIndianChart } from './NorthIndianChart';
 import { SouthIndianChart } from './SouthIndianChart';
@@ -25,7 +32,7 @@ import { CelestialSkyMapWheel } from './CelestialSkyMapWheel';
 import { NatalZodiacWheel } from './NatalZodiacWheel';
 import { AspectStrengthTrajectoryGraph } from './AspectStrengthTrajectoryGraph';
 import { ProfileSelector } from './ProfileSelector';
-import { PlaceValue } from './PlaceOfBirthInput';
+import { PlaceOfBirthInput, PlaceValue } from './PlaceOfBirthInput';
 import { HouseCardDeck } from './HouseCardDeck';
 import { BhriguLalKitabSection } from './BhriguLalKitabSection';
 import { PlanetaryAspectsAndAlerts } from './PlanetaryAspectsAndAlerts';
@@ -59,6 +66,8 @@ import {
   deleteProfile,
   getActiveProfileId,
   setActiveProfileId,
+  getPersistedSetting,
+  setPersistedSetting,
 } from '../utils/profileStorage';
 
 interface BirthTimePredictionsTabProps {
@@ -66,6 +75,7 @@ interface BirthTimePredictionsTabProps {
   activeProfileId: string;
   onProfileChange: (id: string) => void;
   onUpdateProfiles: (updated: UserProfile[]) => void;
+  onSaveProfile?: (profile: UserProfile) => void;
   onNavigateToMonthWise?: () => void;
   onNavigateToDasha?: () => void;
 }
@@ -75,6 +85,7 @@ export function BirthTimePredictionsTab({
   activeProfileId,
   onProfileChange,
   onUpdateProfiles,
+  onSaveProfile,
   onNavigateToMonthWise,
   onNavigateToDasha
 }: BirthTimePredictionsTabProps) {
@@ -101,27 +112,55 @@ export function BirthTimePredictionsTab({
     };
   });
 
+  // Inline Profile Edit Drawer State
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [editLabel, setEditLabel] = useState(currentProfile?.label || '');
+  const [editName, setEditName] = useState(currentProfile?.name || 'Munish Sharma');
+  const [editBirthDate, setEditBirthDate] = useState(currentProfile?.birthDate || '1990-05-18');
+  const [editBirthTime, setEditBirthTime] = useState(currentProfile?.birthTime || '07:30');
+  const [editCity, setEditCity] = useState<PlaceValue>(selectedCity);
+  const [editGender, setEditGender] = useState<string>(currentProfile?.gender || 'Male');
+  const [editNotes, setEditNotes] = useState<string>(currentProfile?.notes || '');
+  const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
+
   // Sync state when profile changes
   useEffect(() => {
     if (currentProfile) {
       setName(currentProfile.name);
       setBirthDate(currentProfile.birthDate);
       setBirthTime(currentProfile.birthTime);
-      setSelectedCity({
+      const city: PlaceValue = {
         name: currentProfile.place,
         lat: currentProfile.latitude ?? 28.6139,
         lng: currentProfile.longitude ?? 77.2090,
         tz: currentProfile.timezone ?? 5.5,
-      });
+      };
+      setSelectedCity(city);
+      setEditLabel(currentProfile.label || '');
+      setEditName(currentProfile.name);
+      setEditBirthDate(currentProfile.birthDate);
+      setEditBirthTime(currentProfile.birthTime);
+      setEditCity(city);
+      setEditGender(currentProfile.gender || 'Male');
+      setEditNotes(currentProfile.notes || '');
     }
   }, [currentProfile]);
 
   const [selectedHouse, setSelectedHouse] = useState<HouseInfo | null>(null);
   const [selectedHouseNumber, setSelectedHouseNumber] = useState<number>(1);
-  const [birthChartLayout, setBirthChartLayout] = useState<'north' | 'south' | 'wheel'>('north');
+
+  const [birthChartLayout, setBirthChartLayoutState] = useState<'north' | 'south' | 'wheel'>(() =>
+    getPersistedSetting<'north' | 'south' | 'wheel'>('birth_chart_layout', 'north')
+  );
+  const setBirthChartLayout = (layout: 'north' | 'south' | 'wheel') => {
+    setBirthChartLayoutState(layout);
+    setPersistedSetting('birth_chart_layout', layout);
+  };
+
   const [houseDomainFilter, setHouseDomainFilter] = useState<string>('ALL');
   const [shadbalaSubTab, setShadbalaSubTab] = useState<string>('chart');
-  const [activeBirthSectionTab, setActiveBirthSectionTab] = useState<
+
+  const [activeBirthSectionTab, setActiveBirthSectionTabState] = useState<
     | 'kundali'
     | 'moon-sign'
     | 'aspects'
@@ -135,7 +174,13 @@ export function BirthTimePredictionsTab({
     | 'sarva-bhavas'
     | 'daily-moon'
     | 'dasha-timing'
-  >('kundali');
+  >(() =>
+    getPersistedSetting<any>('birth_section_tab', 'kundali')
+  );
+  const setActiveBirthSectionTab = (tab: any) => {
+    setActiveBirthSectionTabState(tab);
+    setPersistedSetting('birth_section_tab', tab);
+  };
 
   // AI Birth Reading state
   const [isLoadingAi, setIsLoadingAi] = useState(false);
@@ -220,10 +265,59 @@ export function BirthTimePredictionsTab({
 
   const handleSaveProfile = (profileToSave: UserProfile) => {
     const updated = upsertProfile(profileToSave);
-    onUpdateProfiles(updated);
-    if (profileToSave.id === activeProfileId) {
-      onProfileChange(profileToSave.id);
+    if (onSaveProfile) {
+      onSaveProfile(profileToSave);
+    } else {
+      onUpdateProfiles(updated);
+      if (profileToSave.id === activeProfileId) {
+        onProfileChange(profileToSave.id);
+      }
     }
+    setSaveSuccessMsg(`Profile "${profileToSave.name}" details and location saved.`);
+    setTimeout(() => setSaveSuccessMsg(null), 4000);
+  };
+
+  const handleSaveInlineProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editName.trim()) return;
+    const updatedProfile: UserProfile = {
+      id: currentProfile.id,
+      label: editLabel.trim(),
+      name: editName.trim(),
+      birthDate: editBirthDate,
+      birthTime: editBirthTime,
+      place: editCity.name,
+      latitude: editCity.lat,
+      longitude: editCity.lng,
+      timezone: editCity.tz,
+      gender: editGender,
+      notes: editNotes.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    handleSaveProfile(updatedProfile);
+    setIsEditingProfile(false);
+  };
+
+  const handleCreateNewProfile = () => {
+    const newIndex = profiles.length + 1;
+    const newId = `profile-${Date.now()}`;
+    const newProfile: UserProfile = {
+      id: newId,
+      label: `Profile ${newIndex}`,
+      name: `Seeker ${newIndex}`,
+      birthDate: '1995-01-01',
+      birthTime: '12:00',
+      place: POPULAR_CITIES[0]?.name || 'New Delhi, India',
+      latitude: POPULAR_CITIES[0]?.lat ?? 28.6139,
+      longitude: POPULAR_CITIES[0]?.lng ?? 77.2090,
+      timezone: POPULAR_CITIES[0]?.tz ?? 5.5,
+      gender: 'Male',
+      notes: '',
+      updatedAt: new Date().toISOString(),
+    };
+    handleSaveProfile(newProfile);
+    onProfileChange(newId);
+    setIsEditingProfile(true);
   };
 
   const handleDeleteProfile = (id: string) => {
@@ -349,6 +443,309 @@ export function BirthTimePredictionsTab({
         <div className="hidden md:flex items-center space-x-2 text-[12px] font-bold text-amber-900 bg-amber-100/60 border border-amber-200 px-2.5 py-1 rounded-md shrink-0">
           <span>Shubh Muhurta &amp; Sidereal Lahiri</span>
         </div>
+      </div>
+
+      {/* SAVE CONFIRMATION ALERT (IF JUST SAVED) */}
+      {saveSuccessMsg && (
+        <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-3 py-1.5 rounded-lg flex items-center justify-between text-[12px] shadow-3xs animate-in fade-in">
+          <div className="flex items-center space-x-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-semibold">{saveSuccessMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSaveSuccessMsg(null)}
+            className="text-emerald-700 hover:text-emerald-950 font-bold"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* ACTIVE SEEKER PROFILE & BIRTH LOCATION MANAGEMENT BANNER */}
+      <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-amber-200/90 p-2.5 shadow-3xs space-y-2">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2.5 border-b border-stone-100 pb-2">
+          {/* Seeker Identity & Birth Coordinates Info */}
+          <div className="flex items-center space-x-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-amber-100 border border-amber-300 text-amber-900 flex items-center justify-center font-vedic font-black text-[15px] shrink-0 shadow-2xs">
+              {currentProfile?.name ? currentProfile.name.charAt(0).toUpperCase() : 'ॐ'}
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center space-x-1.5 flex-wrap">
+                <span className="font-vedic font-black text-stone-950 text-[15px] sm:text-[16px] truncate leading-tight">
+                  {currentProfile?.name || 'Munish Sharma'}
+                </span>
+                {currentProfile?.label && (
+                  <span className="px-1.5 py-0.25 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 uppercase tracking-wide">
+                    {currentProfile.label}
+                  </span>
+                )}
+                <span className="text-[11px] text-stone-500 font-semibold">
+                  • {currentProfile?.birthDate} ({currentProfile?.birthTime})
+                </span>
+              </div>
+              <div className="flex items-center space-x-1 text-[11.5px] text-stone-600 truncate mt-0.5">
+                <MapPin className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <span className="font-medium text-stone-800">{currentProfile?.place || selectedCity.name}</span>
+                <span className="text-stone-400">|</span>
+                <span className="text-stone-500">
+                  {selectedCity.lat.toFixed(2)}°N, {selectedCity.lng.toFixed(2)}°E (TZ +{selectedCity.tz}h)
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Profile Switcher & Actions */}
+          <div className="flex items-center gap-1.5 flex-wrap w-full lg:w-auto justify-start lg:justify-end">
+            {/* Quick Profile Pills */}
+            <div className="flex items-center space-x-1 overflow-x-auto scrollbar-none py-0.5">
+              {profiles.map((p) => {
+                const isActive = p.id === activeProfileId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleSelectProfile(p)}
+                    className={`px-2 py-0.75 rounded text-[11px] font-bold transition-all cursor-pointer border shrink-0 ${
+                      isActive
+                        ? 'bg-amber-100 text-amber-950 border-amber-400 shadow-2xs ring-1 ring-amber-300'
+                        : 'bg-white text-stone-600 border-stone-200 hover:border-amber-300 hover:text-stone-900'
+                    }`}
+                  >
+                    <span>{p.name.split(' ')[0]}</span>
+                    {p.label && <span className="text-[9px] opacity-75 ml-1">({p.label})</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Add New Profile Button */}
+            <button
+              type="button"
+              onClick={handleCreateNewProfile}
+              className="px-2 py-1 rounded text-[11px] font-bold bg-white border border-stone-200 hover:border-amber-300 text-stone-700 hover:text-amber-950 flex items-center space-x-1 cursor-pointer transition-colors shrink-0"
+              title="Add New Seeker Profile"
+            >
+              <Plus className="w-3 h-3 text-amber-700" />
+              <span>New</span>
+            </button>
+
+            {/* Toggle Edit Profile & Location Form Button */}
+            <button
+              type="button"
+              onClick={() => setIsEditingProfile(!isEditingProfile)}
+              className={`px-2.5 py-1 rounded text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all shrink-0 ${
+                isEditingProfile
+                  ? 'bg-stone-900 text-white shadow-xs'
+                  : 'bg-amber-600 hover:bg-amber-700 text-white shadow-2xs'
+              }`}
+            >
+              <Edit3 className="w-3 h-3" />
+              <span>{isEditingProfile ? 'Close Editor' : 'Edit Profile & Location'}</span>
+              {isEditingProfile ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Essential Cosmic Coordinates Quick Badges */}
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-amber-950 font-bold flex items-center space-x-1">
+            <Compass className="w-3 h-3 text-amber-700" />
+            <span>Lagna (Ascendant): {VEDIC_RASIS[natalLagnaRasi - 1]?.englishName || 'Leo'} ({VEDIC_RASIS[natalLagnaRasi - 1]?.sanskritName || 'Simha'})</span>
+          </div>
+
+          <div className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200/80 text-indigo-950 font-bold flex items-center space-x-1">
+            <Moon className="w-3 h-3 text-indigo-700" />
+            <span>Chandra (Moon Sign): {VEDIC_RASIS[natalMoonRasi - 1]?.englishName || 'Leo'} ({VEDIC_RASIS[natalMoonRasi - 1]?.sanskritName || 'Simha'})</span>
+          </div>
+
+          <div className="px-2 py-0.5 rounded bg-purple-50 border border-purple-200/80 text-purple-950 font-bold flex items-center space-x-1">
+            <Sparkles className="w-3 h-3 text-purple-700" />
+            <span>Nakshatra: {natalNakshatra} (Pada {natalMoonPada})</span>
+          </div>
+
+          {vimshottariDasha?.currentLord && (
+            <div className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200/80 text-emerald-950 font-bold flex items-center space-x-1">
+              <Clock className="w-3 h-3 text-emerald-700" />
+              <span>Active Dasha: {vimshottariDasha.currentLord}</span>
+            </div>
+          )}
+
+          <div className="ml-auto text-[10.5px] text-stone-500 font-semibold flex items-center space-x-1">
+            <ShieldCheck className="w-3 h-3 text-emerald-600" />
+            <span>Persistent across reloads &amp; tabs</span>
+          </div>
+        </div>
+
+        {/* INLINE EXPANDED PROFILE & LOCATION EDITOR DRAWER */}
+        {isEditingProfile && (
+          <form
+            onSubmit={handleSaveInlineProfile}
+            className="mt-2 p-3 rounded-lg border border-amber-300 bg-gradient-to-r from-amber-50/70 via-white to-amber-50/70 space-y-2.5 animate-in fade-in"
+          >
+            <div className="flex items-center justify-between border-b border-amber-200 pb-1.5">
+              <div className="flex items-center space-x-1.5">
+                <Edit3 className="w-4 h-4 text-amber-700" />
+                <h4 className="font-vedic font-bold text-stone-900 text-[14px]">
+                  Edit Seeker Birth Profile &amp; Location
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(false)}
+                className="text-stone-500 hover:text-stone-800 text-[12px] font-bold"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <div>
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-0.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full bg-white border border-stone-300 rounded px-2 py-1 text-[13px] text-stone-900 focus:outline-none focus:border-amber-500 font-semibold"
+                  placeholder="e.g. Munish Sharma"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-0.5">
+                  Profile Label (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={editLabel}
+                  onChange={(e) => setEditLabel(e.target.value)}
+                  className="w-full bg-white border border-stone-300 rounded px-2 py-1 text-[13px] text-stone-900 focus:outline-none focus:border-amber-500"
+                  placeholder="e.g. Primary, Partner, Child"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-0.5">
+                  Date of Birth
+                </label>
+                <input
+                  type="date"
+                  value={editBirthDate}
+                  onChange={(e) => setEditBirthDate(e.target.value)}
+                  className="w-full bg-white border border-stone-300 rounded px-2 py-1 text-[13px] text-stone-900 focus:outline-none focus:border-amber-500 font-semibold"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-0.5">
+                  Time of Birth (24h)
+                </label>
+                <input
+                  type="time"
+                  value={editBirthTime}
+                  onChange={(e) => setEditBirthTime(e.target.value)}
+                  className="w-full bg-white border border-stone-300 rounded px-2 py-1 text-[13px] text-stone-900 focus:outline-none focus:border-amber-500 font-semibold"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Place of Birth Input with Live Geocoding & City Search */}
+            <div className="bg-white p-2 rounded border border-amber-200">
+              <label className="block text-[11px] font-bold text-amber-950 uppercase mb-0.5">
+                Birth Place (Search City, Town, Village, or Country)
+              </label>
+              <PlaceOfBirthInput
+                id="inline-profile-place"
+                value={editCity.name}
+                latitude={editCity.lat}
+                longitude={editCity.lng}
+                timezone={editCity.tz}
+                onChange={(newPlace) => setEditCity(newPlace)}
+                label=""
+                placeholder="Type city or town (e.g. New Delhi, Mumbai, Varanasi, London, New York...)"
+                compact
+              />
+              <div className="text-[10px] text-stone-500 mt-1 flex items-center space-x-2">
+                <span>Latitude: {editCity.lat.toFixed(4)}°</span>
+                <span>•</span>
+                <span>Longitude: {editCity.lng.toFixed(4)}°</span>
+                <span>•</span>
+                <span>Timezone: UTC +{editCity.tz}h</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-0.5">
+                  Gender
+                </label>
+                <select
+                  value={editGender}
+                  onChange={(e) => setEditGender(e.target.value)}
+                  className="w-full bg-white border border-stone-300 rounded px-2 py-1 text-[13px] text-stone-900 focus:outline-none focus:border-amber-500"
+                >
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-0.5">
+                  Notes (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={editNotes}
+                  onChange={(e) => setEditNotes(e.target.value)}
+                  className="w-full bg-white border border-stone-300 rounded px-2 py-1 text-[13px] text-stone-900 focus:outline-none focus:border-amber-500"
+                  placeholder="e.g. Accurate hospital birth time record"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-1 border-t border-amber-200">
+              {profiles.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`Are you sure you want to delete profile "${currentProfile.name}"?`)) {
+                      handleDeleteProfile(currentProfile.id);
+                      setIsEditingProfile(false);
+                    }
+                  }}
+                  className="text-[12px] text-red-600 hover:text-red-800 font-bold cursor-pointer"
+                >
+                  Delete Profile
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditingProfile(false)}
+                  className="px-3 py-1 rounded border border-stone-300 text-[12px] font-semibold text-stone-700 hover:bg-stone-100 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[12px] font-bold flex items-center space-x-1 shadow-2xs cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Save &amp; Persist Profile Details</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
       </div>
 
       {/* BIRTH CHARTS & READINGS — COMPACT DECK OF CARDS SELECTOR */}

@@ -33,6 +33,12 @@ import { PlaceOfBirthInput, PlaceValue } from './PlaceOfBirthInput';
 import { CelestialSkyMapWheel } from './CelestialSkyMapWheel';
 import { LunarPhaseWidget } from './LunarPhaseWidget';
 import {
+  getSavedLocation,
+  saveLocation,
+  getPersistedSetting,
+  setPersistedSetting,
+} from '../utils/profileStorage';
+import {
   generateMonthlyEphemerisGrid,
   generateYearlyAstronomicalMilestones,
   getFixedStarForNakshatra,
@@ -118,16 +124,36 @@ export function AstronomicalEphemerisTab({
   const today = new Date();
   
   // Location State
-  const [selectedCity, setSelectedCity] = useState<PlaceValue>({
-    name: activeProfile?.place || 'New Delhi, India',
-    lat: activeProfile?.latitude || 28.6139,
-    lng: activeProfile?.longitude || 77.209,
-    tz: activeProfile?.timezone || 5.5,
+  const [selectedCity, setSelectedCity] = useState<PlaceValue>(() => {
+    return getSavedLocation('ephemeris', {
+      name: activeProfile?.place || 'New Delhi, India',
+      lat: activeProfile?.latitude || 28.6139,
+      lng: activeProfile?.longitude || 77.209,
+      tz: activeProfile?.timezone || 5.5,
+    });
   });
 
+  const handleCityChange = (newCity: PlaceValue) => {
+    setSelectedCity(newCity);
+    saveLocation('ephemeris', newCity);
+  };
+
   // Controls
-  const [viewMode, setViewMode] = useState<EphemerisViewMode>('current');
-  const [ayanamshaSystem, setAyanamshaSystem] = useState<AyanamshaSystem>('Lahiri');
+  const [viewMode, setViewModeState] = useState<EphemerisViewMode>(() =>
+    getPersistedSetting<EphemerisViewMode>('ephemeris_view_mode', 'current')
+  );
+  const setViewMode = (mode: EphemerisViewMode) => {
+    setViewModeState(mode);
+    setPersistedSetting('ephemeris_view_mode', mode);
+  };
+
+  const [ayanamshaSystem, setAyanamshaSystemState] = useState<AyanamshaSystem>(() =>
+    getPersistedSetting<AyanamshaSystem>('ephemeris_ayanamsha', 'Lahiri')
+  );
+  const setAyanamshaSystem = (sys: AyanamshaSystem) => {
+    setAyanamshaSystemState(sys);
+    setPersistedSetting('ephemeris_ayanamsha', sys);
+  };
   
   // Monthly State
   const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
@@ -307,18 +333,36 @@ export function AstronomicalEphemerisTab({
           </div>
 
           {/* Location Search Bar */}
-          <div className="w-full sm:w-64">
+          <div className="w-full sm:w-64 space-y-1">
             <PlaceOfBirthInput
               id="ephemeris-city-search"
               value={selectedCity.name}
               latitude={selectedCity.lat}
               longitude={selectedCity.lng}
               timezone={selectedCity.tz}
-              onChange={(newCity) => setSelectedCity(newCity)}
+              onChange={handleCityChange}
               label=""
               placeholder="Observation Point..."
               compact
             />
+            {activeProfile?.place && selectedCity.name !== activeProfile.place && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCityChange({
+                      name: activeProfile.place,
+                      lat: activeProfile.latitude ?? 28.6139,
+                      lng: activeProfile.longitude ?? 77.209,
+                      tz: activeProfile.timezone ?? 5.5,
+                    })
+                  }
+                  className="text-[9.5px] font-bold text-amber-300 hover:text-amber-100 underline cursor-pointer"
+                >
+                  Use Profile Location ({activeProfile.place})
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

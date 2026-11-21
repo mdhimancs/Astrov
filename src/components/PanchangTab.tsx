@@ -16,6 +16,7 @@ import {
 import { PlaceOfBirthInput, PlaceValue } from './PlaceOfBirthInput';
 import { MoonPhasesImpact } from './MoonPhasesImpact';
 import { UserProfile, PlanetPosition } from '../types';
+import { getSavedLocation, saveLocation } from '../utils/profileStorage';
 
 // Convert Western digits to Devanagari (Hindi) numerals
 function toHindiDigits(num: number | string): string {
@@ -357,12 +358,19 @@ export function PanchangTab({
   natalPlanets = [],
   natalLagnaRasi = 1,
 }: PanchangTabProps) {
-  const [selectedCity, setSelectedCity] = useState<PlaceValue>({
-    name: 'Varanasi (Kashi), India',
-    lat: 25.3176,
-    lng: 82.9739,
-    tz: 5.5,
+  const [selectedCity, setSelectedCity] = useState<PlaceValue>(() => {
+    return getSavedLocation('panchang', {
+      name: activeProfile?.place || 'Varanasi (Kashi), India',
+      lat: activeProfile?.latitude ?? 25.3176,
+      lng: activeProfile?.longitude ?? 82.9739,
+      tz: activeProfile?.timezone ?? 5.5,
+    });
   });
+
+  const handleCityChange = (newCity: PlaceValue) => {
+    setSelectedCity(newCity);
+    saveLocation('panchang', newCity);
+  };
 
   const today = new Date();
   const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
@@ -448,19 +456,37 @@ export function PanchangTab({
           </p>
         </div>
 
-        {/* Location Input */}
-        <div className="w-full sm:w-72 shrink-0">
+        {/* Location Input with Persistence */}
+        <div className="w-full sm:w-72 shrink-0 space-y-1">
           <PlaceOfBirthInput
             id="panchang-location-input"
             value={selectedCity.name}
             latitude={selectedCity.lat}
             longitude={selectedCity.lng}
             timezone={selectedCity.tz}
-            onChange={(newCity) => setSelectedCity(newCity)}
+            onChange={handleCityChange}
             label=""
             placeholder="Search City..."
             compact
           />
+          {activeProfile?.place && selectedCity.name !== activeProfile.place && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  handleCityChange({
+                    name: activeProfile.place,
+                    lat: activeProfile.latitude ?? 28.6139,
+                    lng: activeProfile.longitude ?? 77.2090,
+                    tz: activeProfile.timezone ?? 5.5,
+                  })
+                }
+                className="text-[9.5px] font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+              >
+                Use Profile Location ({activeProfile.place})
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

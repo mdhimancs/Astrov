@@ -2,12 +2,28 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { ContentRenderer } from './components/ContentRenderer';
 import { UserProfile } from './types';
-import { getSavedProfiles, getActiveProfileId, setActiveProfileId as saveActiveId, upsertProfile, deleteProfile } from './utils/profileStorage';
+import {
+  getSavedProfiles,
+  saveProfiles,
+  getActiveProfileId,
+  setActiveProfileId as saveActiveId,
+  upsertProfile,
+  deleteProfile,
+  getPersistedSetting,
+  setPersistedSetting,
+} from './utils/profileStorage';
 import { calculatePlanetaryPositions, buildHouseStructure, calculateYogas, calculateAshtakavarga } from './vedicMath';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('birth-predictions');
+  const [activeTab, setActiveTabState] = useState(() =>
+    getPersistedSetting<string>('active_tab', 'birth-predictions')
+  );
   const [currentTimeStr, setCurrentTimeStr] = useState('');
+
+  const setActiveTab = (tab: string) => {
+    setActiveTabState(tab);
+    setPersistedSetting('active_tab', tab);
+  };
 
   // Global Profile State
   const [profiles, setProfiles] = useState<UserProfile[]>(() => getSavedProfiles());
@@ -33,6 +49,7 @@ export default function App() {
 
   const handleUpdateProfiles = (updated: UserProfile[]) => {
     setProfiles(updated);
+    saveProfiles(updated);
   };
 
   const handleAddProfile = (newProfile: UserProfile) => {
@@ -96,6 +113,7 @@ export default function App() {
             profiles={profiles}
             handleProfileChange={handleProfileChange}
             handleUpdateProfiles={handleUpdateProfiles}
+            handleSaveProfile={handleSaveProfile}
             natalCalc={natalCalc}
             natalHouses={natalHouses}
             yogas={yogas}

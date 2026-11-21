@@ -32,6 +32,7 @@ interface ContentRendererProps {
   profiles: UserProfile[];
   handleProfileChange: (id: string) => void;
   handleUpdateProfiles: (updated: UserProfile[]) => void;
+  handleSaveProfile?: (profile: UserProfile) => void;
   natalCalc: any;
   natalHouses: any;
   yogas: any;
@@ -45,6 +46,7 @@ export function ContentRenderer({
   profiles,
   handleProfileChange,
   handleUpdateProfiles,
+  handleSaveProfile,
   natalCalc,
   natalHouses,
   yogas,
@@ -59,6 +61,7 @@ export function ContentRenderer({
           activeProfileId={currentProfile.id}
           onProfileChange={handleProfileChange}
           onUpdateProfiles={handleUpdateProfiles}
+          onSaveProfile={handleSaveProfile}
           onNavigateToMonthWise={() => setActiveTab('monthly-predictions')}
           onNavigateToDasha={() => setActiveTab('vimshottari-dasha')}
         />

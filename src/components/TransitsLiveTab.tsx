@@ -26,6 +26,12 @@ import { calculatePlanetaryPositions, buildHouseStructure, AyanamshaSystem } fro
 import { HouseInfo, PlanetPosition, UserProfile } from '../types';
 import { VEDIC_RASIS } from '../data';
 import { PlaceOfBirthInput, PlaceValue } from './PlaceOfBirthInput';
+import {
+  getSavedLocation,
+  saveLocation,
+  getPersistedSetting,
+  setPersistedSetting,
+} from '../utils/profileStorage';
 
 interface TransitsLiveTabProps {
   activeProfile?: UserProfile;
@@ -38,19 +44,40 @@ export function TransitsLiveTab({
   natalPlanets = [],
   natalLagnaRasi = 1,
 }: TransitsLiveTabProps) {
-  const [selectedCity, setSelectedCity] = useState<PlaceValue>({
-    name: activeProfile?.place || 'New Delhi, India',
-    lat: activeProfile?.latitude || 28.6139,
-    lng: activeProfile?.longitude || 77.209,
-    tz: activeProfile?.timezone || 5.5,
+  const [selectedCity, setSelectedCity] = useState<PlaceValue>(() => {
+    return getSavedLocation('transits', {
+      name: activeProfile?.place || 'New Delhi, India',
+      lat: activeProfile?.latitude || 28.6139,
+      lng: activeProfile?.longitude || 77.209,
+      tz: activeProfile?.timezone || 5.5,
+    });
   });
+
+  const handleCityChange = (newCity: PlaceValue) => {
+    setSelectedCity(newCity);
+    saveLocation('transits', newCity);
+  };
 
   const [liveDate, setLiveDate] = useState(new Date());
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1); // days per step
   const [dayOffset, setDayOffset] = useState<number>(0);
-  const [chartLayout, setChartLayout] = useState<'north' | 'south' | 'wheel'>('north');
-  const [ayanamshaSystem, setAyanamshaSystem] = useState<AyanamshaSystem>('Lahiri');
+  const [chartLayout, setChartLayoutState] = useState<'north' | 'south' | 'wheel'>(() =>
+    getPersistedSetting<'north' | 'south' | 'wheel'>('transits_chart_layout', 'north')
+  );
+  const setChartLayout = (layout: 'north' | 'south' | 'wheel') => {
+    setChartLayoutState(layout);
+    setPersistedSetting('transits_chart_layout', layout);
+  };
+
+  const [ayanamshaSystem, setAyanamshaSystemState] = useState<AyanamshaSystem>(() =>
+    getPersistedSetting<AyanamshaSystem>('transits_ayanamsha', 'Lahiri')
+  );
+  const setAyanamshaSystem = (sys: AyanamshaSystem) => {
+    setAyanamshaSystemState(sys);
+    setPersistedSetting('transits_ayanamsha', sys);
+  };
+
   const [showNatalOverlay, setShowNatalOverlay] = useState<boolean>(true);
 
   // Computed Date based on offset from today
@@ -411,18 +438,36 @@ export function TransitsLiveTab({
           </span>
         </div>
 
-        <div className="w-full sm:w-72">
+        <div className="w-full sm:w-72 space-y-1">
           <PlaceOfBirthInput
             id="transit-observation-point"
             value={selectedCity.name}
             latitude={selectedCity.lat}
             longitude={selectedCity.lng}
             timezone={selectedCity.tz}
-            onChange={(newCity) => setSelectedCity(newCity)}
+            onChange={handleCityChange}
             label=""
             placeholder="Search City..."
             compact
           />
+          {activeProfile?.place && selectedCity.name !== activeProfile.place && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() =>
+                  handleCityChange({
+                    name: activeProfile.place,
+                    lat: activeProfile.latitude ?? 28.6139,
+                    lng: activeProfile.longitude ?? 77.209,
+                    tz: activeProfile.timezone ?? 5.5,
+                  })
+                }
+                className="text-[9.5px] font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+              >
+                Use Profile Location ({activeProfile.place})
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

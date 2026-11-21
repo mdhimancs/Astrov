@@ -1,8 +1,11 @@
 import { UserProfile } from '../types';
 import { POPULAR_CITIES } from '../data';
+import { PlaceValue } from '../components/PlaceOfBirthInput';
 
 const STORAGE_KEY = 'jyotish_saved_user_profiles_v1';
 const ACTIVE_PROFILE_KEY = 'jyotish_active_profile_id_v1';
+export const SAVED_LOCATIONS_KEY_PREFIX = 'jyotish_saved_location_';
+export const PERSISTED_SETTINGS_KEY_PREFIX = 'jyotish_setting_';
 
 export const DEFAULT_PROFILES: UserProfile[] = [
   {
@@ -61,11 +64,11 @@ export function getSavedProfiles(): UserProfile[] {
       return parsed.map((p: UserProfile) => {
         let updatedProfile = { ...p };
         // Strip legacy 'Profile 1 (Primary / Self)' label
-        if (updatedProfile.label && (/profile\s*1/i.test(updatedProfile.label) || /primary/i.test(updatedProfile.label) || /self/i.test(updatedProfile.label))) {
+        if (updatedProfile.label && (/profile\s*1/i.test(updatedProfile.label) && /primary/i.test(updatedProfile.label))) {
           updatedProfile.label = '';
         }
-        // Normalize name if legacy placeholder was stored
-        if (updatedProfile.name && (/profile\s*1\s*\(primary\s*\/\s*self\)/i.test(updatedProfile.name) || /profile\s*1/i.test(updatedProfile.name))) {
+        // Normalize name only if legacy placeholder was stored
+        if (updatedProfile.name && (/profile\s*1\s*\(primary\s*\/\s*self\)/i.test(updatedProfile.name))) {
           updatedProfile.name = 'Munish Sharma';
         }
         if (updatedProfile.label === 'Profile 2 (Family / Partner)') {
@@ -113,6 +116,21 @@ export function upsertProfile(profile: UserProfile): UserProfile[] {
   return updated;
 }
 
+export function updateProfileLocation(profileId: string, place: PlaceValue): UserProfile[] {
+  const profiles = getSavedProfiles();
+  const profile = profiles.find((p) => p.id === profileId);
+  if (!profile) return profiles;
+  const updatedProfile: UserProfile = {
+    ...profile,
+    place: place.name,
+    latitude: place.lat,
+    longitude: place.lng,
+    timezone: place.tz,
+    updatedAt: new Date().toISOString(),
+  };
+  return upsertProfile(updatedProfile);
+}
+
 export function deleteProfile(id: string): UserProfile[] {
   const profiles = getSavedProfiles();
   const updated = profiles.filter((p) => p.id !== id);
@@ -138,3 +156,63 @@ export function setActiveProfileId(id: string): void {
     console.error('Failed to set active profile ID:', err);
   }
 }
+
+// Location Persistence across features (Panchang, Transits, Ephemeris, Global)
+export function getSavedLocation(featureKey: string = 'global', fallback?: PlaceValue): PlaceValue {
+  try {
+    const raw = localStorage.getItem(`${SAVED_LOCATIONS_KEY_PREFIX}${featureKey}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.name && typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
+        return parsed;
+      }
+    }
+    // Check global fallback if feature specific was not set
+    if (featureKey !== 'global') {
+      const globalRaw = localStorage.getItem(`${SAVED_LOCATIONS_KEY_PREFIX}global`);
+      if (globalRaw) {
+        const globalParsed = JSON.parse(globalRaw);
+        if (globalParsed && globalParsed.name && typeof globalParsed.lat === 'number') {
+          return globalParsed;
+        }
+      }
+    }
+  } catch (err) {
+    console.error(`Failed to load saved location for ${featureKey}:`, err);
+  }
+  if (fallback) return fallback;
+  return {
+    name: 'New Delhi, India',
+    lat: 28.6139,
+    lng: 77.2090,
+    tz: 5.5,
+  };
+}
+
+export function saveLocation(featureKey: string = 'global', location: PlaceValue): void {
+  try {
+    localStorage.setItem(`${SAVED_LOCATIONS_KEY_PREFIX}${featureKey}`, JSON.stringify(location));
+    // Also save as global observation location
+    localStorage.setItem(`${SAVED_LOCATIONS_KEY_PREFIX}global`, JSON.stringify(location));
+  } catch (err) {
+    console.error(`Failed to save location for ${featureKey}:`, err);
+  }
+}
+
+// General Preference / Setting Persistence
+export function getPersistedSetting<T>(key: string, defaultValue: T): T {
+  try {
+    const raw = localStorage.getItem(`${PERSISTED_SETTINGS_KEY_PREFIX}${key}`);
+    if (raw !== null) {
+      return JSON.parse(raw) as T;
+    }
+  } catch {}
+  return defaultValue;
+}
+
+export function setPersistedSetting<T>(key: string, value: T): void {
+  try {
+    localStorage.setItem(`${PERSISTED_SETTINGS_KEY_PREFIX}${key}`, JSON.stringify(value));
+  } catch {}
+}
+
