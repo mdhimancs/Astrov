@@ -443,7 +443,7 @@ export function CelestialSkyMapWheel({
 
           <svg
             viewBox={`0 0 ${size} ${size}`}
-            className="w-full max-w-[700px] aspect-square select-none drop-shadow-md"
+            className="w-full max-w-[490px] aspect-square select-none drop-shadow-md"
           >
             <defs>
               {/* Radial Gradients */}

@@ -162,10 +162,27 @@ export function ContentRenderer({
         />
       );
     case 'upay-remedies':
+    case 'remedies':
+    case 'kundali-remedies':
+    case 'dasha-remedies':
+    case 'gemstones-rudraksha':
+    case 'lalkitab-lifestyle':
+    case 'all-remedies':
       return (
         <UpayRemediesTab
           activeProfileId={currentProfile.id}
           profiles={profiles}
+          initialDeck={
+            activeTab === 'dasha-remedies'
+              ? 'dasha'
+              : activeTab === 'gemstones-rudraksha'
+              ? 'gemstones'
+              : activeTab === 'lalkitab-lifestyle'
+              ? 'lifestyle'
+              : activeTab === 'all-remedies'
+              ? 'all'
+              : 'kundali'
+          }
           onNavigateToDasha={() => setActiveTab('vimshottari-dasha')}
           onNavigateToBirthCharts={() => setActiveTab('birth-predictions')}
         />

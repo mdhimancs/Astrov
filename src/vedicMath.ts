@@ -2379,16 +2379,18 @@ export function calculatePratyantardashas(
     const isCurrent = now >= pStartDate && now < pEndDate;
 
     const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+    const monthNamesLower = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const formatMmYy = (d: Date) => {
-      const mm = pad(d.getMonth() + 1);
+      const day = pad(d.getDate());
+      const mmm = monthNamesLower[d.getMonth()] || 'jan';
       const yy = String(d.getFullYear()).slice(-2);
-      return `${mm}-${yy}`;
+      return `${day} ${mmm} '${yy}`;
     };
     const formatExactDate = (d: Date) => {
       const day = pad(d.getDate());
-      const mm = pad(d.getMonth() + 1);
+      const mmm = monthNamesLower[d.getMonth()] || 'jan';
       const yy = String(d.getFullYear()).slice(-2);
-      return `${day}/${mm}-${yy}`;
+      return `${day} ${mmm} '${yy}`;
     };
 
     const durationStr = durationDays >= 14
@@ -2462,11 +2464,13 @@ export function calculateVimshottariDasha(
     d.setMonth(d.getMonth() + Math.round(offsetYears * 12));
     return d;
   };
+  const monthNamesLower = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const getMonthYearMmYy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
-    const mm = pad(d.getMonth() + 1);
+    const day = pad(d.getDate());
+    const mmm = monthNamesLower[d.getMonth()] || 'jan';
     const yy = String(d.getFullYear()).slice(-2);
-    return `${mm}-${yy}`;
+    return `${day} ${mmm} '${yy}`;
   };
   const getMonthYearFull = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
@@ -2476,9 +2480,9 @@ export function calculateVimshottariDasha(
   const getDdMmYyyy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
     const day = pad(d.getDate());
-    const mm = pad(d.getMonth() + 1);
-    const yy = String(d.getFullYear());
-    return `${day}-${mm}-${yy}`;
+    const mmm = monthNamesLower[d.getMonth()] || 'jan';
+    const yy = String(d.getFullYear()).slice(-2);
+    return `${day} ${mmm} '${yy}`;
   };
 
   // Build lifetime sequence of dashas
@@ -2569,11 +2573,13 @@ export function calculateMahadashaParts(
     d.setMonth(d.getMonth() + Math.round(offsetYears * 12));
     return d;
   };
+  const monthNamesLower = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const getMonthYearMmYy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
-    const mm = pad(d.getMonth() + 1);
+    const day = pad(d.getDate());
+    const mmm = monthNamesLower[d.getMonth()] || 'jan';
     const yy = String(d.getFullYear()).slice(-2);
-    return `${mm}-${yy}`;
+    return `${day} ${mmm} '${yy}`;
   };
 
   const planetObj = natalPlanets.find((p) => p.name === planet);

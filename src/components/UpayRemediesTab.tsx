@@ -30,6 +30,7 @@ import { GrahaName, UserProfile } from '../types';
 interface UpayRemediesTabProps {
   activeProfileId: string;
   profiles: UserProfile[];
+  initialDeck?: 'kundali' | 'dasha' | 'gemstones' | 'lifestyle' | 'all' | 'challenges';
   onNavigateToDasha?: () => void;
   onNavigateToBirthCharts?: () => void;
 }
@@ -334,6 +335,7 @@ const RASI_LORD_GRAHA: Record<number, GrahaName> = {
 export function UpayRemediesTab({
   activeProfileId,
   profiles,
+  initialDeck,
   onNavigateToDasha,
   onNavigateToBirthCharts,
 }: UpayRemediesTabProps) {
@@ -341,8 +343,25 @@ export function UpayRemediesTab({
 
   // Deck of Cards selector
   const [selectedDeck, setSelectedDeck] = useState<
-    'dasha' | 'challenges' | 'mantras' | 'gemstones' | 'lifestyle' | 'all'
-  >('dasha');
+    'kundali' | 'dasha' | 'gemstones' | 'lifestyle' | 'all'
+  >(() => {
+    if (initialDeck === 'challenges' || initialDeck === 'kundali') return 'kundali';
+    if (initialDeck === 'dasha') return 'dasha';
+    if (initialDeck === 'gemstones') return 'gemstones';
+    if (initialDeck === 'lifestyle') return 'lifestyle';
+    if (initialDeck === 'all') return 'all';
+    return 'kundali';
+  });
+
+  useEffect(() => {
+    if (initialDeck) {
+      if (initialDeck === 'challenges' || initialDeck === 'kundali') {
+        setSelectedDeck('kundali');
+      } else {
+        setSelectedDeck(initialDeck as any);
+      }
+    }
+  }, [initialDeck]);
 
   // Interactive daily checklist state
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({
@@ -505,6 +524,45 @@ export function UpayRemediesTab({
     const mahaPlanetPos = natalCalc.planets.find((p) => p.name === mahaLord);
     const antarPlanetPos = natalCalc.planets.find((p) => p.name === antarLord);
 
+    // Natal Doshas Diagnostics
+    const mangalPos = natalCalc.planets.find((p) => p.name === 'Mangal');
+    const marsHouse = mangalPos?.house || 1;
+    const isManglik = [1, 2, 4, 7, 8, 12].includes(marsHouse);
+    const isManglikCancelled =
+      (marsHouse === 1 && mangalPos?.rasiNumber === 1) ||
+      (marsHouse === 8 && mangalPos?.rasiNumber === 8) ||
+      (marsHouse === 4 && mangalPos?.rasiNumber === 4);
+
+    const physicalPlanets = natalCalc.planets.filter(
+      (p) => !['Rahu', 'Ketu', 'Lagna'].includes(p.name)
+    );
+    const rahuRasi = rahuPos?.rasiNumber || 1;
+    const ketuRasi = ketuPos?.rasiNumber || 7;
+    const allBetween = physicalPlanets.every((p) => {
+      const r = p.rasiNumber;
+      return rahuRasi < ketuRasi
+        ? r >= rahuRasi && r <= ketuRasi
+        : r >= rahuRasi || r <= ketuRasi;
+    });
+    const hasKaalSarp = allBetween;
+
+    const suryaPos = natalCalc.planets.find((p) => p.name === 'Surya');
+    const shaniPos = natalCalc.planets.find((p) => p.name === 'Shani');
+    const hasPitraDosha =
+      (suryaPos && rahuPos && suryaPos.house === rahuPos.house) ||
+      (suryaPos && ketuPos && suryaPos.house === ketuPos.house) ||
+      (suryaPos && shaniPos && suryaPos.house === shaniPos.house) ||
+      (rahuPos && rahuPos.house === 9);
+
+    const moonHouse = natalMoon?.house || 1;
+    const house2FromMoon = (moonHouse % 12) + 1;
+    const house12FromMoon = ((moonHouse + 10) % 12) + 1;
+    const planetsNearMoon = physicalPlanets.filter(
+      (p) =>
+        p.name !== 'Chandra' && (p.house === house2FromMoon || p.house === house12FromMoon)
+    );
+    const hasKemadruma = planetsNearMoon.length === 0;
+
     return {
       lagnaRasi,
       lagnaRasiObj,
@@ -526,6 +584,17 @@ export function UpayRemediesTab({
       trishadayaDusthanaLords,
       house5RasiName: VEDIC_RASIS[house5Rasi - 1]?.sanskritName || 'Simha',
       house9RasiName: VEDIC_RASIS[house9Rasi - 1]?.sanskritName || 'Dhanu',
+      doshas: {
+        manglik: {
+          isPresent: isManglik,
+          isCancelled: isManglikCancelled,
+          house: marsHouse,
+          rasiName: mangalPos?.rasiName || 'Mesha',
+        },
+        kaalSarp: { isPresent: hasKaalSarp },
+        pitra: { isPresent: !!hasPitraDosha },
+        kemadruma: { isPresent: hasKemadruma },
+      },
     };
   }, [currentProfile]);
 
@@ -709,55 +778,96 @@ export function UpayRemediesTab({
         </div>
       )}
 
-      {/* UPAY & REMEDIES — COMPACT 1-ROW DECK OF CARDS SELECTOR */}
+      {/* UPAY & REMEDIES — 5-CARD DECK SELECTOR (COMPACT HEIGHT -30%) */}
       <div className="bg-white/85 backdrop-blur-sm rounded-lg border border-stone-200/90 px-2 py-1.5 shadow-3xs">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
           {[
-            { id: 'dasha', title: 'Current Dasha Upay', icon: Layers },
-            { id: 'challenges', title: 'Natal Chart Challenges', icon: AlertTriangle },
-            { id: 'mantras', title: 'Mantras & Stotras', icon: BookOpen },
-            { id: 'gemstones', title: 'Gemstones & Rudraksha', icon: Gem },
-            { id: 'lifestyle', title: 'Lifestyle & Lal Kitab', icon: Sun },
-            { id: 'all', title: 'All Remedies View', icon: Sparkles },
+            {
+              id: 'kundali',
+              title: '1. Janam Kundali Remedies',
+              hindi: 'जन्म कुण्डली उपाय',
+              desc: 'Dusthana, Weak Grahas & Dosha',
+              icon: AlertTriangle,
+            },
+            {
+              id: 'dasha',
+              title: '2. Dasha & Antardasha',
+              hindi: 'दशा-अन्तर्दशा उपाय',
+              desc: 'Active Period Pacification',
+              icon: Clock,
+            },
+            {
+              id: 'gemstones',
+              title: 'Gemstones & Rudraksha',
+              hindi: 'रत्न एवं रुद्राक्ष',
+              desc: 'Trikona Ratna & Mukhi Therapy',
+              icon: Gem,
+            },
+            {
+              id: 'lifestyle',
+              title: 'Lal Kitab & Lifestyle',
+              hindi: 'दिनचर्या एवं टोटके',
+              desc: 'Karma Upay & Daily Habits',
+              icon: Sun,
+            },
+            {
+              id: 'all',
+              title: 'All Remedies Master',
+              hindi: 'सम्पूर्ण उपाय संग्रह',
+              desc: 'Unified Vedic Prescription',
+              icon: Sparkles,
+            },
           ].map((card) => {
             const Icon = card.icon;
-            const isActive = selectedDeck === card.id;
+            const isActive = selectedDeck === card.id || (card.id === 'kundali' && selectedDeck === ('challenges' as any));
             return (
               <div
                 key={card.id}
                 onClick={() => setSelectedDeck(card.id as any)}
-                className={`group relative rounded-md px-2.5 py-1.5 transition-all duration-150 cursor-pointer border flex items-center justify-between gap-1.5 ${
+                className={`group relative rounded-lg px-2 py-1.5 transition-all duration-150 cursor-pointer border flex flex-col justify-center text-left select-none ${
                   isActive
-                    ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
+                    ? 'bg-gradient-to-br from-amber-50 via-white to-orange-50/60 border-amber-400 ring-1 ring-amber-300 shadow-xs'
                     : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-3xs'
                 }`}
               >
-                <span
-                  className={`font-vedic font-bold text-[12px] leading-none truncate ${
-                    isActive ? 'text-amber-950' : 'text-stone-900'
-                  }`}
-                >
-                  {card.title}
-                </span>
-                <Icon
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? 'text-amber-700' : 'text-stone-400 group-hover:text-amber-600'
-                  }`}
-                />
+                <div className="flex items-center justify-between gap-1">
+                  <div className="flex items-center space-x-1.5 min-w-0">
+                    <Icon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isActive ? 'text-amber-700' : 'text-stone-400 group-hover:text-amber-600'
+                      }`}
+                    />
+                    <span
+                      className={`font-vedic font-bold text-[11.5px] leading-tight truncate ${
+                        isActive ? 'text-amber-950 font-black' : 'text-stone-900'
+                      }`}
+                    >
+                      {card.title}
+                    </span>
+                  </div>
+                  {isActive && <div className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0" />}
+                </div>
+                <div className="flex items-center space-x-1 text-[9.5px] text-stone-500 truncate mt-0.5">
+                  <span className={`font-semibold shrink-0 ${isActive ? 'text-amber-800' : 'text-stone-500'}`}>
+                    {card.hindi}
+                  </span>
+                  <span>•</span>
+                  <span className="truncate">{card.desc}</span>
+                </div>
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* 1. CURRENT MAHADASHA & ANTARDASHA REMEDIAL PROTOCOL (FIRST) */}
+      {/* 2. CURRENT MAHADASHA & ANTARDASHA REMEDIAL PROTOCOL */}
       {(selectedDeck === 'all' || selectedDeck === 'dasha') && (
         <div className="bg-white rounded-lg border border-purple-200/90 p-2.5 shadow-3xs space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
             <div className="flex items-center space-x-1.5">
-              <Layers className="w-4 h-4 text-purple-700" />
+              <Clock className="w-4 h-4 text-purple-700" />
               <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Current Dasha &amp; Sub-Period Remedial Protocol ({astroDiagnostics.mahaLord} Mahadasha • {astroDiagnostics.antarLord} Antardasha)
+                2. Dasha &amp; Antardasha Based Remedies ({astroDiagnostics.mahaLord} Mahadasha • {astroDiagnostics.antarLord} Antardasha)
               </h2>
             </div>
             <span className="px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-950 text-[11px] font-bold">
@@ -875,19 +985,122 @@ export function UpayRemediesTab({
         </div>
       )}
 
-      {/* 2. NATAL CHART CHALLENGES & TARGETED REMEDIES */}
-      {(selectedDeck === 'all' || selectedDeck === 'challenges') && (
-        <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
+      {/* 1. JANAM KUNDALI BASED REMEDIES (NATAL CHART REMEDIES) */}
+      {(selectedDeck === 'all' || selectedDeck === 'kundali' || selectedDeck === ('challenges' as any)) && (
+        <div className="bg-white rounded-lg border border-amber-300/90 p-2.5 shadow-3xs space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
             <div className="flex items-center space-x-1.5">
               <AlertTriangle className="w-4 h-4 text-amber-700" />
               <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Natal Chart Challenges &amp; Targeted Remedial Prescriptions
+                1. Janam Kundali Based Remedies (जन्म कुण्डली आधारित उपाय)
               </h2>
             </div>
             <span className="text-[11px] font-semibold text-stone-600">
-              Diagnosed from Dusthana (H6/H8/H12) Placements, Shadbala Ratios &amp; Nodal Axis
+              Lagna: {astroDiagnostics.lagnaRasiObj.sanskritName} • Diagnosed from Dusthana (H6/H8/H12), Low Shadbala &amp; Natal Doshas
             </span>
+          </div>
+
+          {/* Natal Doshas Diagnostics Bar */}
+          <div className="bg-[#FAF8F5] rounded-lg border border-amber-200/80 p-2 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-vedic font-bold text-[12px] text-stone-900 flex items-center space-x-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
+                <span>Natal Dosha &amp; Affliction Diagnostic Assessment</span>
+              </span>
+              <span className="text-[10px] text-stone-500">Based on Planetary Houses &amp; Conjunctions</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 text-[11.5px]">
+              {/* Manglik / Kuja Dosha */}
+              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-stone-900">Manglik (Kuja) Dosha</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
+                      astroDiagnostics.doshas.manglik.isPresent
+                        ? astroDiagnostics.doshas.manglik.isCancelled
+                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                          : 'bg-rose-100 text-rose-900 border border-rose-300'
+                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    }`}
+                  >
+                    {astroDiagnostics.doshas.manglik.isPresent
+                      ? astroDiagnostics.doshas.manglik.isCancelled
+                        ? 'Cancelled'
+                        : `Active (H${astroDiagnostics.doshas.manglik.house})`
+                      : 'Not Present'}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-stone-600 leading-snug">
+                  {astroDiagnostics.doshas.manglik.isPresent
+                    ? `Mars in House ${astroDiagnostics.doshas.manglik.house} (${astroDiagnostics.doshas.manglik.rasiName}). Recite Hanuman Chalisa daily; offer vermilion and red lentils on Tuesdays.`
+                    : 'Mars is placed in non-Kuja houses. Marital harmony supported.'}
+                </p>
+              </div>
+
+              {/* Kaal Sarp Yoga */}
+              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-stone-900">Kaal Sarp Yoga</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
+                      astroDiagnostics.doshas.kaalSarp.isPresent
+                        ? 'bg-purple-100 text-purple-900 border border-purple-300'
+                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    }`}
+                  >
+                    {astroDiagnostics.doshas.kaalSarp.isPresent ? 'Present' : 'Not Present'}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-stone-600 leading-snug">
+                  {astroDiagnostics.doshas.kaalSarp.isPresent
+                    ? 'Planets hemmed between Rahu and Ketu. Perform Maha Mrityunjaya Japa and offer raw milk to Shiva Lingam on Mondays.'
+                    : 'Planets are freely distributed outside nodal axis. No Kaal Sarp constriction.'}
+                </p>
+              </div>
+
+              {/* Pitra Dosha */}
+              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-stone-900">Pitra Dosha</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
+                      astroDiagnostics.doshas.pitra.isPresent
+                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    }`}
+                  >
+                    {astroDiagnostics.doshas.pitra.isPresent ? 'Indicated' : 'Clear'}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-stone-600 leading-snug">
+                  {astroDiagnostics.doshas.pitra.isPresent
+                    ? 'Sun or 9th house influenced by Saturn/Nodes. Offer water to Peepal tree and perform Anna-Dana on Amavasya days.'
+                    : 'No severe nodal affliction on 9th/Sun. Ancestral blessings favorable.'}
+                </p>
+              </div>
+
+              {/* Kemadruma Yoga */}
+              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-stone-900">Kemadruma Yoga</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
+                      astroDiagnostics.doshas.kemadruma.isPresent
+                        ? 'bg-sky-100 text-sky-900 border border-sky-300'
+                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    }`}
+                  >
+                    {astroDiagnostics.doshas.kemadruma.isPresent ? 'Present' : 'Cancelled / None'}
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-stone-600 leading-snug">
+                  {astroDiagnostics.doshas.kemadruma.isPresent
+                    ? 'Moon has no supporting planets in 2nd/12th. Wear pure silver item or keep solid silver coin in wallet; worship Lord Shiva.'
+                    : 'Moon has planetary support on either side (Durudhara / Anapha).'}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">

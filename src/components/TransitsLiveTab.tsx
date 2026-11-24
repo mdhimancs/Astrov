@@ -317,13 +317,13 @@ export function TransitsLiveTab({
         </div>
       </div>
 
-      {/* TIME MACHINE SCRUBBER & ANIMATION DECK */}
-      <div className="bg-gradient-to-r from-[#FAF8F5] via-white to-[#FAF8F5] rounded-lg border border-amber-200 p-2 shadow-3xs space-y-2">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-b border-stone-200/60 pb-1.5">
-          <div className="flex items-center space-x-2">
-            <Calendar className="w-4 h-4 text-amber-700" />
+      {/* TIME MACHINE SCRUBBER & ANIMATION DECK (COMPACT -30%) */}
+      <div className="bg-gradient-to-r from-[#FAF8F5] via-white to-[#FAF8F5] rounded-lg border border-amber-200 py-1.5 px-2.5 shadow-3xs space-y-1">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 border-b border-stone-200/60 pb-1">
+          <div className="flex items-center space-x-1.5">
+            <Calendar className="w-3.5 h-3.5 text-amber-700" />
             <div>
-              <span className="text-[14px] font-vedic font-bold text-stone-950">
+              <span className="text-[12.5px] font-vedic font-bold text-stone-950">
                 {currentDate.toLocaleDateString('en-US', {
                   weekday: 'short',
                   year: 'numeric',
@@ -331,38 +331,38 @@ export function TransitsLiveTab({
                   day: 'numeric',
                 })}
               </span>
-              <span className="text-[11px] text-stone-500 font-semibold ml-2">
+              <span className="text-[10px] text-stone-500 font-semibold ml-1.5">
                 ({dayOffset === 0 ? 'Today' : dayOffset > 0 ? `+${dayOffset} days` : `${dayOffset} days`})
               </span>
             </div>
           </div>
 
           {/* Play / Pause / Reset & Speed Controls */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setDayOffset((prev) => prev - 30)}
               title="-30 Days"
-              className="p-1 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer"
+              className="p-0.5 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer"
             >
-              <Rewind className="w-3.5 h-3.5" />
+              <Rewind className="w-3 h-3" />
             </button>
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`px-2 py-0.5 rounded text-[12px] font-bold flex items-center space-x-1 cursor-pointer transition-all ${
+              className={`px-1.5 py-0.5 rounded text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all ${
                 isPlaying
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'bg-stone-900 hover:bg-stone-800 text-white'
               }`}
             >
-              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isPlaying ? 'Pause' : 'Play Time Machine'}</span>
+              {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 text-amber-300" />}
+              <span>{isPlaying ? 'Pause' : 'Play'}</span>
             </button>
             <button
               onClick={() => setDayOffset((prev) => prev + 30)}
               title="+30 Days"
-              className="p-1 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer"
+              className="p-0.5 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer"
             >
-              <FastForward className="w-3.5 h-3.5" />
+              <FastForward className="w-3 h-3" />
             </button>
             <button
               onClick={() => {
@@ -370,14 +370,14 @@ export function TransitsLiveTab({
                 setIsPlaying(false);
               }}
               title="Reset to Present"
-              className="p-1 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer flex items-center space-x-1 text-[11px] font-bold"
+              className="px-1.5 py-0.5 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer flex items-center space-x-1 text-[10.5px] font-bold"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-stone-600" />
+              <RotateCcw className="w-3 h-3 text-stone-600" />
               <span>Now</span>
             </button>
 
             {/* Speed Picker */}
-            <div className="flex rounded border border-stone-200 bg-white text-[10px] font-bold ml-1">
+            <div className="flex rounded border border-stone-200 bg-white text-[9.5px] font-bold ml-0.5">
               {[
                 { label: '1D', val: 1 },
                 { label: '7D', val: 7 },
@@ -386,7 +386,7 @@ export function TransitsLiveTab({
                 <button
                   key={s.val}
                   onClick={() => setPlaybackSpeed(s.val)}
-                  className={`px-1.5 py-0.5 ${
+                  className={`px-1 py-0.25 ${
                     playbackSpeed === s.val ? 'bg-amber-100 text-amber-950 font-black' : 'text-stone-600'
                   }`}
                 >
@@ -398,10 +398,10 @@ export function TransitsLiveTab({
         </div>
 
         {/* Interactive Scrub Slider (-365 to +730 days: 3-Year Time Horizon) */}
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px] text-stone-500 font-bold">
+        <div className="space-y-0.5 pt-0.5">
+          <div className="flex justify-between text-[10px] text-stone-500 font-bold">
             <span>Past (-1 Year)</span>
-            <span className="text-amber-900 font-black">Scrub Planetary Clock</span>
+            <span className="text-amber-900 font-black">Planetary Time Scrubber</span>
             <span>Future (+2 Years)</span>
           </div>
           <input
@@ -414,7 +414,7 @@ export function TransitsLiveTab({
               setDayOffset(Number(e.target.value));
               setIsPlaying(false);
             }}
-            className="w-full accent-amber-700 cursor-pointer h-2 bg-stone-200 rounded-lg appearance-none"
+            className="w-full accent-amber-700 cursor-pointer h-1.5 bg-stone-200 rounded-lg appearance-none"
           />
         </div>
       </div>
