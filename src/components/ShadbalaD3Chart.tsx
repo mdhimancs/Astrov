@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import * as d3 from 'd3';
-import { BarChart3, Sparkles, ShieldCheck, Info } from 'lucide-react';
+import { BarChart3, Sparkles, ShieldCheck, Compass } from 'lucide-react';
 import { PlanetPosition, GrahaName } from '../types';
+import { calculatePlanetaryPositions } from '../vedicMath';
 
 export interface PlanetStrengthImprovement {
   weekday: string;
@@ -34,6 +35,14 @@ export interface PlanetShadbalaData {
   weakestBalaName: string;
   weakestBalaTip: string;
   improvement: PlanetStrengthImprovement;
+  transitModifierVirupas: number;
+  liveVirupas: number;
+  liveRupas: number;
+  liveStrengthRatio: number;
+  transitRasiName: string;
+  transitHouseFromLagna: number;
+  transitImpactLabel: 'Boosted by Transit' | 'Balanced Alignment' | 'Strained by Transit';
+  transitEffectSummary: string;
 }
 
 const PLANET_IMPROVEMENT_GUIDE: Record<GrahaName, PlanetStrengthImprovement> = {
@@ -122,6 +131,10 @@ const PLANET_IMPROVEMENT_GUIDE: Record<GrahaName, PlanetStrengthImprovement> = {
 interface ShadbalaD3ChartProps {
   planets: PlanetPosition[];
   birthTime?: string;
+  transitPlanets?: PlanetPosition[];
+  natalLagnaRasi?: number;
+  latitude?: number;
+  longitude?: number;
   selectedPlanet?: GrahaName;
   onSelectPlanet?: (planet: GrahaName) => void;
 }
@@ -185,11 +198,23 @@ const REQUIRED_SHADBALA_VIRUPAS: Partial<Record<GrahaName, number>> = {
 
 export function calculatePlanetShadbala(
   planets: PlanetPosition[],
-  birthTime: string = '07:30'
+  birthTime: string = '07:30',
+  transitPlanets?: PlanetPosition[],
+  natalLagnaRasi: number = 1
 ): PlanetShadbalaData[] {
   const [hourStr] = birthTime.split(':');
   const birthHour = Number(hourStr) || 7;
   const isDayBirth = birthHour >= 6 && birthHour < 18;
+
+  const activeTransits =
+    transitPlanets && transitPlanets.length > 0
+      ? transitPlanets
+      : calculatePlanetaryPositions(new Date(), 28.6139, 77.2090, 'Lahiri').planets;
+
+  const resolvedLagna =
+    natalLagnaRasi >= 1 && natalLagnaRasi <= 12
+      ? natalLagnaRasi
+      : ((planets[0]?.rasiNumber - planets[0]?.house + 12) % 12) + 1 || 1;
 
   return planets.map((p) => {
     const absLon = (p.rasiNumber - 1) * 30 + p.degree + p.minute / 60;
@@ -290,6 +315,115 @@ export function calculatePlanetShadbala(
     const weakestBalaName = balaComparison[0].name;
     const weakestBalaTip = balaComparison[0].tip;
 
+    // Live Current Planetary Alignment (Gochar) Effect on this Natal Planet
+    const liveSelf = activeTransits.find((tp) => tp.name === p.name);
+    let dignityDelta = 0;
+    const reasonParts: string[] = [];
+
+    if (liveSelf) {
+      if (liveSelf.dignity === 'Exalted') {
+        dignityDelta += 26;
+        reasonParts.push(`currently exalted in ${liveSelf.rasiName}`);
+      } else if (liveSelf.dignity === 'Own' || liveSelf.dignity === 'Moolatrikona') {
+        dignityDelta += 16;
+        reasonParts.push(`strong in own sign ${liveSelf.rasiName}`);
+      } else if (liveSelf.dignity === 'Friendly') {
+        dignityDelta += 8;
+        reasonParts.push(`friendly transit in ${liveSelf.rasiName}`);
+      } else if (liveSelf.dignity === 'Enemy') {
+        dignityDelta -= 12;
+        reasonParts.push(`enemy sign transit in ${liveSelf.rasiName}`);
+      } else if (liveSelf.dignity === 'Debilitated') {
+        dignityDelta -= 24;
+        reasonParts.push(`currently debilitated in ${liveSelf.rasiName}`);
+      } else {
+        reasonParts.push(`transiting ${liveSelf.rasiName}`);
+      }
+
+      if (
+        liveSelf.isRetrograde &&
+        !['Surya', 'Chandra', 'Rahu', 'Ketu'].includes(p.name)
+      ) {
+        dignityDelta += 12;
+        reasonParts.push('retrograde Cheshta surge');
+      }
+    }
+
+    const transitHouseFromLagna = liveSelf
+      ? ((liveSelf.rasiNumber - resolvedLagna + 12) % 12) + 1
+      : p.house;
+
+    let houseDelta = 0;
+    if ([1, 3, 5, 6, 9, 10, 11].includes(transitHouseFromLagna)) {
+      houseDelta = 10;
+    } else if ([8, 12].includes(transitHouseFromLagna)) {
+      houseDelta = -12;
+    } else {
+      houseDelta = 3;
+    }
+
+    let drishtiDelta = 0;
+    const beneficImpacts: string[] = [];
+    const maleficImpacts: string[] = [];
+
+    activeTransits.forEach((other) => {
+      if (other.name === 'Lagna') return;
+      const dist = ((p.rasiNumber - other.rasiNumber + 12) % 12) + 1;
+      const isConjunct = dist === 1;
+      const hasAspect =
+        dist === 7 ||
+        (other.name === 'Guru' && (dist === 5 || dist === 9)) ||
+        (other.name === 'Shani' && (dist === 3 || dist === 10)) ||
+        (other.name === 'Mangal' && (dist === 4 || dist === 8)) ||
+        ((other.name === 'Rahu' || other.name === 'Ketu') && (dist === 5 || dist === 9));
+
+      if (!isConjunct && !hasAspect) return;
+
+      if (other.name === 'Guru') {
+        drishtiDelta += isConjunct ? 24 : 18;
+        beneficImpacts.push(`Guru ${isConjunct ? 'conjunction' : 'aspect'}`);
+      } else if (other.name === 'Shukra') {
+        drishtiDelta += isConjunct ? 15 : 9;
+        beneficImpacts.push(`Shukra ${isConjunct ? 'conjunction' : 'aspect'}`);
+      } else if (other.name === 'Budha' || other.name === 'Chandra') {
+        drishtiDelta += isConjunct ? 10 : 7;
+      } else if (other.name === 'Shani') {
+        drishtiDelta -= isConjunct ? 20 : 15;
+        maleficImpacts.push(`Shani ${isConjunct ? 'conjunction' : 'aspect'}`);
+      } else if (other.name === 'Rahu' || other.name === 'Ketu') {
+        drishtiDelta -= isConjunct ? 16 : 11;
+        maleficImpacts.push(`${other.name} ${isConjunct ? 'conjunction' : 'drishti'}`);
+      } else if (other.name === 'Mangal') {
+        drishtiDelta -= isConjunct ? 14 : 9;
+        maleficImpacts.push(`Mangal ${isConjunct ? 'conjunction' : 'aspect'}`);
+      } else if (other.name === 'Surya' && other.name !== p.name && isConjunct) {
+        drishtiDelta -= 8;
+        maleficImpacts.push('Surya solar glare');
+      }
+    });
+
+    const rawTransitMod = dignityDelta + houseDelta + drishtiDelta;
+    const transitModifierVirupas = Math.max(-85, Math.min(95, Math.round(rawTransitMod)));
+    const liveVirupas = Math.max(60, totalVirupas + transitModifierVirupas);
+    const liveRupas = Number((liveVirupas / 60).toFixed(2));
+    const liveStrengthRatio = Math.round((liveVirupas / requiredVirupas) * 100);
+
+    const transitImpactLabel: PlanetShadbalaData['transitImpactLabel'] =
+      transitModifierVirupas > 4
+        ? 'Boosted by Transit'
+        : transitModifierVirupas < -4
+        ? 'Strained by Transit'
+        : 'Balanced Alignment';
+
+    const impactClauseParts: string[] = [];
+    if (beneficImpacts.length > 0) impactClauseParts.push(`supported by ${beneficImpacts.slice(0, 2).join(' & ')}`);
+    if (maleficImpacts.length > 0) impactClauseParts.push(`tested by ${maleficImpacts.slice(0, 2).join(' & ')}`);
+
+    const signDeltaStr = transitModifierVirupas >= 0 ? `+${transitModifierVirupas}` : `${transitModifierVirupas}`;
+    const transitEffectSummary = `Current planetary alignment applies ${signDeltaStr} Virupas (${liveRupas}R / ${liveStrengthRatio}% effective): ${p.name} is ${reasonParts.join(', ')} in Gochar House ${transitHouseFromLagna}${
+      impactClauseParts.length > 0 ? `, and ${impactClauseParts.join(' while ')}` : ''
+    }.`;
+
     return {
       planet: p.name,
       englishName: p.englishName,
@@ -312,6 +446,14 @@ export function calculatePlanetShadbala(
       weakestBalaName,
       weakestBalaTip,
       improvement,
+      transitModifierVirupas,
+      liveVirupas,
+      liveRupas,
+      liveStrengthRatio,
+      transitRasiName: liveSelf?.rasiName || p.rasiName,
+      transitHouseFromLagna,
+      transitImpactLabel,
+      transitEffectSummary,
     };
   });
 }
@@ -319,6 +461,10 @@ export function calculatePlanetShadbala(
 export function ShadbalaD3Chart({
   planets,
   birthTime = '07:30',
+  transitPlanets,
+  natalLagnaRasi = 1,
+  latitude = 28.6139,
+  longitude = 77.2090,
   selectedPlanet,
   onSelectPlanet,
 }: ShadbalaD3ChartProps) {
@@ -339,9 +485,14 @@ export function ShadbalaD3Chart({
     onSelectPlanet?.(name);
   };
 
+  const resolvedTransits = useMemo(() => {
+    if (transitPlanets && transitPlanets.length > 0) return transitPlanets;
+    return calculatePlanetaryPositions(new Date(), latitude, longitude, 'Lahiri').planets;
+  }, [transitPlanets, latitude, longitude]);
+
   const shadbalaData = useMemo(
-    () => calculatePlanetShadbala(planets, birthTime),
-    [planets, birthTime]
+    () => calculatePlanetShadbala(planets, birthTime, resolvedTransits, natalLagnaRasi),
+    [planets, birthTime, resolvedTransits, natalLagnaRasi]
   );
 
   // Observe container width for responsive D3 rendering
@@ -369,9 +520,9 @@ export function ShadbalaD3Chart({
     const svg = d3.select(svgRef.current);
     svg.selectAll('*').remove();
 
-    const width = Math.max(340, containerWidth);
-    const height = 295;
-    const margin = { top: 24, right: 20, bottom: 56, left: 48 };
+    const width = Math.max(360, containerWidth);
+    const height = 305;
+    const margin = { top: 30, right: 20, bottom: 56, left: 48 };
     const innerWidth = width - margin.left - margin.right;
     const innerHeight = height - margin.top - margin.bottom;
 
@@ -381,20 +532,33 @@ export function ShadbalaD3Chart({
       .append('g')
       .attr('transform', `translate(${margin.left},${margin.top})`);
 
-    // X Scale: All 9 Planets
+    // Outer X Scale: All 9 Planets
     const x = d3
       .scaleBand<string>()
       .domain(shadbalaData.map((d) => d.planet))
       .range([0, innerWidth])
-      .padding(0.65); // Much thinner bars
+      .paddingInner(0.32)
+      .paddingOuter(0.16);
+
+    // Inner X Sub-Scale: Birth Chart Shadbala vs Current Planetary Alignment
+    const xSub = d3
+      .scaleBand<string>()
+      .domain(['natal', 'live'])
+      .range([0, x.bandwidth()])
+      .padding(0.16);
+
+    const getLiveColor = (mod: number) =>
+      mod > 4 ? '#0D9488' : mod < -4 ? '#E11D48' : '#0284C7';
 
     if (chartMode === 'stacked') {
       const maxVirupas =
-        d3.max(shadbalaData, (d: PlanetShadbalaData) => Math.max(d.totalVirupas, d.requiredVirupas)) || 600;
+        d3.max(shadbalaData, (d: PlanetShadbalaData) =>
+          Math.max(d.totalVirupas, d.liveVirupas, d.requiredVirupas)
+        ) || 600;
 
       const y = d3
         .scaleLinear()
-        .domain([0, Math.ceil(maxVirupas * 1.12)])
+        .domain([0, Math.ceil(maxVirupas * 1.14)])
         .nice()
         .range([innerHeight, 0]);
 
@@ -416,7 +580,7 @@ export function ShadbalaD3Chart({
             .attr('stroke-dasharray', '3,3')
         );
 
-      // Stack Generator for the 6 Balas
+      // Stack Generator for the 6 Birth Balas
       const stackKeys = SHADBALA_COMPONENT_KEYS.map((k) => k.key);
       const stack = d3
         .stack<PlanetShadbalaData>()
@@ -429,7 +593,7 @@ export function ShadbalaD3Chart({
         .domain(stackKeys as unknown as string[])
         .range(SHADBALA_COMPONENT_KEYS.map((k) => k.color));
 
-      // Render Stacked Bars
+      // Bar 1: Birth Chart 6-Fold Stacked Bars
       const layerGroups = g
         .selectAll('.layer')
         .data(series)
@@ -442,42 +606,69 @@ export function ShadbalaD3Chart({
         .data((d) => d)
         .enter()
         .append('rect')
-        .attr('x', (d) => x(d.data.planet) || 0)
-        .attr('width', x.bandwidth())
+        .attr('x', (d) => (x(d.data.planet) || 0) + (xSub('natal') || 0))
+        .attr('width', xSub.bandwidth())
         .attr('y', innerHeight)
         .attr('height', 0)
         .attr('rx', 2)
         .style('cursor', 'pointer')
         .attr('opacity', (d) => (d.data.planet === selectedPlanetName ? 1 : 0.85))
         .on('click', (_, d) => {
-          setSelectedPlanetName(d.data.planet);
+          handleSelectPlanet(d.data.planet);
         })
         .transition()
         .duration(450)
         .attr('y', (d) => y(d[1]))
         .attr('height', (d) => Math.max(0, y(d[0]) - y(d[1])));
 
-      // Selection Highlight Outline around active planet bar
+      // Bar 2: Current Planetary Alignment Effective Strength Bars
+      g.selectAll<SVGRectElement, PlanetShadbalaData>('.live-virupa-bar')
+        .data(shadbalaData)
+        .enter()
+        .append('rect')
+        .attr('class', 'live-virupa-bar')
+        .attr('x', (d: PlanetShadbalaData) => (x(d.planet) || 0) + (xSub('live') || 0))
+        .attr('width', xSub.bandwidth())
+        .attr('y', innerHeight)
+        .attr('height', 0)
+        .attr('rx', 2)
+        .attr('fill', (d: PlanetShadbalaData) => getLiveColor(d.transitModifierVirupas))
+        .attr('fill-opacity', (d: PlanetShadbalaData) => (d.planet === selectedPlanetName ? 0.92 : 0.78))
+        .attr('stroke', (d: PlanetShadbalaData) => (d.planet === selectedPlanetName ? '#1C1917' : getLiveColor(d.transitModifierVirupas)))
+        .attr('stroke-width', (d: PlanetShadbalaData) => (d.planet === selectedPlanetName ? 1.5 : 1))
+        .style('cursor', 'pointer')
+        .on('click', (_, d: PlanetShadbalaData) => handleSelectPlanet(d.planet))
+        .transition()
+        .duration(450)
+        .attr('y', (d: PlanetShadbalaData) => y(d.liveVirupas))
+        .attr('height', (d: PlanetShadbalaData) => Math.max(0, innerHeight - y(d.liveVirupas)));
+
+      // Threshold Lines, Selection Highlight & Paired Labels
       shadbalaData.forEach((d) => {
-        const barX = x(d.planet) || 0;
+        const groupX = x(d.planet) || 0;
+        const natalX = groupX + (xSub('natal') || 0);
+        const liveX = groupX + (xSub('live') || 0);
+        const barW = xSub.bandwidth();
+
         if (d.planet === selectedPlanetName) {
+          const topVal = Math.max(d.totalVirupas, d.liveVirupas);
           g.append('rect')
-            .attr('x', barX - 2)
-            .attr('y', y(d.totalVirupas) - 2)
-            .attr('width', x.bandwidth() + 4)
-            .attr('height', innerHeight - y(d.totalVirupas) + 4)
+            .attr('x', groupX - 3)
+            .attr('y', y(topVal) - 4)
+            .attr('width', x.bandwidth() + 6)
+            .attr('height', innerHeight - y(topVal) + 6)
             .attr('fill', 'none')
             .attr('stroke', '#92400E')
-            .attr('stroke-width', 2)
+            .attr('stroke-width', 1.8)
             .attr('rx', 4)
             .attr('pointer-events', 'none');
         }
 
-        // Required Minimum Threshold Line per Planet
+        // Required Minimum Threshold Line spanning both bars
         const reqY = y(d.requiredVirupas);
         g.append('line')
-          .attr('x1', barX - 3)
-          .attr('x2', barX + x.bandwidth() + 3)
+          .attr('x1', groupX - 3)
+          .attr('x2', groupX + x.bandwidth() + 3)
           .attr('y1', reqY)
           .attr('y2', reqY)
           .attr('stroke', '#1C1917')
@@ -485,15 +676,25 @@ export function ShadbalaD3Chart({
           .attr('stroke-dasharray', '3,2')
           .attr('pointer-events', 'none');
 
-        // Total Rupas Label on top of bar
+        // Birth Rupas Label
         g.append('text')
-          .attr('x', barX + x.bandwidth() / 2)
+          .attr('x', natalX + barW / 2)
           .attr('y', y(d.totalVirupas) - 6)
           .attr('text-anchor', 'middle')
-          .attr('font-size', '10px')
+          .attr('font-size', '9px')
           .attr('font-weight', '800')
           .attr('fill', d.planet === selectedPlanetName ? '#92400E' : '#292524')
           .text(`${d.totalRupas}R`);
+
+        // Live Alignment Rupas Label
+        g.append('text')
+          .attr('x', liveX + barW / 2)
+          .attr('y', y(d.liveVirupas) - 6)
+          .attr('text-anchor', 'middle')
+          .attr('font-size', '9px')
+          .attr('font-weight', '800')
+          .attr('fill', getLiveColor(d.transitModifierVirupas))
+          .text(`${d.liveRupas}R`);
       });
 
       // Y Axis (Virupas)
@@ -508,11 +709,15 @@ export function ShadbalaD3Chart({
             .attr('fill', '#57534E')
         );
     } else {
-      // Mode 2: Shadbala Strength Ratio (% of Parashari Minimum Required)
-      const maxRatio = (d3.max(shadbalaData, (d: PlanetShadbalaData) => d.strengthRatio) as number) || 140;
+      // Mode 2: Shadbala Strength Ratio (% of Parashari Minimum Required) — Birth vs Current Alignment
+      const maxRatio =
+        (d3.max(shadbalaData, (d: PlanetShadbalaData) =>
+          Math.max(d.strengthRatio, d.liveStrengthRatio)
+        ) as number) || 140;
+
       const y = d3
         .scaleLinear()
-        .domain([0, Math.max(140, Math.ceil(maxRatio * 1.12))])
+        .domain([0, Math.max(140, Math.ceil(maxRatio * 1.14))])
         .nice()
         .range([innerHeight, 0]);
 
@@ -553,17 +758,17 @@ export function ShadbalaD3Chart({
         .attr('fill', '#92400E')
         .text('100% Required Threshold');
 
-      // Bars for Ratio
+      // Bar 1: Birth Ratio Bars
       g.selectAll<SVGRectElement, PlanetShadbalaData>('.ratio-bar')
         .data(shadbalaData)
         .enter()
         .append('rect')
         .attr('class', 'ratio-bar')
-        .attr('x', (d: PlanetShadbalaData) => x(d.planet) || 0)
-        .attr('width', x.bandwidth())
+        .attr('x', (d: PlanetShadbalaData) => (x(d.planet) || 0) + (xSub('natal') || 0))
+        .attr('width', xSub.bandwidth())
         .attr('y', innerHeight)
         .attr('height', 0)
-        .attr('rx', 4)
+        .attr('rx', 3)
         .style('cursor', 'pointer')
         .attr('fill', (d: PlanetShadbalaData) =>
           d.strengthRatio >= 115
@@ -573,24 +778,59 @@ export function ShadbalaD3Chart({
             : '#E11D48'
         )
         .attr('stroke', (d: PlanetShadbalaData) => (d.planet === selectedPlanetName ? '#1C1917' : 'none'))
-        .attr('stroke-width', 2)
-        .on('click', (_, d: PlanetShadbalaData) => setSelectedPlanetName(d.planet))
+        .attr('stroke-width', 1.8)
+        .on('click', (_, d: PlanetShadbalaData) => handleSelectPlanet(d.planet))
         .transition()
         .duration(450)
         .attr('y', (d: PlanetShadbalaData) => y(d.strengthRatio))
         .attr('height', (d: PlanetShadbalaData) => Math.max(0, innerHeight - y(d.strengthRatio)));
 
-      // Labels on top of ratio bars
+      // Bar 2: Current Planetary Alignment Ratio Bars
+      g.selectAll<SVGRectElement, PlanetShadbalaData>('.live-ratio-bar')
+        .data(shadbalaData)
+        .enter()
+        .append('rect')
+        .attr('class', 'live-ratio-bar')
+        .attr('x', (d: PlanetShadbalaData) => (x(d.planet) || 0) + (xSub('live') || 0))
+        .attr('width', xSub.bandwidth())
+        .attr('y', innerHeight)
+        .attr('height', 0)
+        .attr('rx', 3)
+        .style('cursor', 'pointer')
+        .attr('fill', (d: PlanetShadbalaData) => getLiveColor(d.transitModifierVirupas))
+        .attr('fill-opacity', 0.8)
+        .attr('stroke', (d: PlanetShadbalaData) => (d.planet === selectedPlanetName ? '#1C1917' : getLiveColor(d.transitModifierVirupas)))
+        .attr('stroke-width', 1.5)
+        .on('click', (_, d: PlanetShadbalaData) => handleSelectPlanet(d.planet))
+        .transition()
+        .duration(450)
+        .attr('y', (d: PlanetShadbalaData) => y(d.liveStrengthRatio))
+        .attr('height', (d: PlanetShadbalaData) => Math.max(0, innerHeight - y(d.liveStrengthRatio)));
+
+      // Labels on top of paired ratio bars
       shadbalaData.forEach((d) => {
-        const barX = x(d.planet) || 0;
+        const groupX = x(d.planet) || 0;
+        const natalX = groupX + (xSub('natal') || 0);
+        const liveX = groupX + (xSub('live') || 0);
+        const barW = xSub.bandwidth();
+
         g.append('text')
-          .attr('x', barX + x.bandwidth() / 2)
+          .attr('x', natalX + barW / 2)
           .attr('y', y(d.strengthRatio) - 6)
           .attr('text-anchor', 'middle')
-          .attr('font-size', '10px')
+          .attr('font-size', '9px')
           .attr('font-weight', '800')
           .attr('fill', '#1C1917')
           .text(`${d.strengthRatio}%`);
+
+        g.append('text')
+          .attr('x', liveX + barW / 2)
+          .attr('y', y(d.liveStrengthRatio) - 6)
+          .attr('text-anchor', 'middle')
+          .attr('font-size', '9px')
+          .attr('font-weight', '800')
+          .attr('fill', getLiveColor(d.transitModifierVirupas))
+          .text(`${d.liveStrengthRatio}%`);
       });
 
       // Y Axis (%)
@@ -658,7 +898,7 @@ export function ShadbalaD3Chart({
             </h3>
           </div>
           <p className="text-[12px] text-stone-600">
-            Parashari six-fold strength across all 9 Grahas (Sthana, Dig, Kala, Cheshta, Naisargika &amp; Drik Bala). Click any bar to inspect details.
+            Left bar: Parashari Birth Shadbala across all 9 Grahas. Adjacent right bar: Live Effective Strength modified by today&apos;s planetary alignment (Gochar).
           </p>
         </div>
 
@@ -700,22 +940,38 @@ export function ShadbalaD3Chart({
             ))}
             <div className="flex items-center space-x-1">
               <span className="w-3 border-t-2 border-dashed border-stone-900 inline-block" />
-              <span className="font-bold text-stone-900">Min Required Threshold</span>
+              <span className="font-bold text-stone-900">Min Required</span>
+            </div>
+            <div className="flex items-center space-x-1.5 pl-1 border-l border-stone-300">
+              <span className="w-2.5 h-2.5 rounded-xs bg-teal-600 inline-block" />
+              <span className="font-bold text-teal-900">Current Alignment: Boosted</span>
+              <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block ml-1" />
+              <span className="font-bold text-sky-900">Balanced</span>
+              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block ml-1" />
+              <span className="font-bold text-rose-900">Strained</span>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block" />
-              <span className="font-semibold text-stone-800">Supreme (&ge;115% Req)</span>
+              <span className="font-semibold text-stone-800">Birth &ge;115%</span>
             </div>
             <div className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
-              <span className="font-semibold text-stone-800">Strong (100%–114% Req)</span>
+              <span className="font-semibold text-stone-800">Birth 100%–114%</span>
             </div>
             <div className="flex items-center space-x-1">
               <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block" />
-              <span className="font-semibold text-stone-800">Moderate (&lt;100% Req — Needs Remedy)</span>
+              <span className="font-semibold text-stone-800">Birth &lt;100%</span>
+            </div>
+            <div className="flex items-center space-x-1.5 pl-2 border-l border-stone-300">
+              <span className="w-2.5 h-2.5 rounded-xs bg-teal-600 inline-block" />
+              <span className="font-bold text-teal-900">Live Bar: Transit Boosted</span>
+              <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block ml-1" />
+              <span className="font-bold text-sky-900">Balanced</span>
+              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block ml-1" />
+              <span className="font-bold text-rose-900">Strained</span>
             </div>
           </div>
         )}
@@ -727,7 +983,7 @@ export function ShadbalaD3Chart({
 
       {/* D3 SVG Container */}
       <div ref={containerRef} className="w-full overflow-x-auto">
-        <svg ref={svgRef} className="w-full h-[285px] select-none" />
+        <svg ref={svgRef} className="w-full h-[295px] select-none" />
       </div>
 
       {/* Selected Planet 6-Fold Breakdown Dossier */}
@@ -739,28 +995,28 @@ export function ShadbalaD3Chart({
             </span>
             <div>
               <h4 className="font-vedic font-bold text-stone-950 text-[15px] leading-none">
-                {selectedPlanetData.planet} ({selectedPlanetData.englishName}) — H{selectedPlanetData.house} ({selectedPlanetData.rasiName})
+                {selectedPlanetData.planet} ({selectedPlanetData.englishName}) — Natal H{selectedPlanetData.house} ({selectedPlanetData.rasiName})
               </h4>
               <span className="text-[11px] font-semibold text-stone-600">
-                Total Shadbala: <strong className="text-stone-950">{selectedPlanetData.totalVirupas} Virupas ({selectedPlanetData.totalRupas} Rupas)</strong> • Required Minimum: <strong className="text-stone-950">{selectedPlanetData.requiredVirupas} Virupas ({selectedPlanetData.requiredRupas} Rupas)</strong>
+                Birth Shadbala: <strong className="text-stone-950">{selectedPlanetData.totalVirupas}V ({selectedPlanetData.totalRupas}R)</strong> · Live Alignment: <strong className={selectedPlanetData.transitModifierVirupas > 4 ? 'text-teal-800' : selectedPlanetData.transitModifierVirupas < -4 ? 'text-rose-800' : 'text-sky-800'}>{selectedPlanetData.liveVirupas}V ({selectedPlanetData.liveRupas}R / {selectedPlanetData.transitModifierVirupas >= 0 ? `+${selectedPlanetData.transitModifierVirupas}V` : `${selectedPlanetData.transitModifierVirupas}V`})</strong> · Min Required: <strong className="text-stone-950">{selectedPlanetData.requiredVirupas}V ({selectedPlanetData.requiredRupas}R)</strong>
               </span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-1.5">
-            <span className="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-950 text-[12px] font-black">
-              {selectedPlanetData.strengthRatio}% of Required
+          <div className="flex items-center space-x-1.5 flex-wrap">
+            <span className="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-950 text-[11px] font-black">
+              Birth: {selectedPlanetData.strengthRatio}%
             </span>
             <span
-              className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
-                selectedPlanetData.strengthRatio >= 115
-                  ? 'bg-emerald-100 text-emerald-950 border-emerald-300'
-                  : selectedPlanetData.strengthRatio >= 100
-                  ? 'bg-amber-100 text-amber-950 border-amber-300'
-                  : 'bg-rose-100 text-rose-950 border-rose-300'
+              className={`px-2 py-0.5 rounded text-[11px] font-black border ${
+                selectedPlanetData.transitModifierVirupas > 4
+                  ? 'bg-teal-50 text-teal-900 border-teal-300'
+                  : selectedPlanetData.transitModifierVirupas < -4
+                  ? 'bg-rose-50 text-rose-900 border-rose-300'
+                  : 'bg-sky-50 text-sky-900 border-sky-300'
               }`}
             >
-              {selectedPlanetData.status}
+              Live: {selectedPlanetData.liveStrengthRatio}% ({selectedPlanetData.transitImpactLabel})
             </span>
           </div>
         </div>
@@ -787,10 +1043,19 @@ export function ShadbalaD3Chart({
           ))}
         </div>
 
-        <p className="text-[13px] text-stone-800 leading-snug">
-          <strong className="text-stone-950">Planetary Influence Synthesis:</strong>{' '}
-          {selectedPlanetData.influenceSummary}
-        </p>
+        <div className="space-y-1">
+          <p className="text-[12.5px] text-stone-800 leading-snug">
+            <strong className="text-stone-950">Birth Shadbala Synthesis:</strong>{' '}
+            {selectedPlanetData.influenceSummary}
+          </p>
+          <div className="flex items-start space-x-1.5 bg-white rounded border border-stone-200/90 px-2.5 py-1.5">
+            <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0 mt-0.5" />
+            <p className="text-[12.5px] text-stone-800 leading-snug">
+              <strong className="text-teal-900">Current Planetary Alignment Effect:</strong>{' '}
+              {selectedPlanetData.transitEffectSummary}
+            </p>
+          </div>
+        </div>
 
         {/* Targeted Suggestions to Improve Selected Planet's Shadbala Strength */}
         <div className="bg-white rounded-md border border-amber-200/90 p-2.5 space-y-2">

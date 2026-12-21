@@ -21,6 +21,7 @@ import { NatalZodiacWheel } from './NatalZodiacWheel';
 import { NorthIndianLifeAspectsTab } from './NorthIndianLifeAspectsTab';
 import { CommonAstrologicalQueriesTab } from './CommonAstrologicalQueriesTab';
 import { PlanetaryEffectsTab } from './PlanetaryEffectsTab';
+import { KaalSarpAnalysisTab } from './KaalSarpAnalysisTab';
 import { calculatePlanetaryPositions } from '../vedicMath';
 import { UserProfile } from '../types';
 import { VEDIC_RASIS } from '../data';
@@ -185,6 +186,19 @@ export function ContentRenderer({
           }
           onNavigateToDasha={() => setActiveTab('vimshottari-dasha')}
           onNavigateToBirthCharts={() => setActiveTab('birth-predictions')}
+        />
+      );
+    case 'kaalsarp-dosha':
+    case 'kaal-sarp':
+    case 'kalsarp':
+      return (
+        <KaalSarpAnalysisTab
+          currentProfile={currentProfile}
+          natalPlanets={natalCalc?.planets || []}
+          natalHouses={natalHouses || []}
+          lagnaRasi={natalCalc?.lagnaRasi || 1}
+          onNavigateToUpay={() => setActiveTab('kundali-remedies')}
+          onNavigateToDasha={() => setActiveTab('vimshottari-dasha')}
         />
       );
     case 'critical-transits':

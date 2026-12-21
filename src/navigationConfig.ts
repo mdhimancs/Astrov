@@ -149,6 +149,13 @@ export const NAVIGATION_CATEGORIES: NavigationCategory[] = [
         icon: AlertTriangle,
       },
       {
+        id: 'kaalsarp-dosha',
+        label: 'Kaal Sarp Dosh Analysis',
+        hindiLabel: 'काल सर्प दोष विश्लेषण',
+        description: 'Applicability, 12 Types, Effects & Upay',
+        icon: AlertTriangle,
+      },
+      {
         id: 'dasha-remedies',
         label: '2. Dasha & Antardasha',
         hindiLabel: 'दशा-अन्तर्दशा उपाय',
@@ -301,6 +308,7 @@ export function getCategoryForTab(tabId: string): NavigationCategory {
     'faq': 'common-queries',
     'upay-remedies': 'kundali-remedies',
     'remedies': 'kundali-remedies',
+    'kaal-sarp': 'kaalsarp-dosha',
   };
 
   const resolvedTab = aliasMap[tabId] || tabId;

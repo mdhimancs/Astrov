@@ -512,12 +512,20 @@ export function YearlyPredictions({
         Wealth: aspectEffects.wealth,
         Relations: aspectEffects.relations,
         Education: aspectEffects.education,
+        Mental: aspectEffects.mental,
+        NameFame: aspectEffects.nameFame,
+        Property: aspectEffects.property,
+        Children: aspectEffects.children,
         Overall: aspectEffects.overall,
         healthDriver: aspectEffects.healthDriver,
         jobDriver: aspectEffects.jobDriver,
         wealthDriver: aspectEffects.wealthDriver,
         relationsDriver: aspectEffects.relationsDriver,
         educationDriver: aspectEffects.educationDriver,
+        mentalDriver: aspectEffects.mentalDriver,
+        nameFameDriver: aspectEffects.nameFameDriver,
+        propertyDriver: aspectEffects.propertyDriver,
+        childrenDriver: aspectEffects.childrenDriver,
       };
     });
   }, [yearMonths, monthScopeMode, natalLagnaRasi, natalMoonRasi]);
@@ -1033,7 +1041,7 @@ export function YearlyPredictions({
             </div>
 
             {/* Grid of Validated Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-1 text-[11px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1 text-[11px]">
               {[
                 {
                   key: 'Job',
@@ -1084,6 +1092,46 @@ export function YearlyPredictions({
                   border: 'border-indigo-200',
                   driver: (activeMonthDataPoint as any).educationDriver || 'Budha-Buddhi acumen, exam retention, and cognitive agility.',
                   icon: GraduationCap,
+                },
+                {
+                  key: 'Mental',
+                  label: 'Mental Peace',
+                  score: activeMonthDataPoint.Mental,
+                  color: '#9333EA',
+                  bg: 'bg-purple-50/70',
+                  border: 'border-purple-200',
+                  driver: (activeMonthDataPoint as any).mentalDriver || 'Composed emotional poise and lunar serenity.',
+                  icon: Brain,
+                },
+                {
+                  key: 'NameFame',
+                  label: 'Name & Fame',
+                  score: activeMonthDataPoint.NameFame,
+                  color: '#B45309',
+                  bg: 'bg-amber-50/70',
+                  border: 'border-amber-200',
+                  driver: (activeMonthDataPoint as any).nameFameDriver || 'Public prestige, leadership honor, and Kirti.',
+                  icon: Award,
+                },
+                {
+                  key: 'Property',
+                  label: 'Property & Assets',
+                  score: activeMonthDataPoint.Property,
+                  color: '#0D9488',
+                  bg: 'bg-teal-50/70',
+                  border: 'border-teal-200',
+                  driver: (activeMonthDataPoint as any).propertyDriver || 'Bhoomi yoga stability and real estate equity.',
+                  icon: Home,
+                },
+                {
+                  key: 'Children',
+                  label: 'Children & Progeny',
+                  score: activeMonthDataPoint.Children,
+                  color: '#EA580C',
+                  bg: 'bg-orange-50/70',
+                  border: 'border-orange-200',
+                  driver: (activeMonthDataPoint as any).childrenDriver || 'Putra-Bhava growth, schooling progress, and harmony.',
+                  icon: Baby,
                 },
               ].map((item) => {
                 const isAspectActive = activeAspects.includes(item.key);

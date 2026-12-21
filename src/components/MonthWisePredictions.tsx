@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   Calendar,
   Sparkles,
@@ -12,7 +12,6 @@ import {
   Heart,
   Activity,
   Compass,
-  ArrowRight,
 } from 'lucide-react';
 import { MonthWiseTransitPrediction, PlanetaryMovementDetail, TransitDosAndDonts } from '../types';
 
@@ -41,6 +40,9 @@ export function MonthWisePredictions({
   }
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const activeCardRef = useRef<HTMLDivElement>(null);
+  const [viewportHeight, setViewportHeight] = useState<number>(400);
+  const hasMountedRef = useRef(false);
 
   // Current month key for today's date
   const now = new Date();
@@ -62,12 +64,6 @@ export function MonthWisePredictions({
 
   const handleMonthJump = (monthKey: string) => {
     onSelectMonthKey?.(monthKey);
-    setTimeout(() => {
-      const el = document.getElementById(`month-card-${monthKey}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 50);
   };
 
   const changeMonthByOffset = (offsetMonths: number) => {
@@ -79,16 +75,37 @@ export function MonthWisePredictions({
     handleMonthJump(nextKey);
   };
 
-  // Scroll to active month card on initial mount or when activeMonthKey changes
-  useEffect(() => {
-    const el = document.getElementById(`month-card-${activeMonthKey}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [activeMonthKey]);
+  // Keep container height matched to the active month slide so next month stays hidden below the fold until scrolled
+  useLayoutEffect(() => {
+    const cardEl = activeCardRef.current;
+    if (!cardEl) return;
 
-  const earliestMonth = visiblePredictions[0]?.monthName || '';
-  const latestMonth = visiblePredictions[visiblePredictions.length - 1]?.monthName || '';
+    const measure = () => {
+      const h = cardEl.offsetHeight;
+      if (h > 0) {
+        setViewportHeight(h + 8);
+      }
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(cardEl);
+    return () => ro.disconnect();
+  }, [activeMonthKey, visiblePredictions.length]);
+
+  // Snap scroll container cleanly to the active month top whenever activeMonthKey or viewportHeight changes
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
+    const el = document.getElementById(`month-card-${activeMonthKey}`);
+    if (!container || !el) return;
+
+    if (!hasMountedRef.current) {
+      container.scrollTop = el.offsetTop;
+      hasMountedRef.current = true;
+    } else {
+      container.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+    }
+  }, [activeMonthKey, viewportHeight]);
 
   return (
     <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-amber-200/90 shadow-3xs overflow-hidden space-y-2.5 p-2.5">
@@ -98,15 +115,12 @@ export function MonthWisePredictions({
           <Calendar className="w-4 h-4 text-amber-800 shrink-0" />
           <div>
             <div className="flex items-center space-x-2">
-              <h3 className="font-vedic font-black text-stone-950 text-[14.5px] tracking-tight">
+              <h3 className="font-vedic font-black text-stone-950 text-[15.5px] tracking-tight">
                 Month-Wise Transit Predictions Stream
               </h3>
-              <span className="text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.2 rounded">
-                25-Month Window
-              </span>
             </div>
-            <span className="text-[11px] text-stone-600 font-medium">
-              Showing 12 Months Back ◀ <strong className="text-amber-900">{selectedMonthData?.monthName}</strong> ▶ 12 Months Forward
+            <span className="text-[12px] text-stone-600 font-medium">
+              Sidereal Vedic Gochar &amp; Bhava Analysis for <strong className="text-amber-900">{selectedMonthData?.monthName}</strong>
             </span>
           </div>
         </div>
@@ -172,84 +186,11 @@ export function MonthWisePredictions({
         </div>
       </div>
 
-      {/* Horizon Context Banner */}
-      <div className="bg-[#FAF8F5] border border-amber-200/60 rounded px-2.5 py-1 text-[11px] flex flex-wrap items-center justify-between gap-1 text-stone-700">
-        <div className="flex items-center space-x-1.5">
-          <span className="font-bold text-stone-500">Timeline Scope:</span>
-          <span className="font-semibold text-stone-800">{earliestMonth}</span>
-          <span className="text-amber-600">◀ 12 Months Back</span>
-          <span className="font-black text-amber-950 bg-amber-100/90 px-1.5 py-0.2 rounded border border-amber-300">
-            ★ {selectedMonthData?.monthName}
-          </span>
-          <span className="text-amber-600">12 Months Forward ▶</span>
-          <span className="font-semibold text-stone-800">{latestMonth}</span>
-        </div>
-        <span className="text-[10px] text-stone-500 italic">
-          Click any month pill below to re-center the 25-month transit horizon
-        </span>
-      </div>
-
-      {/* Horizontal Month Jump Navigator Strip (25 Months: -12 to +12) */}
-      <div className="overflow-x-auto pb-1.5 scrollbar-thin">
-        <div className="flex items-center gap-1 min-w-max">
-          {visiblePredictions.map((m, idx) => {
-            const isSelected = m.monthKey === activeMonthKey;
-            const isTodayMonth = m.monthKey === currentActualMonthKey;
-            const relativeOffset = idx - currentIndex;
-            const offsetLabel =
-              relativeOffset === 0
-                ? 'SELECTED'
-                : relativeOffset > 0
-                ? `+${relativeOffset}M`
-                : `${relativeOffset}M`;
-
-            return (
-              <button
-                key={m.monthKey}
-                type="button"
-                onClick={() => handleMonthJump(m.monthKey)}
-                className={`px-2 py-1 rounded text-center transition-all cursor-pointer border text-[10.5px] flex flex-col items-center justify-center min-w-[58px] ${
-                  isSelected
-                    ? 'bg-amber-800 text-white border-amber-950 shadow-2xs ring-2 ring-amber-400 font-black scale-105 z-10'
-                    : isTodayMonth
-                    ? 'bg-amber-100 text-amber-950 border-amber-400 hover:bg-amber-200/90 font-bold'
-                    : relativeOffset < 0
-                    ? 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100 hover:border-amber-300 font-semibold'
-                    : 'bg-white text-stone-700 border-amber-100 hover:bg-[#FAF8F5] hover:border-amber-300 font-semibold'
-                }`}
-              >
-                <div className="flex items-center space-x-0.5 leading-tight">
-                  <span>{m.monthName.split(' ')[0]}</span>
-                  {isTodayMonth && !isSelected && (
-                    <span className="text-[7.5px] bg-amber-600 text-white px-0.5 rounded font-black">
-                      NOW
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center space-x-1 text-[9px] opacity-85 leading-tight">
-                  <span>'{m.monthName.split(' ')[1]?.slice(2)}</span>
-                  <span
-                    className={`font-mono text-[8px] ${
-                      isSelected
-                        ? 'text-amber-200 font-black'
-                        : relativeOffset === 0
-                        ? 'text-amber-700 font-bold'
-                        : 'text-stone-400'
-                    }`}
-                  >
-                    ({offsetLabel})
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Bounded Scrollable Container with Custom Scrollbar */}
+      {/* Single-Month Viewport Scroll Container: Next month remains hidden below the fold until scrolled */}
       <div
         ref={scrollContainerRef}
-        className="max-h-[580px] overflow-y-auto pr-2 space-y-3 scrollbar-thin scrollbar-thumb-amber-300 hover:scrollbar-thumb-amber-400 scrollbar-track-stone-100"
+        style={{ height: `${viewportHeight}px` }}
+        className="relative overflow-y-auto snap-y snap-proximity pr-1.5 scrollbar-thin scrollbar-thumb-amber-300 hover:scrollbar-thumb-amber-400 scrollbar-track-stone-100"
       >
         {visiblePredictions.map((monthData, idx) => {
           const isSelected = monthData.monthKey === activeMonthKey;
@@ -257,66 +198,56 @@ export function MonthWisePredictions({
           const relativeOffset = idx - currentIndex;
 
           return (
-            <React.Fragment key={monthData.monthKey}>
-              {/* GROUP DIVIDER: Prior 12 Months Section Header */}
-              {idx === 0 && currentIndex > 0 && (
-                <div className="flex items-center gap-2 py-1">
-                  <div className="h-px flex-1 bg-stone-300" />
-                  <div className="px-2.5 py-0.5 rounded bg-stone-100 border border-stone-300 text-stone-600 font-black text-[10.5px] uppercase tracking-wider flex items-center space-x-1">
-                    <ChevronsLeft className="w-3 h-3 text-stone-500" />
-                    <span>◀ Prior 12 Months Transits ({visiblePredictions[0]?.monthName} — {visiblePredictions[currentIndex - 1]?.monthName})</span>
+            <div
+              key={monthData.monthKey}
+              id={`month-card-${monthData.monthKey}`}
+              style={{ minHeight: `${viewportHeight}px` }}
+              className="snap-start shrink-0 pb-3"
+            >
+              <div ref={isSelected ? activeCardRef : undefined} className="space-y-1.5">
+                {/* Context Section Banner inside the Slide */}
+                {isSelected && (
+                  <div className="flex items-center gap-2 py-0.5">
+                    <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-amber-400 to-amber-600" />
+                    <div className="flex items-center space-x-2 px-3 py-0.5 rounded-md bg-amber-600 text-white font-black text-[11px] uppercase tracking-wider shadow-2xs border border-amber-700">
+                      <span>★ Active Focus Month: {monthData.monthName}</span>
+                    </div>
+                    <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-amber-400 to-amber-600" />
                   </div>
-                  <div className="h-px flex-1 bg-stone-300" />
-                </div>
-              )}
+                )}
 
-              {/* GROUP DIVIDER: Selected Focus Month Banner */}
-              {isSelected && (
-                <div className="flex items-center gap-2 py-1 my-1">
-                  <div className="h-0.5 flex-1 bg-gradient-to-r from-transparent via-amber-400 to-amber-600" />
-                  <div className="flex items-center space-x-2 px-3 py-1 rounded-md bg-amber-600 text-white font-black text-[11.5px] uppercase tracking-wider shadow-2xs border border-amber-700">
-                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                    <span>★ Selected Focus Month: {monthData.monthName} (Center of 25-Month Window)</span>
+                {isCurrentRealMonth && !isSelected && (
+                  <div className="flex items-center gap-2 py-0.5">
+                    <div className="h-px flex-1 bg-amber-400" />
+                    <div className="flex items-center space-x-1 px-2.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-950 font-bold text-[10.5px] uppercase tracking-wider">
+                      <span>Current Calendar Month: {monthData.monthName}</span>
+                    </div>
+                    <div className="h-px flex-1 bg-amber-400" />
                   </div>
-                  <div className="h-0.5 flex-1 bg-gradient-to-l from-transparent via-amber-400 to-amber-600" />
-                </div>
-              )}
+                )}
 
-              {/* Real-time Current Month Reference Line (if different from selected month) */}
-              {isCurrentRealMonth && !isSelected && (
-                <div className="flex items-center gap-2 py-0.5">
-                  <div className="h-px flex-1 bg-amber-400" />
-                  <div className="flex items-center space-x-1 px-2.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-950 font-bold text-[10.5px] uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
-                    <span>Current Calendar Month: {monthData.monthName}</span>
+                {!isSelected && !isCurrentRealMonth && (
+                  <div className="flex items-center gap-2 py-0.5">
+                    <div className="h-px flex-1 bg-stone-300" />
+                    <div className="px-2.5 py-0.5 rounded bg-stone-100 border border-stone-300 text-stone-600 font-black text-[10px] uppercase tracking-wider">
+                      {relativeOffset < 0
+                        ? `◀ Prior Transit (${relativeOffset}M)`
+                        : `▶ Upcoming Transit (+${relativeOffset}M)`}
+                    </div>
+                    <div className="h-px flex-1 bg-stone-300" />
                   </div>
-                  <div className="h-px flex-1 bg-amber-400" />
-                </div>
-              )}
+                )}
 
-              {/* GROUP DIVIDER: Forward 12 Months Section Header */}
-              {idx === currentIndex + 1 && idx < visiblePredictions.length && (
-                <div className="flex items-center gap-2 py-1">
-                  <div className="h-px flex-1 bg-amber-300" />
-                  <div className="px-2.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-900 font-black text-[10.5px] uppercase tracking-wider flex items-center space-x-1">
-                    <span>▶ Forward 12 Months Transits ({visiblePredictions[currentIndex + 1]?.monthName} — {visiblePredictions[visiblePredictions.length - 1]?.monthName})</span>
-                    <ChevronsRight className="w-3 h-3 text-amber-700" />
-                  </div>
-                  <div className="h-px flex-1 bg-amber-300" />
-                </div>
-              )}
-
-              {/* MONTH CARD */}
-              <div
-                id={`month-card-${monthData.monthKey}`}
-                className={`bg-white/95 backdrop-blur-sm rounded-lg border shadow-3xs overflow-hidden transition-all ${
-                  isSelected
-                    ? 'border-l-4 border-l-amber-600 border-amber-400 ring-2 ring-amber-300/80 bg-amber-50/20'
-                    : isCurrentRealMonth
-                    ? 'border-l-4 border-l-amber-400 border-amber-200'
-                    : 'border-stone-200'
-                }`}
-              >
+                {/* MONTH CARD */}
+                <div
+                  className={`bg-white/95 backdrop-blur-sm rounded-lg border shadow-3xs overflow-hidden transition-all ${
+                    isSelected
+                      ? 'border-amber-400 ring-1 ring-amber-300/80 bg-amber-50/15'
+                      : isCurrentRealMonth
+                      ? 'border-amber-300'
+                      : 'border-stone-200'
+                  }`}
+                >
                 {/* Month Headline & Vitals */}
                 <div className={`px-3 py-1.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${
                   isSelected ? 'bg-amber-100/60 border-amber-200' : 'bg-stone-50 border-stone-100'
@@ -418,9 +349,15 @@ export function MonthWisePredictions({
                   )}
                 </div>
               </div>
-            </React.Fragment>
+              </div>
+            </div>
           );
         })}
+      </div>
+
+      {/* Subtle Footer Scroll Prompt */}
+      <div className="text-center text-[11px] text-stone-500 pt-1 border-t border-stone-100">
+        Scroll inside the reading pane above (or use the month controls) to reveal previous and upcoming months.
       </div>
     </div>
   );

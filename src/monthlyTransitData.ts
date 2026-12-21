@@ -15,7 +15,7 @@ export const ALL_MONTH_WISE_PREDICTIONS: MonthWiseTransitPrediction[] = [
       { planet: 'Shani' as GrahaName, event: 'Shani stations retrograde in Meena (Pisces)', date: 'Jul 13, 2025', impactSummary: 'Commences inward karmic review of subconscious commitments and boundary management.' },
     ],
     careerWealthForecast: 'Excellent for strategic planning, documentation reviews, and creative marketing campaigns. Post-Sankranti favors real estate and domestic asset investments.',
-    loveFamilyForecast: 'Guru Purnima fosters profound reverence for mentors and elders. Marital bonds deepen through sincere emotional care and home dinners.',
+    loveFamilyForecast: 'Guru Purnima fosters profound reverence for mentors, Father [Male], and Mother [Female]. Marital bonds deepen with Wife [Female spouse] through sincere emotional care, while Son [Male child] and Daughter [Female child] experience domestic contentment.',
     healthVitalityForecast: 'Pay attention to chest, lungs, and water retention during the monsoon shift. Drink warm ginger water and maintain regular sleep hours.',
     spiritualForecast: 'Guru Purnima (Ashadha Purnima): Ideal for seeking Guru diksha, chanting Gayatri mantra, and honoring lineage teachers.',
     dos: [
@@ -42,7 +42,7 @@ export const ALL_MONTH_WISE_PREDICTIONS: MonthWiseTransitPrediction[] = [
       { planet: 'Shukra' as GrahaName, event: 'Shukra transits Karka and Simha', date: 'All Month', impactSummary: 'Elevates festive warmth, jewelry purchases, and theatrical/creative aesthetics.' },
     ],
     careerWealthForecast: 'Peak period for governmental contracts, leadership promotions, and corporate negotiations. High return on bold, well-researched initiatives.',
-    loveFamilyForecast: 'Raksha Bandhan strengthens sibling bonds. Janmashtami brings joyful spiritual family celebrations and festive harmony.',
+    loveFamilyForecast: 'Raksha Bandhan strengthens sacred bonds with Younger Sister [Female] and Elder Brother [Male]. Janmashtami brings joyful spiritual family celebrations alongside Maternal Uncle (Mama) [Male], Paternal Aunt (Bua) [Female], and marital bliss with Wife [Female spouse].',
     healthVitalityForecast: 'Strong cardiovascular vitality and metabolic Agni. Guard against bile (Pitta) excess by avoiding overly spicy and oily fried food.',
     spiritualForecast: 'Krishna Janmashtami: Fasting until midnight and chanting the Gopala mantra dispels lingering past karmic debts.',
     dos: [
@@ -69,7 +69,7 @@ export const ALL_MONTH_WISE_PREDICTIONS: MonthWiseTransitPrediction[] = [
       { planet: 'Shani' as GrahaName, event: 'Shani retrograde in Meena directly opposes Kanya planets', date: 'All Month', impactSummary: 'Demands patience in executing detailed structural overhauls.' },
     ],
     careerWealthForecast: 'Unmatched clarity for accounting audits, software code releases, and contractual renegotiations. Favorable for intellectual consulting.',
-    loveFamilyForecast: 'Clear, honest communication heals long-standing misunderstandings. Ancestral remembrance brings peace to family elders.',
+    loveFamilyForecast: 'Clear, honest communication heals historical misunderstandings with Maternal Uncle (Mama) [Male] and Paternal Uncle (Chacha) [Male]. Pitru Paksha Tarpan honors Father [Male] and ancestors, establishing peace with Wife [Female spouse].',
     healthVitalityForecast: 'Focus on intestinal health, gut microbiome, and digestive enzymes. Incorporate light khichdi and cumin-coriander herbal water.',
     spiritualForecast: 'Pitru Paksha: Dedicate 16 days to Tarpan, Pinda Daan, and feeding cows, crows, and underprivileged persons for Pitru Dosha relief.',
     dos: [
@@ -96,7 +96,7 @@ export const ALL_MONTH_WISE_PREDICTIONS: MonthWiseTransitPrediction[] = [
       { planet: 'Mangal' as GrahaName, event: 'Mangal enters Tula joining Shukra & Surya', date: 'Late October', impactSummary: 'Generates intense creative passion and enterprise drive, with need to manage temper.' },
     ],
     careerWealthForecast: 'High commercial revenue through consumer goods, fashion, jewelry, and creative arts. Partnership ventures prosper with transparent written terms.',
-    loveFamilyForecast: 'Sublime romantic bliss and festive joy during Sharad Navratri, Dussehra, and Karwa Chauth. Marital intimacy and social popularity reach peak levels.',
+    loveFamilyForecast: 'Sublime romantic bliss and festive joy during Sharad Navratri, Dussehra, and Karwa Chauth with Wife [Female spouse]. Harmonious blessings from Mother [Female] and joyful festive celebrations with Son [Male child] and Daughter [Female child].',
     healthVitalityForecast: 'Maintain kidney and urinary wellness through abundant pure water intake. Avoid excessive festive sugar consumption.',
     spiritualForecast: 'Sharad Navratri: Invoke Goddess Durga with daily recitation of Devi Kavacham and Durga Saptashati for protection and divine radiance.',
     dos: [
@@ -123,7 +123,7 @@ export const ALL_MONTH_WISE_PREDICTIONS: MonthWiseTransitPrediction[] = [
       { planet: 'Shukra' as GrahaName, event: 'Shukra in Vrischika activates passionate intimacy', date: 'All Month', impactSummary: 'Deep emotional bonding, shared investment discussions, and festive elegance.' },
     ],
     careerWealthForecast: 'Phenomenal for festival trade, strategic asset reallocation, and clearing long-pending debts. Dhanteras and Diwali open auspicious revenue streams.',
-    loveFamilyForecast: 'Festive warmth and joyful reunions during Diwali, Govardhan Puja, and Bhai Dooj. Deep emotional vulnerability and bonding with spouse.',
+    loveFamilyForecast: 'Festive warmth and joyful reunions during Diwali, Govardhan Puja, and Bhai Dooj with Wife [Female spouse], Younger Sister [Female], and Elder Brother [Male]. Heartfelt visits with Maternal Aunt (Mami) [Female] and Paternal Aunt (Bua) [Female].',
     healthVitalityForecast: 'Protect reproductive and excretory health. Practice warming Ayurvedic sesame oil massage (Abhyanga) before morning baths.',
     spiritualForecast: 'Diwali Lakshmi-Kuber Puja: Auspicious Maharatri for invoking financial stability, inner light, and spiritual liberation.',
     dos: [
@@ -149,7 +149,7 @@ export const ALL_MONTH_WISE_PREDICTIONS: MonthWiseTransitPrediction[] = [
       { planet: 'Shani' as GrahaName, event: 'Shani resumes direct motion in Meena', date: 'Early Dec', impactSummary: 'Unlocks forward progress on delayed long-term construction, career, and karmic initiatives.' },
     ],
     careerWealthForecast: 'Consolidate annual achievements and formulate disciplined 2026 strategic objectives. Favorable for international business and publication.',
-    loveFamilyForecast: 'High-minded, philosophical discussions with family. Winter holidays and spiritual travels bring mutual bonding.',
+    loveFamilyForecast: 'High-minded philosophical discussions with Father [Male] and Mother [Female]. Winter holiday travels and temple visits deepen mutual bonding with Wife [Female spouse] and flourishing character growth for Son [Male child] and Daughter [Female child].',
     healthVitalityForecast: 'Guard thighs, liver, and hips. Avoid excessive rich holiday foods and drink warm cinnamon-clove spiced herbal tea.',
     spiritualForecast: 'Gita Jayanti and Mokshada Ekadashi: Supreme day for reading Bhagavad Gita Chapter 12 and 15 for liberation.',
     dos: [

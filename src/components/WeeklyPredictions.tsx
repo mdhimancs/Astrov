@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Calendar,
   Sparkles,
@@ -9,6 +9,9 @@ import {
   Star,
   Clock,
   Compass,
+  GraduationCap,
+  Globe,
+  Users,
 } from 'lucide-react';
 import { WeeklyPrediction } from '../types';
 
@@ -31,7 +34,18 @@ export function WeeklyPredictions({
     );
   }
 
-  const [activeWeekKey, setActiveWeekKey] = useState<string>(weeklyPredictions[0].weekKey);
+  const initialWeekKey = useMemo(() => {
+    const today = new Date();
+    const matching = weeklyPredictions.find((w) => {
+      const start = new Date(w.startDate);
+      const end = new Date(w.endDate);
+      end.setHours(23, 59, 59, 999);
+      return today >= start && today <= end;
+    });
+    return matching ? matching.weekKey : weeklyPredictions[0]?.weekKey;
+  }, [weeklyPredictions]);
+
+  const [activeWeekKey, setActiveWeekKey] = useState<string>(initialWeekKey);
 
   const selectedWeek = weeklyPredictions.find((w) => w.weekKey === activeWeekKey) || weeklyPredictions[0];
 
@@ -43,7 +57,7 @@ export function WeeklyPredictions({
           <Calendar className="w-4 h-4 text-amber-800 shrink-0" />
           <div>
             <h3 className="font-vedic font-black text-stone-950 text-[13px] tracking-tight break-words">
-              Weekly Astrological Forecasts &amp; Transits
+              Weekly Astrological Forecasts &amp; Transits (Current Week Auto-Selected)
             </h3>
             <span className="text-[10px] text-stone-500 font-medium break-words">
               Detailed week-by-week planetary guidance for {userName}
@@ -100,7 +114,18 @@ export function WeeklyPredictions({
           </div>
         </div>
 
-        {/* 4 Pillars Grid */}
+        {/* Overall Theme Banner */}
+        {selectedWeek.overallTheme && (
+          <div className="bg-amber-50/90 rounded p-2 border border-amber-300 flex items-center space-x-2">
+            <Sparkles className="w-4 h-4 text-amber-800 shrink-0" />
+            <div>
+              <span className="font-bold text-[11px] text-amber-950">Overall Weekly Cosmic Theme: </span>
+              <span className="text-[10.5px] text-amber-900 font-medium">{selectedWeek.overallTheme}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Pillars Grid (Career, Wealth, Relationships, Health, Education, Foreign Travel, Family) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="bg-white rounded p-2 border border-stone-200 shadow-3xs space-y-1">
             <div className="flex items-center space-x-1 text-amber-900 font-bold text-[11px]">
@@ -125,7 +150,7 @@ export function WeeklyPredictions({
           <div className="bg-white rounded p-2 border border-stone-200 shadow-3xs space-y-1">
             <div className="flex items-center space-x-1 text-rose-950 font-bold text-[11px]">
               <Heart className="w-3.5 h-3.5 text-rose-700" />
-              <span>Relationships &amp; Family</span>
+              <span>Relationships &amp; Romance</span>
             </div>
             <p className="text-[10.5px] text-stone-700 leading-snug break-words">
               {selectedWeek.relationshipsFocus}
@@ -139,6 +164,36 @@ export function WeeklyPredictions({
             </div>
             <p className="text-[10.5px] text-stone-700 leading-snug break-words">
               {selectedWeek.healthFocus}
+            </p>
+          </div>
+
+          <div className="bg-white rounded p-2 border border-stone-200 shadow-3xs space-y-1">
+            <div className="flex items-center space-x-1 text-indigo-950 font-bold text-[11px]">
+              <GraduationCap className="w-3.5 h-3.5 text-indigo-700" />
+              <span>Education &amp; Learning</span>
+            </div>
+            <p className="text-[10.5px] text-stone-700 leading-snug break-words">
+              {selectedWeek.educationFocus}
+            </p>
+          </div>
+
+          <div className="bg-white rounded p-2 border border-stone-200 shadow-3xs space-y-1">
+            <div className="flex items-center space-x-1 text-teal-950 font-bold text-[11px]">
+              <Globe className="w-3.5 h-3.5 text-teal-700" />
+              <span>Foreign Travel &amp; Ventures</span>
+            </div>
+            <p className="text-[10.5px] text-stone-700 leading-snug break-words">
+              {selectedWeek.foreignTravelFocus}
+            </p>
+          </div>
+
+          <div className="bg-white rounded p-2 border border-stone-200 shadow-3xs space-y-1 sm:col-span-2">
+            <div className="flex items-center space-x-1 text-purple-950 font-bold text-[11px]">
+              <Users className="w-3.5 h-3.5 text-purple-700" />
+              <span>Family Harmony &amp; Domestic Life</span>
+            </div>
+            <p className="text-[10.5px] text-stone-700 leading-snug break-words">
+              {selectedWeek.familyFocus}
             </p>
           </div>
         </div>

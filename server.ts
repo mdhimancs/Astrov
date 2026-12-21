@@ -1,7 +1,7 @@
 import express from "express";
+import http from "http";
 import path from "path";
 import fs from "fs";
-import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 
 const currentDirname = typeof __dirname !== 'undefined' 
@@ -861,13 +861,33 @@ If the place is in India, tz is 5.5. Only output the JSON array, no commentary.`
     res.json({ status: "ok" });
   });
 
+  const httpServer = http.createServer(app);
+
   // Vite middleware for development or static serving for production
   if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
+    const vitePromise = (async () => {
+      const { createServer: createViteServer } = await import("vite");
+      return createViteServer({
+        server: {
+          middlewareMode: true,
+          hmr: process.env.DISABLE_HMR === "true" ? false : { server: httpServer },
+        },
+        appType: "spa",
+      });
+    })();
+
+    vitePromise.catch((err) => {
+      console.error("Failed to initialize Vite dev middleware:", err);
     });
-    app.use(vite.middlewares);
+
+    app.use(async (req, res, next) => {
+      try {
+        const vite = await vitePromise;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     // In production, server.cjs is in the dist folder along with static files
     const possibleDistPath = path.join(currentDirname, 'dist');
@@ -879,9 +899,12 @@ If the place is in India, tz is 5.5. Only output the JSON array, no commentary.`
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Astrology server running on http://localhost:${PORT}`);
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error("Fatal error starting server:", err);
+  process.exit(1);
+});

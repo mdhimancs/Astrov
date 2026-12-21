@@ -106,7 +106,7 @@ export function MonthWisePredictionsTab({
   });
   const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
   const [readingScope, setReadingScope] = useState<
-    'weekly' | 'monthly' | 'yearly' | 'observations' | 'impacts' | 'all'
+    'weekly' | 'monthly' | 'yearly' | 'observations' | 'impacts'
   >('weekly');
 
   const [sadeSati, setSadeSati] = useState<{
@@ -263,7 +263,7 @@ export function MonthWisePredictionsTab({
 
       {/* READINGS SELECTOR DECK */}
       <div className="bg-white/85 backdrop-blur-sm rounded-lg border border-stone-200/90 px-2 py-1 shadow-3xs">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
           {[
             {
               id: 'weekly',
@@ -290,11 +290,6 @@ export function MonthWisePredictionsTab({
               title: 'Planetary Impacts',
               icon: Compass,
             },
-            {
-              id: 'all',
-              title: 'All Readings View',
-              icon: User,
-            },
           ].map((card) => {
             const Icon = card.icon;
             const isActive = readingScope === card.id;
@@ -302,22 +297,22 @@ export function MonthWisePredictionsTab({
               <div
                 key={card.id}
                 onClick={() => setReadingScope(card.id as any)}
-                className={`group relative rounded-md px-2 py-[3px] min-h-[25px] transition-all duration-150 cursor-pointer border flex items-center justify-between gap-1 ${
+                className={`group relative rounded-md px-2.5 py-1 min-h-[28px] transition-all duration-150 cursor-pointer border flex items-center justify-between gap-1.5 ${
                   isActive
-                    ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
+                    ? 'bg-amber-100/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
                     : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-3xs'
                 }`}
               >
                 <span
-                  className={`font-vedic font-bold text-[11px] leading-none truncate ${
-                    isActive ? 'text-amber-950' : 'text-stone-900'
+                  className={`font-vedic font-bold text-[12px] leading-none truncate ${
+                    isActive ? 'text-amber-950 font-black' : 'text-stone-900'
                   }`}
                 >
                   {card.title}
                 </span>
                 <Icon
-                  className={`w-3 h-3 shrink-0 ${
-                    isActive ? 'text-amber-700' : 'text-stone-400 group-hover:text-amber-600'
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isActive ? 'text-amber-800' : 'text-stone-400 group-hover:text-amber-600'
                   }`}
                 />
               </div>
@@ -327,7 +322,7 @@ export function MonthWisePredictionsTab({
       </div>
 
       {/* CARD 0: WEEKLY PREDICTIONS COMPONENT */}
-      {(readingScope === 'weekly' || readingScope === 'all') && (
+      {readingScope === 'weekly' && (
         <WeeklyPredictions
           weeklyPredictions={weeklyPredictions}
           userName={name}
@@ -336,7 +331,7 @@ export function MonthWisePredictionsTab({
       )}
 
       {/* CARD 1: MONTH-WISE PREDICTIONS COMPONENT */}
-      {(readingScope === 'monthly' || readingScope === 'all') && (
+      {readingScope === 'monthly' && (
         <MonthWisePredictions
           monthlyPredictions={monthlyPredictions}
           userName={name}
@@ -346,7 +341,7 @@ export function MonthWisePredictionsTab({
       )}
 
       {/* CARD 2: YEARLY PREDICTIONS & COMPREHENSIVE LIFE-PATH FORECAST MODULE */}
-      {(readingScope === 'yearly' || readingScope === 'all') && (
+      {readingScope === 'yearly' && (
         <YearlyPredictions
           yearlyPredictions={yearlyPredictions}
           selectedYear={selectedYear}
@@ -366,7 +361,7 @@ export function MonthWisePredictionsTab({
       )}
 
       {/* CARD 3: VEDIC READINGS & OBSERVATIONS (Family, Relatives, Home, Health/Wealth, Education) */}
-      {(readingScope === 'observations' || readingScope === 'all') && (
+      {readingScope === 'observations' && (
         <VedicReadingsObservations
           natalPlanets={natalPlanets}
           natalLagnaRasi={natalLagnaRasi}
@@ -376,7 +371,7 @@ export function MonthWisePredictionsTab({
       )}
 
       {/* CARD 4: THE SINGLE UNIFIED MASTER TABLE: PLANETARY CHANGES & IMPACTS */}
-      {(readingScope === 'impacts' || readingScope === 'all') && (
+      {readingScope === 'impacts' && (
         <UnifiedPlanetaryImpactTable
           records={unifiedImpactRecords}
           title="Important Changes"

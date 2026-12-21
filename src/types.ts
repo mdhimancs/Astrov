@@ -175,12 +175,20 @@ export interface MonthAspectGocharScores {
   wealth: number;
   relations: number;
   education: number;
+  mental: number;
+  nameFame: number;
+  property: number;
+  children: number;
   overall: number;
   healthDriver: string;
   jobDriver: string;
   wealthDriver: string;
   relationsDriver: string;
   educationDriver: string;
+  mentalDriver: string;
+  nameFameDriver: string;
+  propertyDriver: string;
+  childrenDriver: string;
 }
 
 export interface WeeklyPrediction {
@@ -197,6 +205,10 @@ export interface WeeklyPrediction {
   wealthFocus: string;
   relationshipsFocus: string;
   healthFocus: string;
+  educationFocus: string;
+  foreignTravelFocus: string;
+  familyFocus: string;
+  overallTheme: string;
   weeklyRemedy: string;
 }
 

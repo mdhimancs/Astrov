@@ -8,28 +8,28 @@
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 11.5px;
+    font-size: 12.5px;
     line-height: 1.45;
-    background-color: #FDFBF7; /* Clean, light off-white/warm canvas */
+    background-color: #FFFDFB; /* Very light warm tint global canvas */
     color: #1C1917;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  /* 1. Main Page Headings: Majestic Classical Vedic Display (reduced font size) */
+  /* 1. Main Page Headings: Majestic Sans-Serif Display */
   h1, .heading-1, .font-h1 {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 14.5px;
     line-height: 1.3;
     letter-spacing: -0.01em;
     color: #9A3412; /* Rich Terracotta / Deep Warm Amber */
   }
 
   h2, .heading-2, .font-h2 {
-    font-family: 'Cinzel', Georgia, serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.3;
     letter-spacing: -0.01em;
     color: #B45309; /* Radiant Ochre / Amber */
@@ -39,7 +39,7 @@
   h3, .heading-3, .font-h3 {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: 13.5px;
     line-height: 1.3;
     letter-spacing: -0.005em;
     color: #C2410C; /* Saffron / Warm Orange-Copper */
@@ -48,7 +48,7 @@
   h4, .heading-4, .font-h4 {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.3;
     color: #B91C1C; /* Ruby / Garnet */
   }
@@ -56,7 +56,7 @@
   h5, .heading-5, .font-h5 {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 600;
-    font-size: 11.5px;
+    font-size: 12.5px;
     line-height: 1.3;
     color: #7C2D12; /* Warm Cinnamon / Mahogany */
   }
@@ -64,15 +64,15 @@
   h6, .heading-6, .font-h6 {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.3;
     color: #854D0E; /* Golden Bronze */
   }
 
-  /* 3. Standardized Body Copy: point 11 = 11px and black (#000000) */
+  /* 3. Standardized Body Copy: increased by 1 point to 12px and black (#000000) */
   p, .text-body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.45;
     color: #000000;
   }
@@ -90,7 +90,7 @@
 
 /* Explicit font family helper classes */
 .font-vedic {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Subheadings that carried font-vedic are normalized to clean Plus Jakarta Sans */
@@ -106,12 +106,12 @@ h6.font-vedic {
 }
 
 .font-display {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Standardized Typography Hierarchy Utility Classes: point 15 for headings, point 13 for text */
 .text-page-title {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
@@ -120,7 +120,7 @@ h6.font-vedic {
 }
 
 .text-section-title {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.3;
@@ -158,10 +158,10 @@ h6.font-vedic {
    2. All text as point 13 (13px) and black (#000000)
    ========================================================================= */
 
-/* All headings below top button selectors: reduced font size */
+/* All headings below top button selectors: increased by 1 point */
 main h1, main .heading-1, main .font-h1, main .text-page-title,
 main h2, main .heading-2, main .font-h2, main .text-section-title {
-  font-size: 13px !important;
+  font-size: 14px !important;
   line-height: 1.3 !important;
 }
 
@@ -169,7 +169,7 @@ main h3, main .heading-3, main .font-h3, main .text-card-title,
 main h4, main .heading-4, main .font-h4,
 main h5, main .heading-5, main .font-h5,
 main h6, main .heading-6, main .font-h6 {
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 1.3 !important;
 }
 
@@ -215,7 +215,7 @@ main [class*="bg-amber-950"] h4, main [class*="from-amber-950"] h4, main [class*
   color: #FBBF24 !important; /* Radiant Warm Gold */
 }
 
-/* All text below top button selectors: point 11 (11px) and black (#000000) */
+/* All text below top button selectors: increased by 1 point to 12px and black (#000000) */
 main p,
 main p *,
 main li,
@@ -231,7 +231,7 @@ main dt,
 main blockquote,
 main small,
 main summary {
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #000000 !important;
 }
 
@@ -310,44 +310,53 @@ main table td {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle scrollbar for light portal */
+/* Very Light Tint scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F0E8;
+  background: #FFFBF8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D7CEBE;
+  background: #E8DDD5;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B45309;
+  background: #C2410C;
 }
 
-/* User-requested specific UI style adjustments - standardize top header buttons except dropdown items */
-header button:not(.category-dropdown-item) {
-  height: 37.8131px;
-  font-size: 11px;
+/* Very Light Tint Surface & Border Harmonization across all modules */
+html,
+body,
+#root {
+  background-color: #FFFDFB !important;
 }
-header button:not(.category-dropdown-item) > div > span {
-  font-size: 12px;
+
+main .bg-white,
+main .bg-white\/95,
+main .bg-white\/90,
+main .bg-white\/85,
+main .bg-white\/80 {
+  background-color: #FFFFFF !important;
 }
-/* Ensure all category and header dropdown menus are free-floating and never restricted in height */
-header nav [data-dropdown-menu],
-header nav .category-dropdown-menu {
-  height: auto !important;
-  max-height: 85vh !important;
-  overflow-y: auto !important;
+
+main .bg-\[\#FDFBF7\],
+main .bg-\[\#FBF9F5\],
+main .bg-\[\#FAF8F5\],
+main .bg-\[\#FAF9F6\],
+main .bg-\[\#FCFAF7\],
+main .bg-\[\#F7F2E7\],
+main .bg-\[\#F5F0E8\],
+main .bg-stone-50 {
+  background-color: #FFFBF9 !important;
 }
-header .category-dropdown-menu button,
-header [data-dropdown-menu] button,
-header button.category-dropdown-item {
-  height: auto !important;
-  min-height: 34px !important;
-  font-size: 12px !important;
-  cursor: pointer !important;
+
+main .border-stone-200,
+main .border-stone-200\/90,
+main .border-stone-200\/80,
+main .border-stone-200\/70 {
+  border-color: #F2E7DF !important;
 }
 
 /* User-requested specific UI style adjustments via Focus Mode */

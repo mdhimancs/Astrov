@@ -388,62 +388,7 @@ export function BirthTimePredictionsTab({
 
   return (
     <div className="w-full space-y-2">
-      {/* Sacred Lord Ganesha Outline & Mangalacharan Header Banner */}
-      <div className="bg-gradient-to-r from-[#FDF8EE] via-[#FFFDF9] to-[#FDF8EE] rounded-lg border border-amber-200/90 px-3 py-2 shadow-3xs flex flex-col sm:flex-row items-center justify-between gap-2 relative overflow-hidden">
-        <div className="flex items-center space-x-3">
-          {/* Artistic Sacred Ganesha Line-Art Outline SVG */}
-          <div className="w-12 h-12 rounded-full bg-amber-50/90 border border-amber-300/80 flex items-center justify-center shrink-0 shadow-2xs">
-            <svg
-              viewBox="0 0 100 100"
-              className="w-10 h-10 text-amber-800"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              {/* Sacred Halo Circle */}
-              <circle cx="50" cy="50" r="46" strokeWidth="1.2" strokeDasharray="3 2" className="text-amber-500/70" />
-              {/* Mukut (Crown) Tiered Outline */}
-              <path d="M36 32 L50 10 L64 32 Z" strokeWidth="2" />
-              <path d="M41 25 L50 14 L59 25" strokeWidth="1.5" />
-              <path d="M33 32 Q50 35 67 32" strokeWidth="2.2" />
-              <circle cx="50" cy="7" r="2" fill="currentColor" />
-              {/* Left & Right Auspicious Ears */}
-              <path d="M34 35 C16 32, 14 56, 32 58" strokeWidth="2" />
-              <path d="M66 35 C84 32, 86 56, 68 58" strokeWidth="2" />
-              {/* Sacred Tilak (Tripundra) on Forehead */}
-              <path d="M43 39 Q50 41 57 39" strokeWidth="1.6" />
-              <path d="M45 43 Q50 45 55 43" strokeWidth="1.6" />
-              <circle cx="50" cy="47" r="1.6" fill="currentColor" />
-              {/* Serene Eyes */}
-              <path d="M38 46 Q41 44 44 46" strokeWidth="1.6" />
-              <path d="M56 46 Q59 44 62 46" strokeWidth="1.6" />
-              {/* Graceful Curved Trunk & Tusk (Ekadanta) */}
-              <path d="M44 50 C43 64, 44 76, 56 76 C63 76, 64 68, 59 66 C56 65, 55 69, 58 70" strokeWidth="2.2" />
-              <path d="M40 57 L36 61 L42 60" strokeWidth="1.6" />
-              {/* Modak in Trunk Curve */}
-              <circle cx="60" cy="63" r="2.5" fill="currentColor" className="text-amber-600" />
-              {/* Sacred Lotus Base */}
-              <path d="M28 84 Q50 92 72 84" strokeWidth="1.8" />
-              <path d="M35 86 Q50 78 65 86" strokeWidth="1.5" />
-            </svg>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span className="font-vedic font-black text-amber-900 text-[15px] tracking-wide shrink-0">
-              ॥ श्री गणेशाय नमः ॥
-            </span>
-            <span className="text-amber-300 hidden sm:inline">|</span>
-            <span className="text-[13px] text-stone-700 font-semibold leading-snug">
-              Vakratunda Mahakaya Suryakoti Samaprabha • Nirvighnam Kuru Me Deva Sarva-Karyeshu Sarvada
-            </span>
-          </div>
-        </div>
-
-        <div className="hidden md:flex items-center space-x-2 text-[12px] font-bold text-amber-900 bg-amber-100/60 border border-amber-200 px-2.5 py-1 rounded-md shrink-0">
-          <span>Shubh Muhurta &amp; Sidereal Lahiri</span>
-        </div>
-      </div>
 
       {/* SAVE CONFIRMATION ALERT (IF JUST SAVED) */}
       {saveSuccessMsg && (
@@ -547,35 +492,7 @@ export function BirthTimePredictionsTab({
           </div>
         </div>
 
-        {/* Essential Cosmic Coordinates Quick Badges */}
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <div className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200/80 text-amber-950 font-bold flex items-center space-x-1">
-            <Compass className="w-3 h-3 text-amber-700" />
-            <span>Lagna (Ascendant): {VEDIC_RASIS[natalLagnaRasi - 1]?.englishName || 'Leo'} ({VEDIC_RASIS[natalLagnaRasi - 1]?.sanskritName || 'Simha'})</span>
-          </div>
 
-          <div className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200/80 text-indigo-950 font-bold flex items-center space-x-1">
-            <Moon className="w-3 h-3 text-indigo-700" />
-            <span>Chandra (Moon Sign): {VEDIC_RASIS[natalMoonRasi - 1]?.englishName || 'Leo'} ({VEDIC_RASIS[natalMoonRasi - 1]?.sanskritName || 'Simha'})</span>
-          </div>
-
-          <div className="px-2 py-0.5 rounded bg-purple-50 border border-purple-200/80 text-purple-950 font-bold flex items-center space-x-1">
-            <Sparkles className="w-3 h-3 text-purple-700" />
-            <span>Nakshatra: {natalNakshatra} (Pada {natalMoonPada})</span>
-          </div>
-
-          {vimshottariDasha?.currentLord && (
-            <div className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200/80 text-emerald-950 font-bold flex items-center space-x-1">
-              <Clock className="w-3 h-3 text-emerald-700" />
-              <span>Active Dasha: {vimshottariDasha.currentLord}</span>
-            </div>
-          )}
-
-          <div className="ml-auto text-[10.5px] text-stone-500 font-semibold flex items-center space-x-1">
-            <ShieldCheck className="w-3 h-3 text-emerald-600" />
-            <span>Persistent across reloads &amp; tabs</span>
-          </div>
-        </div>
 
         {/* INLINE EXPANDED PROFILE & LOCATION EDITOR DRAWER */}
         {isEditingProfile && (
@@ -1518,6 +1435,9 @@ export function BirthTimePredictionsTab({
               <ShadbalaD3Chart
                 planets={natalPlanets}
                 birthTime={birthTime}
+                natalLagnaRasi={natalLagnaRasi}
+                latitude={selectedCity.lat}
+                longitude={selectedCity.lng}
                 selectedPlanet={
                   natalPlanets.some((p) => p.name === shadbalaSubTab)
                     ? (shadbalaSubTab as any)

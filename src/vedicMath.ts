@@ -1604,20 +1604,20 @@ export function calculateMonthGocharAspectScores(
   const relationsDrivers: string[] = [];
   if ([1, 2, 3, 4, 5, 8, 9, 11, 12].includes(shukraFromMoon)) {
     relationsScore += 0.8;
-    relationsDrivers.push(`Venus in House ${shukraFromMoon}: Warm affection, emotional understanding, and marital happiness.`);
+    relationsDrivers.push(`Venus in House ${shukraFromMoon}: Warm affection and marital bliss with Wife [Female spouse]; harmony with Younger Sister [Female] and Mother-in-law [Female].`);
   } else if ([6, 7].includes(shukraFromMoon) || shukra.rasiNumber === 6) {
     relationsScore -= 0.6;
-    relationsDrivers.push(`Venus in House ${shukraFromMoon}: Maintain gentle dialogue and diplomatic tact with partner.`);
+    relationsDrivers.push(`Venus in House ${shukraFromMoon}: Maintain gentle dialogue and diplomatic patience with Wife [Female spouse] and female domestic members.`);
   }
 
   if ([2, 5, 7, 9, 11].includes(guruFromMoon)) {
     relationsScore += 0.7;
-    relationsDrivers.push(`Jupiter in House ${guruFromMoon}: Blessings from elders, joyous family gatherings, and mutual respect.`);
+    relationsDrivers.push(`Jupiter in House ${guruFromMoon}: Divine blessings from Mother [Female] and Father [Male]; flourishing progress for Son [Male child] and Daughter [Female child], with joyful family gatherings alongside Maternal Uncle (Mama) [Male] and Paternal Aunt (Bua) [Female].`);
   }
 
   if ([7, 8].includes(mangalFromMoon)) {
     relationsScore -= 0.6;
-    relationsDrivers.push(`Mars in House ${mangalFromMoon}: Guard against fiery temperamental arguments.`);
+    relationsDrivers.push(`Mars in House ${mangalFromMoon}: Guard against fiery temperamental arguments with Elder Brother [Male], Younger Brother [Male], or spouse.`);
   }
   relationsScore = Math.max(1.5, Math.min(5.0, Math.round(relationsScore * 10) / 10));
 
@@ -1643,9 +1643,90 @@ export function calculateMonthGocharAspectScores(
   }
   educationScore = Math.max(1.5, Math.min(5.0, Math.round(educationScore * 10) / 10));
 
-  // 6. OVERALL
+  // 6. MENTAL PEACE & SPIRITUAL POISE
+  let mentalScore = 3.2;
+  const mentalDrivers: string[] = [];
+  if ([1, 5, 7, 9, 11].includes(guruFromMoon)) {
+    mentalScore += 0.8;
+    mentalDrivers.push(`Jupiter in House ${guruFromMoon}: Restores inner calm, meditative clarity, and optimistic resilience.`);
+  }
+  if ([1, 4, 5, 9, 11].includes(budhaFromMoon)) {
+    mentalScore += 0.5;
+    mentalDrivers.push(`Mercury in House ${budhaFromMoon}: Balanced nervous system and composed cognitive decision-making.`);
+  }
+  if ([12, 1, 2, 8].includes(shaniFromMoon) || [8, 12].includes(rahuFromMoon)) {
+    mentalScore -= 0.7;
+    mentalDrivers.push(`Nodal/Saturnian pressure (H${shaniFromMoon}/H${rahuFromMoon}): Guard against late-night overthinking and emotional fatigue; practice Anulom-Vilom.`);
+  }
+  mentalScore = Math.max(1.5, Math.min(5.0, Math.round(mentalScore * 10) / 10));
+
+  // 7. NAME & FAME (KIRTI & SOCIAL HONOR)
+  let nameFameScore = 3.1;
+  const nameFameDrivers: string[] = [];
+  if ([1, 3, 6, 10, 11].includes(suryaFromMoon)) {
+    nameFameScore += 0.9;
+    nameFameDrivers.push(`Sun in House ${suryaFromMoon}: Elevated public prestige, leadership honor, and authoritative recognition.`);
+  } else if (surya.rasiNumber === 7 || [8, 12].includes(suryaFromMoon)) {
+    nameFameScore -= 0.5;
+    nameFameDrivers.push(`Sun in House ${suryaFromMoon}: Keep achievements well-documented and maintain diplomatic humility.`);
+  }
+  if ([1, 5, 9, 10, 11].includes(guruFromMoon)) {
+    nameFameScore += 0.7;
+    nameFameDrivers.push(`Jupiter in House ${guruFromMoon}: Respected counsel, social goodwill, and institutional awards.`);
+  }
+  if (shukraFromMoon === 10 || shukraFromMoon === 11) {
+    nameFameScore += 0.3;
+  }
+  nameFameScore = Math.max(1.5, Math.min(5.0, Math.round(nameFameScore * 10) / 10));
+
+  // 8. PROPERTY & REAL ESTATE (BHOOMI & ASSETS)
+  let propertyScore = 3.0;
+  const propertyDrivers: string[] = [];
+  if ([3, 6, 10, 11].includes(mangalFromMoon)) {
+    propertyScore += 0.9;
+    propertyDrivers.push(`Bhoomikaraka Mars in House ${mangalFromMoon}: Strong land acquisition energy, favorable real estate equity, and renovation progress.`);
+  } else if ([4, 8, 12].includes(mangalFromMoon)) {
+    propertyScore -= 0.5;
+    propertyDrivers.push(`Mars in House ${mangalFromMoon}: Conduct strict title deed due diligence before closing property contracts.`);
+  }
+  if ([4, 9, 11].includes(shukraFromMoon)) {
+    propertyScore += 0.7;
+    propertyDrivers.push(`Venus in House ${shukraFromMoon}: Enhances domestic comfort, luxury interiors, and vehicle/home upgrades.`);
+  }
+  if ([3, 6, 11].includes(shaniFromMoon)) {
+    propertyScore += 0.4;
+    propertyDrivers.push(`Saturn in House ${shaniFromMoon}: Solidifies long-term real estate holdings and rental yields.`);
+  }
+  propertyScore = Math.max(1.5, Math.min(5.0, Math.round(propertyScore * 10) / 10));
+
+  // 9. CHILDREN & PROGENY (PUTRA BHAVA)
+  let childrenScore = 3.3;
+  const childrenDrivers: string[] = [];
+  if ([1, 2, 5, 7, 9, 11].includes(guruFromMoon)) {
+    childrenScore += 0.9;
+    childrenDrivers.push(`Putrakaraka Jupiter in House ${guruFromMoon}: Flourishing academic growth, joyful bonding, and protection for Son [Male child] and Daughter [Female child].`);
+  } else if ([6, 8, 12].includes(guruFromMoon)) {
+    childrenScore -= 0.4;
+    childrenDrivers.push(`Jupiter in House ${guruFromMoon}: Provide patient coaching and attentive emotional support to children.`);
+  }
+  if ([4, 5, 9, 11].includes(budhaFromMoon)) {
+    childrenScore += 0.4;
+  }
+  childrenScore = Math.max(1.5, Math.min(5.0, Math.round(childrenScore * 10) / 10));
+
+  // 10. OVERALL COMPOSITE
   const overall = Math.round(
-    ((jobScore * 0.25) + (wealthScore * 0.25) + (healthScore * 0.2) + (relationsScore * 0.15) + (educationScore * 0.15)) * 10
+    (
+      jobScore * 0.16 +
+      wealthScore * 0.16 +
+      healthScore * 0.14 +
+      relationsScore * 0.12 +
+      educationScore * 0.1 +
+      mentalScore * 0.1 +
+      nameFameScore * 0.08 +
+      propertyScore * 0.08 +
+      childrenScore * 0.06
+    ) * 10
   ) / 10;
 
   return {
@@ -1654,12 +1735,20 @@ export function calculateMonthGocharAspectScores(
     health: healthScore,
     relations: relationsScore,
     education: educationScore,
+    mental: mentalScore,
+    nameFame: nameFameScore,
+    property: propertyScore,
+    children: childrenScore,
     overall,
     jobDriver: jobDrivers.join('; ') || 'Standard Parashari workplace transit stability.',
     wealthDriver: wealthDrivers.join('; ') || 'Equilibrium in income and domestic expenditure.',
     healthDriver: healthDrivers.join('; ') || 'Stable seasonal Ayurvedic constitution.',
     relationsDriver: relationsDrivers.join('; ') || 'Harmonious domestic and partnership bonding.',
     educationDriver: educationDrivers.join('; ') || 'Steady intellectual curiosity and study progress.',
+    mentalDriver: mentalDrivers.join('; ') || 'Composed emotional poise and steady mental clarity.',
+    nameFameDriver: nameFameDrivers.join('; ') || 'Respectable public standing and steady institutional honor.',
+    propertyDriver: propertyDrivers.join('; ') || 'Balanced real estate outlook and domestic asset stability.',
+    childrenDriver: childrenDrivers.join('; ') || 'Supportive growth and wellbeing for progeny.',
   };
 }
 
@@ -1693,8 +1782,12 @@ export function generateWeeklyPredictions(
       cautionDays: `Tuesday (Impulse control)`,
       careerFocus: `Excellent period for pitching new projects, aligning with superiors, and restructuring long-term goals.`,
       wealthFocus: `Favorable cash flow alignment; ideal for reviewing budget allocation and tax planning.`,
-      relationshipsFocus: `Harmony in partnership; warm family discussions and constructive bonding.`,
+      relationshipsFocus: `Deep harmony in marital life with Wife [Female spouse]; mutual affection and respectful dialogues with Father [Male] and Mother [Female].`,
       healthFocus: `High vitality levels; great week to adopt a sustained morning exercise routine.`,
+      educationFocus: `Favorable for starting new courses, competitive exam preparation, and grasping complex subjects.`,
+      foreignTravelFocus: `Good time for planning international trips or submitting visa applications.`,
+      familyFocus: `Supportive counsel from Maternal Uncle (Mama) [Male] and blessings from Paternal Aunt (Bua) [Female]. Joyful bonding and guidance for Son [Male child] and Daughter [Female child].`,
+      overallTheme: `Fresh starts, proactive planning, and mental clarity.`,
       weeklyRemedy: `Offer water and red flowers to the rising Sun daily; chant Surya Gayatri mantra 108 times.`,
     },
     {
@@ -1709,8 +1802,12 @@ export function generateWeeklyPredictions(
       cautionDays: `Saturday (Patience required)`,
       careerFocus: `Breakthrough momentum in negotiations, client meetings, and intellectual collaboration.`,
       wealthFocus: `Investments made now yield steady compounding results; favorable returns from past ventures.`,
-      relationshipsFocus: `Deep emotional resonance and romantic harmony; excellent time for family gatherings.`,
+      relationshipsFocus: `Romantic bliss and emotional resonance with Wife [Female spouse]; cooperative understanding with Younger Brother [Male] and Elder Sister [Female].`,
       healthFocus: `Balanced emotional equilibrium; ensure adequate hydration and consistent sleep hygiene.`,
+      educationFocus: `High retention and success in interviews, seminars, and higher studies.`,
+      foreignTravelFocus: `Favorable for overseas business travel or academic conferences.`,
+      familyFocus: `Celebrating scholastic milestones and character progress for Son [Male child] and Daughter [Female child]. Warm communication from Maternal Aunt (Mami) [Female] and Paternal Uncle (Chacha) [Male].`,
+      overallTheme: `Peak operational momentum, execution, and success.`,
       weeklyRemedy: `Light a sesame oil lamp near a Peepal tree on Saturday evening; feed stray cows with green fodder.`,
     },
     {
@@ -1725,8 +1822,12 @@ export function generateWeeklyPredictions(
       cautionDays: `Thursday (Avoid major speculative risks)`,
       careerFocus: `Focus on closing existing loops and resolving bureaucratic bottlenecks before initiating new contracts.`,
       wealthFocus: `Exercise prudence in discretionary spending; avoid lending money without written surety.`,
-      relationshipsFocus: `Listen actively to family members' perspectives; practice patience during minor misunderstandings.`,
+      relationshipsFocus: `Practice patient listening with Wife [Female spouse]; avoid defensive arguments during discussions with Father [Male] or Father-in-law [Male] and Mother-in-law [Female].`,
       healthFocus: `Rest and recuperate; pay attention to joint mobility and relaxation.`,
+      educationFocus: `Focus on revision, thorough note-taking, and research deep dives.`,
+      foreignTravelFocus: `Exercise caution with travel bookings; double-check itineraries.`,
+      familyFocus: `Handle sensitive family matters tactfully with Maternal Uncle (Mama) [Male]. Provide extra emotional care to Mother [Female], and nurture Son [Male child] and Daughter [Female child] with gentle encouragement.`,
+      overallTheme: `Strategic review, auditing, and patience.`,
       weeklyRemedy: `Recite or listen to Vishnu Sahasranama on Thursday; practice 10 minutes of silent meditation daily.`,
     },
     {
@@ -1741,8 +1842,12 @@ export function generateWeeklyPredictions(
       cautionDays: `Wednesday (Double-check paperwork)`,
       careerFocus: `Summarize monthly deliverables, prepare progress reports, and set clear milestones for the upcoming cycle.`,
       wealthFocus: `Stable financial footing; clear all pending monthly utility bills and credit liabilities.`,
-      relationshipsFocus: `Calm domestic environment; supportive support from spouse and close confidants.`,
+      relationshipsFocus: `Peaceful domestic restoration and mutual gratitude with Wife [Female spouse]; supportive encouragement shared with Younger Sister [Female] and Elder Brother [Male].`,
       healthFocus: `Rejuvenate through herbal teas, restorative sleep, and quiet journaling.`,
+      educationFocus: `Successfully completing pending assignments and examinations.`,
+      foreignTravelFocus: `Excellent period for finalizing long-distance journey plans.`,
+      familyFocus: `Serene domestic sanctuary with ancestral blessings from Paternal Grandfather [Male] and Mother [Female]. Warm get-together with Paternal Aunt (Bua) [Female] and affectionate bonding with Son [Male child] and Daughter [Female child].`,
+      overallTheme: `Closure, spiritual rejuvenation, and transition.`,
       weeklyRemedy: `Offer white sweets and milk at a Shiva temple on Monday; practice charity (anna daan) to the needy.`,
     },
   ];
@@ -2379,18 +2484,15 @@ export function calculatePratyantardashas(
     const isCurrent = now >= pStartDate && now < pEndDate;
 
     const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-    const monthNamesLower = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const formatMmYy = (d: Date) => {
-      const day = pad(d.getDate());
-      const mmm = monthNamesLower[d.getMonth()] || 'jan';
-      const yy = String(d.getFullYear()).slice(-2);
-      return `${day} ${mmm} '${yy}`;
+      const mm = pad(d.getMonth() + 1);
+      const yyyy = d.getFullYear();
+      return `${mm}/${yyyy}`;
     };
     const formatExactDate = (d: Date) => {
-      const day = pad(d.getDate());
-      const mmm = monthNamesLower[d.getMonth()] || 'jan';
-      const yy = String(d.getFullYear()).slice(-2);
-      return `${day} ${mmm} '${yy}`;
+      const mm = pad(d.getMonth() + 1);
+      const yyyy = d.getFullYear();
+      return `${mm}/${yyyy}`;
     };
 
     const durationStr = durationDays >= 14
@@ -2464,13 +2566,11 @@ export function calculateVimshottariDasha(
     d.setMonth(d.getMonth() + Math.round(offsetYears * 12));
     return d;
   };
-  const monthNamesLower = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const getMonthYearMmYy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
-    const day = pad(d.getDate());
-    const mmm = monthNamesLower[d.getMonth()] || 'jan';
-    const yy = String(d.getFullYear()).slice(-2);
-    return `${day} ${mmm} '${yy}`;
+    const mm = pad(d.getMonth() + 1);
+    const yyyy = d.getFullYear();
+    return `${mm}/${yyyy}`;
   };
   const getMonthYearFull = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
@@ -2479,10 +2579,9 @@ export function calculateVimshottariDasha(
 
   const getDdMmYyyy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
-    const day = pad(d.getDate());
-    const mmm = monthNamesLower[d.getMonth()] || 'jan';
-    const yy = String(d.getFullYear()).slice(-2);
-    return `${day} ${mmm} '${yy}`;
+    const mm = pad(d.getMonth() + 1);
+    const yyyy = d.getFullYear();
+    return `${mm}/${yyyy}`;
   };
 
   // Build lifetime sequence of dashas
@@ -2573,13 +2672,11 @@ export function calculateMahadashaParts(
     d.setMonth(d.getMonth() + Math.round(offsetYears * 12));
     return d;
   };
-  const monthNamesLower = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const getMonthYearMmYy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
-    const day = pad(d.getDate());
-    const mmm = monthNamesLower[d.getMonth()] || 'jan';
-    const yy = String(d.getFullYear()).slice(-2);
-    return `${day} ${mmm} '${yy}`;
+    const mm = pad(d.getMonth() + 1);
+    const yyyy = d.getFullYear();
+    return `${mm}/${yyyy}`;
   };
 
   const planetObj = natalPlanets.find((p) => p.name === planet);
@@ -2652,8 +2749,8 @@ export function calculateAntardashas(
   const getMonthYearMmYy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
     const mm = pad(d.getMonth() + 1);
-    const yy = String(d.getFullYear()).slice(-2);
-    return `${mm}-${yy}`;
+    const yyyy = d.getFullYear();
+    return `${mm}/${yyyy}`;
   };
   const getMonthYearFull = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
@@ -2662,10 +2759,9 @@ export function calculateAntardashas(
 
   const getDdMmYyyy = (date: Date, offsetYears: number) => {
     const d = getOffsetDate(date, offsetYears);
-    const day = pad(d.getDate());
     const mm = pad(d.getMonth() + 1);
-    const yy = String(d.getFullYear());
-    return `${day}-${mm}-${yy}`;
+    const yyyy = d.getFullYear();
+    return `${mm}/${yyyy}`;
   };
 
   const now = new Date();
@@ -2908,16 +3004,16 @@ export function getDashaMonthlyPlanetaryGuidance(
   };
 
   const relationshipGuidance: Record<string, string> = {
-    Surya: 'Balance self-respect with gentleness. Avoid allowing pride or ego clashes to dominate intimate family discussions.',
-    Chandra: 'Warm nurturing, emotional bonding, and heart-to-heart conversations with spouse, family, and children bring deep peace.',
-    Mangal: 'High passion and protective instinct. Practice conscious patience; avoid arguments regarding domestic arrangements or property chores.',
-    Budha: 'Witty, joyful, and intellectually engaging conversations. Excellent for social get-togethers and clarifying mutual expectations.',
-    Guru: 'Family blessings, philosophical harmony, and supportive elder guidance. Ideal time for family rituals, sanctum visits, and spiritual discussions.',
-    Shukra: 'Romantic magnetism, conjugal warmth, shared celebratory meals, and joyful gifts. Reconnect intimately with your spouse.',
-    Shani: 'Practical companionship and loyal support in daily duties. Express heartfelt affection verbally rather than relying solely on silent service.',
-    Rahu: 'Exciting social circles and meeting new friends from diverse backgrounds. Guard against unrealistic expectations in personal ties.',
-    Ketu: 'Quiet introspection and soul-level loyalty. Give each other breathing space and avoid overanalyzing minor relational nuances.',
-    Lagna: 'Natural charisma and presence bring warmth to all family circles.',
+    Surya: 'Surya (Pitrukaraka): Reverence for Father [Male] and elder Paternal Uncles (Tau/Chacha) [Male]. Balance self-respect with gentleness; avoid pride or ego clashes during intimate dialogues with Wife [Female spouse] or life partner.',
+    Chandra: 'Chandra (Matrukaraka): Deep emotional bonding and tender care for Mother [Female] and Maternal Aunts (Masi) [Female]. Heart-to-heart conversations with Wife [Female spouse] and nurturing support for Son [Male child] and Daughter [Female child] bring profound domestic peace.',
+    Mangal: 'Mangal (Bhratrukaraka): High passion and protective loyalty toward Younger Brother [Male] and male siblings. Practice conscious patience; avoid arguments regarding domestic arrangements with Wife [Female spouse] or Elder Brother [Male].',
+    Budha: 'Budha (Matulakaraka): Witty, joyful, and intellectually engaging conversations with Maternal Uncle (Mama) [Male], Maternal Aunt (Mami) [Female], and Younger Sister [Female]. Ideal for clarifying mutual domestic expectations with Wife [Female spouse].',
+    Guru: 'Guru (Putrakaraka): Divine family blessings, proud milestones, and academic accolades for Son [Male child] and Daughter [Female child]. Sacred counsel received from Father [Male]; harmonious conjugal understanding with Wife [Female spouse].',
+    Shukra: 'Shukra (Kalatrakaraka): Romantic magnetism, conjugal warmth, shared celebratory meals, and joyful gifts with Wife [Female spouse]. Deep affection and reciprocal respect with Elder Sister [Female], Mother-in-law [Female], and female domestic members.',
+    Shani: 'Shani (Karmakaraka): Practical companionship, steadfast loyalty, and patient service for aged Mother [Female], Paternal Grandfather [Male], and Elder Brother [Male]. Express heartfelt appreciation verbally to Wife [Female spouse] rather than relying solely on silent duty.',
+    Rahu: 'Rahu (Paternal Grandparent Karaka): Guard against misunderstandings with Paternal Grandfather [Male] or Paternal Aunt (Bua) [Female]. Maintain grounded, realistic expectations with Wife [Female spouse] and avoid hasty gossip or third-party interference in family matters.',
+    Ketu: 'Ketu (Maternal Grandparent Karaka): Quiet introspection and soul-level loyalty; blessings from Maternal Grandfather [Male] and Maternal Grandmother [Female]. Give Wife [Female spouse] and domestic members breathing space without overanalyzing subtle emotional nuances.',
+    Lagna: 'Natural charisma and presence bring warmth to all family circles, uplifting Wife [Female spouse], children, and lineage elders.',
   };
 
   const healthGuidance: Record<string, string> = {
@@ -4306,8 +4402,8 @@ export function calculateYearlyPredictions(
           ? `Auspicious Muntha in ${munthaRasiObj.sanskritName} (House ${munthaHouse}) supports strong capital accumulation, profitable commercial alliances, and asset appreciation during ${yr}.`
           : `Prioritize liquid reserves, conservative budgeting, and verified contracts in ${yr}; avoid speculative leverage while Rahu transits House ${rahuHouseFromMoon} from Moon.`,
         marriageAndFamily: isGuruBenefic
-          ? `Benevolent Jupiterian rays foster warmth in marriage, auspicious family ceremonies, and supportive harmony with elders and children throughout ${yr}.`
-          : `Cultivate patient, empathetic dialogue at home in ${yr}; shared spiritual routines and family travel dissolve domestic stress.`,
+          ? `Benevolent Jupiterian rays foster warmth with Wife [Female spouse] / life partner, auspicious family celebrations, and deep respect with Mother [Female], Father [Male], Maternal Uncle (Mama) [Male], and Paternal Aunt (Bua) [Female]. Domestic tranquility prevails with Elder Brother [Male] and Younger Sister [Female] throughout ${yr}.`
+          : `Cultivate patient, empathetic dialogue at home with Wife [Female spouse] and domestic members in ${yr}; shared spiritual routines, respect for Mother [Female], and calm communication with Paternal Uncle (Chacha) [Male] dissolve household stress.`,
         healthAndVitality: sadeSatiActive
           ? `Maintain disciplined circadian sleep, warm sattvic nutrition, and joint mobility in ${yr} to keep vitality resilient under Saturn's gaze.`
           : `Physical stamina and immunity remain supportive in ${yr}; balance active work schedules with regular pranayama and hydration.`,
@@ -4320,8 +4416,8 @@ export function calculateYearlyPredictions(
           ? `Auspicious 4th-house Sukha vibrations open lucrative avenues for land acquisition, home construction, interior renovations, or new vehicle purchase in ${yr}.`
           : `Safeguard real estate assets and consolidate home equity in ${yr}; ensure meticulous legal documentation and property insurance.`,
         childrenAndProgeny: is5thHouseFavored
-          ? `Supreme Putrakaraka Guru blessings grace 5th-house affairs in ${yr}, bestowing joy from children's accomplishments, academic laurels, or auspicious progeny arrivals.`
-          : `Nurture open communication, patience, and encouraging guidance with children in ${yr}, celebrating their progressive efforts and character development.`,
+          ? `Supreme Putrakaraka Guru blessings grace 5th-house affairs in ${yr}, bestowing joy from accomplishments of both Son [Male child] and Daughter [Female child]—academic laurels, career initiations, or auspicious progeny arrivals in the family lineage.`
+          : `Nurture open communication, patience, and encouraging guidance with Son [Male child] and Daughter [Female child] in ${yr}, celebrating their progressive character development and mental peace.`,
       },
       quarterlyBreakdown: [
         {

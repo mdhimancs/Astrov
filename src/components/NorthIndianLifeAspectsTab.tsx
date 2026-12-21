@@ -121,7 +121,7 @@ export function NorthIndianLifeAspectsTab({
                 North Indian Parashari Jyotish
               </span>
               <span className="text-amber-400 text-xs">•</span>
-              <span className="text-[11px] text-amber-200/90 font-medium">
+              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-semibold border border-amber-200 text-[11px] shadow-3xs">
                 Sarva Bhava Phala Nirnaya (All 12 Life Dimensions)
               </span>
             </div>

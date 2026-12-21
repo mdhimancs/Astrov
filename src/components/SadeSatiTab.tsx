@@ -254,8 +254,8 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
         diff,
         bg: 'bg-red-50 border-red-300 text-red-900',
         description:
-          'Saturn is transiting directly over your natal Moon sign. This is the core 2.5-year crucible demanding uncompromising integrity, health care, emotional fortitude, and steady perseverance.',
-        advice: 'Remain humble, respect elders and laborers, avoid hasty career gambles, and worship Lord Hanuman & Shani on Saturdays.',
+          'Saturn is transiting directly over your natal Moon sign (Janma Shani). This core 2.5-year crucible directly casts its 7th aspect onto the 7th house, testing conjugal harmony and mutual loyalty with Wife [Female spouse] or life partner. Its 3rd aspect touches Younger Brother [Male] and Younger Sister [Female], while its 10th aspect challenges career patience and relations with Father [Male]. Uncompromising integrity, emotional fortitude, and steady perseverance turn this period into an unshakeable foundation.',
+        advice: 'Remain humble, respect Wife [Female spouse], honor domestic elders (Mother [Female] & Father [Male]), avoid hasty career gambles, and worship Lord Hanuman & Shani on Saturdays.',
       };
     } else if (diff === 1) {
       return {
@@ -266,8 +266,8 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
         diff,
         bg: 'bg-orange-50 border-orange-300 text-orange-900',
         description:
-          'Saturn is transiting the 2nd house from your natal Moon (Dhana/Kutumba Bhava). The hardest tests are behind you; focus now turns to stabilizing family harmony, speech, and financial savings.',
-        advice: 'Maintain gentle speech with family members, consolidate your career gains, and feed birds or stray animals.',
+          'Saturn is transiting the 2nd house from your natal Moon (Dhana & Kutumba Bhava). The hardest physical trials have concluded; focus now centers on family clan welfare, speech restraint, and long-term financial security for Son [Male child], Daughter [Female child], and household elders. Reconciliations with extended relatives and in-laws bring deep peace.',
+        advice: 'Maintain gentle, sweet speech (Madhur Vani) with Wife [Female spouse], Mother [Female], and children; consolidate career gains and feed birds or stray cows.',
       };
     } else if (diff === 3) {
       return {
@@ -278,8 +278,8 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
         diff,
         bg: 'bg-purple-50 border-purple-300 text-purple-900',
         description:
-          'Saturn transits the 4th house from Moon (Ardhashtama / Sukha Dhaiya). Urges conscious care of domestic tranquility, property matters, mother’s health, and inner emotional balance.',
-        advice: 'Keep a peaceful living space, honor your mother and elders, and recite Hanuman Chalisa daily.',
+          'Saturn transits the 4th house from Moon (Ardhashtama / Sukha Dhaiya). Urges conscious care of domestic tranquility, real estate transactions, Mother [Female - Matrukaraka]\'s physical health, cordial dialogue with Maternal Uncle (Mama) [Male] & Maternal Aunt (Mami) [Female], and internal emotional balance.',
+        advice: 'Keep a peaceful living space, honor Mother [Female] and maternal elders, ensure clear property title deeds, and recite Hanuman Chalisa daily.',
       };
     } else if (diff === 7) {
       return {
@@ -290,8 +290,8 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
         diff,
         bg: 'bg-rose-50 border-rose-300 text-rose-900',
         description:
-          'Saturn transits the 8th house from Moon (Ashtama Dhaiya). Calls for profound spiritual maturity, preventative wellness care, financial conservatism, and steady endurance.',
-        advice: 'Avoid speculation, engage in Pranayama and spiritual charity, and revere Saturn as the divine teacher of karma.',
+          'Saturn transits the 8th house from Moon (Ashtama Dhaiya). Calls for profound spiritual maturity, preventative wellness care, financial conservatism, patient understanding with in-laws (Father-in-law [Male] & Mother-in-law [Female]), and steady endurance.',
+        advice: 'Avoid speculation, engage in Pranayama and spiritual charity, support Father-in-law [Male] and family elders with empathy, and revere Saturn as the divine teacher of karma.',
       };
     }
 
@@ -390,7 +390,7 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
         health:
           'Governs Vata balance, bones, teeth, knees, nervous system, and sleep quality. Regular oil massage (Abhyanga), warm nourishing meals, and structured rest prevent chronic fatigue.',
         relationships:
-          'Tests mutual loyalty and maturity in marriage and partnerships (via Saturn’s 7th aspect in Peak phase and 2nd house transit in Setting phase). Honest, ego-free communication turns relationships into lifelong pillars.',
+          'Tests mutual loyalty, emotional patience, and maturity with Wife [Female spouse] or life partner (via Saturn’s direct 7th aspect during Peak phase and 2nd house transit in Setting phase). Demands respectful dialogue with Father [Male], healthcare vigilance for Mother [Female - Matrukaraka], and steady guidance for Son [Male child] and Daughter [Female child]. Cordial communication with Maternal Uncle (Mama) [Male], Paternal Aunt (Bua) [Female], and Elder Brother [Male] dissolves friction, transforming domestic ties into lifelong pillars of strength.',
         spiritual:
           'Awakens deep Vairagya (inner poise), karmic clarity, and compassion for the underprivileged. Seva (selfless service) and nama-japa yield rapid spiritual elevation.',
       },

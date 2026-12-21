@@ -33,6 +33,7 @@ interface UpayRemediesTabProps {
   initialDeck?: 'kundali' | 'dasha' | 'gemstones' | 'lifestyle' | 'all' | 'challenges';
   onNavigateToDasha?: () => void;
   onNavigateToBirthCharts?: () => void;
+  onNavigateToKaalSarp?: () => void;
 }
 
 interface GrahaRemedyMaster {
@@ -332,6 +333,192 @@ const RASI_LORD_GRAHA: Record<number, GrahaName> = {
   12: 'Guru',   // Meena
 };
 
+type GemstoneGoalId = 'job-business' | 'family-harmony' | 'good-education' | 'good-wealth';
+
+interface OptionalBeneficialGemstone {
+  id: string;
+  gemName: string;
+  sanskritName: string;
+  rulingPlanet: GrahaName | 'Universal';
+  benefitArea: string;
+  goals: GemstoneGoalId[];
+  whyBeneficial: string;
+  primaryCostTier: string;
+  lesserCostAlternatives: string[];
+  savingsNote: string;
+  alternativeHowToWear: string;
+  isUniversalSafe?: boolean;
+}
+
+const BENEFICIAL_OPTIONAL_GEMSTONES: OptionalBeneficialGemstone[] = [
+  {
+    id: 'diamond',
+    gemName: 'Natural Diamond (Heera)',
+    sanskritName: 'Vajra Ratna',
+    rulingPlanet: 'Shukra',
+    benefitArea: 'Wealth, Brand Prestige, Luxury & Spouse Harmony',
+    goals: ['job-business', 'family-harmony', 'good-wealth'],
+    whyBeneficial:
+      'Elevates executive charm, client attraction in business, luxury cashflow, and sweetness in marital/family bonds.',
+    primaryCostTier: 'Premium Investment (0.50–1.00 Ct)',
+    lesserCostAlternatives: [
+      'Natural White Zircon (Jarkan)',
+      'White Topaz (Safed Pukhraj)',
+      'Australian White Opal',
+    ],
+    savingsNote: '80%–92% lower cost than Diamond while carrying Venusian lustre & wealth attraction',
+    alternativeHowToWear: '5.25 Ratti in Silver or White Gold · Ring/Middle Finger · Friday morning',
+  },
+  {
+    id: 'opal',
+    gemName: 'Australian / Fire Opal (Upala)',
+    sanskritName: 'Shukra Uparatna / Opal',
+    rulingPlanet: 'Shukra',
+    benefitArea: 'Family Harmony, Marital Warmth & Steady Prosperity',
+    goals: ['family-harmony', 'good-wealth', 'job-business'],
+    whyBeneficial:
+      'Softens domestic friction, deepens affection between spouse and family members, and attracts creative income and comfortable wealth.',
+    primaryCostTier: 'Mid-High Tier (Natural Australian Opal)',
+    lesserCostAlternatives: [
+      'White Moonstone (Chandrakanta)',
+      'Rose Quartz (Family Harmony)',
+      'Clear Sphatik / White Hakik',
+    ],
+    savingsNote: '65%–85% lower cost with soothing, conflict-calming domestic energy',
+    alternativeHowToWear: '5.25–7.25 Ratti in Sterling Silver · Ring Finger · Friday morning',
+    isUniversalSafe: true,
+  },
+  {
+    id: 'yellow-sapphire',
+    gemName: 'Yellow Sapphire (Pukhraj)',
+    sanskritName: 'Pushparaga Ratna',
+    rulingPlanet: 'Guru',
+    benefitArea: 'Good Wealth, Higher Education & Executive Promotion',
+    goals: ['good-wealth', 'good-education', 'job-business', 'family-harmony'],
+    whyBeneficial:
+      'The premier Vedic stone for expanding savings, ethical wealth, higher degrees, wise family counsel, and senior-level career growth.',
+    primaryCostTier: 'High Cost Tier (Natural Ceylon Pukhraj)',
+    lesserCostAlternatives: [
+      'Natural Citrine (Sunela)',
+      'Yellow Topaz (Sunehla)',
+      'Yellow Tourmaline / Pyrite',
+    ],
+    savingsNote: '75%–90% lower cost; Sunela Citrine is revered as the Merchant’s Stone for cashflow & study clarity',
+    alternativeHowToWear: '6.25 Ratti in Gold or Brass (Panchdhatu) · Index Finger · Thursday morning',
+  },
+  {
+    id: 'emerald',
+    gemName: 'Emerald (Panna)',
+    sanskritName: 'Marakata Ratna',
+    rulingPlanet: 'Budha',
+    benefitArea: 'Business Scaling, Good Education & Smart Finance',
+    goals: ['job-business', 'good-education', 'good-wealth'],
+    whyBeneficial:
+      'Sharpens analytical recall for students, strengthens negotiation in trade/corporate roles, and opens multiple income channels.',
+    primaryCostTier: 'High Cost Tier (Zambian / Colombian Panna)',
+    lesserCostAlternatives: [
+      'Natural Peridot (Zabargad)',
+      'Green Onyx (Harit Onyx)',
+      'Green Aventurine / Green Fluorite',
+    ],
+    savingsNote: '75%–90% lower cost; Peridot & Green Onyx strongly support exams, memory, and business deals',
+    alternativeHowToWear: '5.25–6.25 Ratti in Silver or Gold · Little Finger · Wednesday morning',
+  },
+  {
+    id: 'ruby',
+    gemName: 'Ruby (Manikya)',
+    sanskritName: 'Padmaraga Ratna',
+    rulingPlanet: 'Surya',
+    benefitArea: 'Heights in Job, Authority, Leadership & Status',
+    goals: ['job-business'],
+    whyBeneficial:
+      'Boosts workplace authority, promotion readiness, government/corporate visibility, and decisive business leadership.',
+    primaryCostTier: 'High Cost Tier (Natural Burma / African Ruby)',
+    lesserCostAlternatives: [
+      'Red Garnet (Tamda)',
+      'Red Spinel (Laaladi)',
+      'Natural Sunstone / Tiger’s Eye',
+    ],
+    savingsNote: '80%–92% lower cost; Red Garnet and Sunstone build steady career confidence',
+    alternativeHowToWear: '5.25–6.25 Ratti in Copper or Gold · Ring Finger · Sunday sunrise',
+  },
+  {
+    id: 'pearl',
+    gemName: 'South Sea / Basra Pearl (Moti)',
+    sanskritName: 'Mukta Ratna',
+    rulingPlanet: 'Chandra',
+    benefitArea: 'Family Peace, Calm Study Focus & Emotional Bonding',
+    goals: ['family-harmony', 'good-education'],
+    whyBeneficial:
+      'Cools household arguments, strengthens empathy with parents and children, and calms exam anxiety for focused learning.',
+    primaryCostTier: 'Mid-High Tier (Natural Unbleached Pearl)',
+    lesserCostAlternatives: [
+      'Rainbow / White Moonstone',
+      'Freshwater Cultured Pearl',
+      'White Jade / Mother of Pearl',
+    ],
+    savingsNote: '70%–85% lower cost; Moonstone brings peaceful communication at home',
+    alternativeHowToWear: '6.25–7.25 Ratti in Sterling Silver · Little Finger · Monday evening',
+    isUniversalSafe: true,
+  },
+  {
+    id: 'blue-sapphire',
+    gemName: 'Blue Sapphire (Neelam)',
+    sanskritName: 'Indraneela Ratna',
+    rulingPlanet: 'Shani',
+    benefitArea: 'Career Breakthroughs, Scale & Asset Wealth',
+    goals: ['job-business', 'good-wealth'],
+    whyBeneficial:
+      'Accelerates long-term career climb, industrial/tech execution, and real-estate wealth; safer alternatives prevent intense Saturn shock.',
+    primaryCostTier: 'High Cost Tier (Ceylon Neelam — strict trial needed)',
+    lesserCostAlternatives: [
+      'Natural Amethyst (Katela / Jamuniya)',
+      'Natural Iolite (Neeli / Kaka-Neeli)',
+      'Lapis Lazuli (Lajward)',
+    ],
+    savingsNote: '80%–93% lower cost and universally gentler for discipline, focus, and career stability',
+    alternativeHowToWear: '6.25 Ratti in Silver or Panchdhatu · Middle Finger · Saturday evening',
+  },
+  {
+    id: 'citrine-pyrite',
+    gemName: 'Citrine (Sunela) & Golden Pyrite Duo',
+    sanskritName: 'Subha Dhana-Karaka Uparatna',
+    rulingPlanet: 'Universal',
+    benefitArea: 'Business Cashflow, Good Wealth & Study Clarity',
+    goals: ['good-wealth', 'job-business', 'good-education'],
+    whyBeneficial:
+      'A classic low-cost abundance pairing: Sunela (Citrine) lifts Jupiterian fortune and exam clarity while Pyrite magnetizes business revenue without planetary side effects.',
+    primaryCostTier: 'Budget-Friendly Tier (High-Grade Natural Crystal)',
+    lesserCostAlternatives: [
+      'Green Aventurine (Stone of Opportunity)',
+      'Golden Tiger’s Eye (Business Courage)',
+      'Yellow Calcite',
+    ],
+    savingsNote: '90%+ more affordable than primary Ratnas and safe for daily desk or bracelet wear',
+    alternativeHowToWear: 'Ring, Bracelet, or Work-Desk Crystal · Thursday morning',
+    isUniversalSafe: true,
+  },
+  {
+    id: 'rosequartz-fluorite',
+    gemName: 'Turquoise (Feroza), Rose Quartz & Green Fluorite',
+    sanskritName: 'Sarva-Hitakari Harmonizers',
+    rulingPlanet: 'Universal',
+    benefitArea: 'Family Love, Exam Concentration & Career Protection',
+    goals: ['family-harmony', 'good-education', 'job-business'],
+    whyBeneficial:
+      'Turquoise shields business travel, Rose Quartz dissolves family tension and strengthens empathy, and Green Fluorite sharply improves study concentration.',
+    primaryCostTier: 'Economical Tier (Natural Crystal / Feroza)',
+    lesserCostAlternatives: [
+      'Clear Quartz (Sphatik Mala/Pendant)',
+      'Green Jade',
+      'White Moonstone',
+    ],
+    savingsNote: 'Highly economical and 100% safe across all 12 Ascendants with zero dosha risk',
+    alternativeHowToWear: 'Silver Pendant, Bracelet, or Study-Desk Sphere · Friday/Wednesday morning',
+    isUniversalSafe: true,
+  },
+];
+
 export function UpayRemediesTab({
   activeProfileId,
   profiles,
@@ -340,6 +527,10 @@ export function UpayRemediesTab({
   onNavigateToBirthCharts,
 }: UpayRemediesTabProps) {
   const currentProfile = profiles.find((p) => p.id === activeProfileId) || profiles[0];
+
+  const [gemFilter, setGemFilter] = useState<
+    'all' | 'job-business' | 'family-harmony' | 'good-education' | 'good-wealth' | 'chart-safe'
+  >('all');
 
   // Deck of Cards selector
   const [selectedDeck, setSelectedDeck] = useState<
@@ -499,14 +690,24 @@ export function UpayRemediesTab({
       });
     }
 
-    // Trikona Gemstones (1st, 5th, 9th House Lords from Natal Lagna)
+    // Trikona & Goal-Specific House Lords from Natal Lagna
     const house1Rasi = lagnaRasi;
+    const house2Rasi = ((lagnaRasi - 1 + 1) % 12) + 1;
+    const house4Rasi = ((lagnaRasi - 1 + 3) % 12) + 1;
     const house5Rasi = ((lagnaRasi - 1 + 4) % 12) + 1;
+    const house7Rasi = ((lagnaRasi - 1 + 6) % 12) + 1;
     const house9Rasi = ((lagnaRasi - 1 + 8) % 12) + 1;
+    const house10Rasi = ((lagnaRasi - 1 + 9) % 12) + 1;
+    const house11Rasi = ((lagnaRasi - 1 + 10) % 12) + 1;
 
     const lagnaLord = RASI_LORD_GRAHA[house1Rasi] || 'Surya';
+    const secondLord = RASI_LORD_GRAHA[house2Rasi] || 'Budha';
+    const fourthLord = RASI_LORD_GRAHA[house4Rasi] || 'Chandra';
     const fifthLord = RASI_LORD_GRAHA[house5Rasi] || 'Guru';
+    const seventhLord = RASI_LORD_GRAHA[house7Rasi] || 'Shukra';
     const ninthLord = RASI_LORD_GRAHA[house9Rasi] || 'Guru';
+    const tenthLord = RASI_LORD_GRAHA[house10Rasi] || 'Shani';
+    const eleventhLord = RASI_LORD_GRAHA[house11Rasi] || 'Shani';
 
     // Dusthana Lords (6th, 8th, 12th House Lords from Lagna — Gemstones to Avoid)
     const house6Rasi = ((lagnaRasi - 1 + 5) % 12) + 1;
@@ -579,8 +780,13 @@ export function UpayRemediesTab({
       shadbalaList,
       challenges,
       lagnaLord,
+      secondLord,
+      fourthLord,
       fifthLord,
+      seventhLord,
       ninthLord,
+      tenthLord,
+      eleventhLord,
       trishadayaDusthanaLords,
       house5RasiName: VEDIC_RASIS[house5Rasi - 1]?.sanskritName || 'Simha',
       house9RasiName: VEDIC_RASIS[house9Rasi - 1]?.sanskritName || 'Dhanu',
@@ -1233,8 +1439,8 @@ export function UpayRemediesTab({
 
                 <div className="bg-white rounded border border-stone-200/80 p-2 text-[11px] space-y-0.5">
                   <div>
-                    <strong className="text-stone-900">Substitute (Uparatna):</strong>{' '}
-                    <span className="text-stone-700">{item.master.substituteGem}</span>
+                    <strong className="text-emerald-900">Lesser Costlier Alternative (Uparatna):</strong>{' '}
+                    <span className="text-stone-800 font-semibold">{item.master.substituteGem}</span>
                   </div>
                   <div>
                     <strong className="text-stone-900">Weight &amp; Metal:</strong>{' '}
@@ -1255,6 +1461,229 @@ export function UpayRemediesTab({
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* 4-GOAL GEMSTONE RECOMMENDATIONS (JOB/BUSINESS, FAMILY HARMONY, EDUCATION, WEALTH) */}
+          <div className="border-t border-stone-200/90 pt-3 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="font-vedic font-bold text-stone-950 text-[14.5px] flex items-center space-x-1.5">
+                  <Sparkles className="w-4 h-4 text-teal-700 shrink-0" />
+                  <span>
+                    Goal-Focused Gemstone Guide — Job/Business Heights, Family Harmony, Education &amp; Wealth
+                  </span>
+                </h3>
+                <p className="text-[11.5px] text-stone-600 mt-0.5">
+                  Tailored to your {astroDiagnostics.lagnaRasiObj.sanskritName} Lagna house lords—click any goal card below to filter matching gemstones and lesser costlier alternatives.
+                </p>
+              </div>
+            </div>
+
+            {/* 4 Life-Goal Advisory Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {[
+                {
+                  id: 'job-business' as GemstoneGoalId,
+                  title: 'Heights in Job & Business',
+                  bhavaNote: `H10 (${astroDiagnostics.tenthLord}) & H11 (${astroDiagnostics.eleventhLord})`,
+                  topPrimary: `${GRAHA_REMEDY_MASTER[astroDiagnostics.tenthLord].primaryGemstone} / Emerald`,
+                  budgetPick: `${GRAHA_REMEDY_MASTER[astroDiagnostics.tenthLord].substituteGem} · Peridot · Citrine`,
+                  guidance: astroDiagnostics.trishadayaDusthanaLords.includes(astroDiagnostics.tenthLord)
+                    ? `${astroDiagnostics.tenthLord} also rules a Dusthana; prefer budget Uparatna (Peridot/Citrine/Amethyst) safely.`
+                    : `Strengthens ${astroDiagnostics.tenthLord} (career) & Budha (trade/negotiation) for breakthroughs.`,
+                },
+                {
+                  id: 'family-harmony' as GemstoneGoalId,
+                  title: 'Family Harmony & Peace',
+                  bhavaNote: `H2 (${astroDiagnostics.secondLord}), H4 (${astroDiagnostics.fourthLord}) & H7 (${astroDiagnostics.seventhLord})`,
+                  topPrimary: 'Australian Opal / Natural Diamond / Pearl',
+                  budgetPick: 'White Moonstone · Rose Quartz · White Zircon',
+                  guidance:
+                    'Calms domestic friction, elevates mutual affection with spouse/parents, and nurtures a warm home aura.',
+                },
+                {
+                  id: 'good-education' as GemstoneGoalId,
+                  title: 'Good Education & Memory',
+                  bhavaNote: `H4 (${astroDiagnostics.fourthLord}) & H5 (${astroDiagnostics.fifthLord})`,
+                  topPrimary: `${GRAHA_REMEDY_MASTER[astroDiagnostics.fifthLord].primaryGemstone} / Emerald / Yellow Sapphire`,
+                  budgetPick: 'Peridot · Green Fluorite · Sunela Citrine · Green Onyx',
+                  guidance: `Sharpens concentration, analytical recall, and exam/degree success ruled by ${astroDiagnostics.fifthLord} & Budha.`,
+                },
+                {
+                  id: 'good-wealth' as GemstoneGoalId,
+                  title: 'Good Wealth & Cashflow',
+                  bhavaNote: `H2 (${astroDiagnostics.secondLord}), H9 (${astroDiagnostics.ninthLord}) & H11 (${astroDiagnostics.eleventhLord})`,
+                  topPrimary: 'Yellow Sapphire (Pukhraj) / Diamond / Emerald',
+                  budgetPick: 'Natural Citrine (Sunela) · Pyrite · White Zircon · Green Aventurine',
+                  guidance: `Expands savings, business revenue, and long-term fortune governed by Guru, Shukra & ${astroDiagnostics.eleventhLord}.`,
+                },
+              ].map((goal) => {
+                const isSelected = gemFilter === goal.id;
+                return (
+                  <div
+                    key={goal.id}
+                    onClick={() => setGemFilter(isSelected ? 'all' : goal.id)}
+                    className={`rounded-lg border p-2.5 cursor-pointer transition-all flex flex-col justify-between space-y-1.5 ${
+                      isSelected
+                        ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
+                        : 'bg-[#FAF8F5] border-stone-200 hover:border-amber-300'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-vedic font-bold text-stone-950 text-[13px]">
+                          {goal.title}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-amber-900 block">
+                        {goal.bhavaNote}
+                      </span>
+                      <p className="text-[11px] text-stone-700 leading-snug">
+                        {goal.guidance}
+                      </p>
+                    </div>
+
+                    <div className="bg-white rounded border border-stone-200/80 p-1.5 text-[10.5px] space-y-0.5">
+                      <div>
+                        <strong className="text-stone-900">Top Stones:</strong>{' '}
+                        <span className="text-stone-800">{goal.topPrimary}</span>
+                      </div>
+                      <div>
+                        <strong className="text-emerald-900">Lesser Costlier:</strong>{' '}
+                        <span className="text-emerald-950 font-semibold">{goal.budgetPick}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <span className="text-[12px] font-bold text-stone-800">
+                Optional &amp; Goal-Matched Gemstones with Lesser Costlier Alternatives (Uparatnas):
+              </span>
+
+              <div className="flex items-center gap-1 shrink-0 flex-wrap">
+                {[
+                  { id: 'all', label: 'All Stones' },
+                  { id: 'job-business', label: 'Job & Business' },
+                  { id: 'family-harmony', label: 'Family Harmony' },
+                  { id: 'good-education', label: 'Good Education' },
+                  { id: 'good-wealth', label: 'Good Wealth' },
+                  { id: 'chart-safe', label: 'Safe for My Lagna' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setGemFilter(opt.id as any)}
+                    className={`px-2 py-1 rounded text-[11px] font-bold border transition-colors cursor-pointer ${
+                      gemFilter === opt.id
+                        ? 'bg-amber-600 text-white border-amber-700 shadow-2xs'
+                        : 'bg-white text-stone-700 border-stone-200 hover:border-amber-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {BENEFICIAL_OPTIONAL_GEMSTONES.filter((gem) => {
+                const isDusthana =
+                  gem.rulingPlanet !== 'Universal' &&
+                  astroDiagnostics.trishadayaDusthanaLords.includes(gem.rulingPlanet);
+                if (gemFilter === 'chart-safe') return !isDusthana || !!gem.isUniversalSafe;
+                if (
+                  gemFilter === 'job-business' ||
+                  gemFilter === 'family-harmony' ||
+                  gemFilter === 'good-education' ||
+                  gemFilter === 'good-wealth'
+                ) {
+                  return gem.goals.includes(gemFilter);
+                }
+                return true;
+              }).map((gem) => {
+                const isTrikonaLord =
+                  gem.rulingPlanet !== 'Universal' &&
+                  [astroDiagnostics.lagnaLord, astroDiagnostics.fifthLord, astroDiagnostics.ninthLord].includes(
+                    gem.rulingPlanet
+                  );
+                const isDusthanaLord =
+                  gem.rulingPlanet !== 'Universal' &&
+                  astroDiagnostics.trishadayaDusthanaLords.includes(gem.rulingPlanet);
+
+                const compatibilityLabel =
+                  gem.rulingPlanet === 'Universal'
+                    ? 'Universally Safe Amplifier'
+                    : isTrikonaLord
+                    ? `Trikona Benefic (${gem.rulingPlanet})`
+                    : isDusthanaLord
+                    ? `Use Gentle Uparatna Only (${gem.rulingPlanet} H6/8/12)`
+                    : `Beneficial Optional (${gem.rulingPlanet})`;
+
+                const compatibilityBadgeClass =
+                  gem.rulingPlanet === 'Universal' || isTrikonaLord
+                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                    : isDusthanaLord
+                    ? 'bg-amber-50 text-amber-900 border-amber-300'
+                    : 'bg-sky-50 text-sky-900 border-sky-300';
+
+                return (
+                  <div
+                    key={gem.id}
+                    className="bg-[#FAF8F5] rounded-lg border border-stone-200 p-2.5 flex flex-col justify-between space-y-2"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div>
+                          <h4 className="font-vedic font-bold text-stone-950 text-[14px]">
+                            {gem.gemName}
+                          </h4>
+                          <span className="text-[10.5px] font-semibold text-amber-900">
+                            {gem.sanskritName} · {gem.benefitArea}
+                          </span>
+                        </div>
+                        <span
+                          className={`px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${compatibilityBadgeClass}`}
+                        >
+                          {compatibilityLabel}
+                        </span>
+                      </div>
+
+                      <p className="text-[11.5px] text-stone-700 leading-snug">
+                        {gem.whyBeneficial}
+                      </p>
+                    </div>
+
+                    <div className="bg-white rounded border border-emerald-200/90 p-2 space-y-1 text-[11px]">
+                      <div className="flex items-center justify-between gap-2 text-stone-600 border-b border-stone-100 pb-1">
+                        <span>
+                          <strong className="text-stone-900">Primary Cost Tier:</strong> {gem.primaryCostTier}
+                        </span>
+                      </div>
+
+                      <div>
+                        <strong className="text-emerald-900 block">
+                          Lesser Costlier Alternatives (Effective Budget Uparatnas):
+                        </strong>
+                        <div className="text-stone-900 font-semibold mt-0.5">
+                          {gem.lesserCostAlternatives.join(' · ')}
+                        </div>
+                        <span className="text-[10.5px] text-emerald-800 block mt-0.5">
+                          Savings &amp; Effect: {gem.savingsNote}
+                        </span>
+                      </div>
+
+                      <div className="pt-1 border-t border-stone-100 text-stone-700">
+                        <strong className="text-stone-900">Recommended Wearing:</strong>{' '}
+                        {gem.alternativeHowToWear}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           {/* Gemstones to Avoid Warning Bar */}

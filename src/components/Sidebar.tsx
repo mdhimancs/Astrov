@@ -1,29 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
-  Compass,
-  Calendar,
-  Sparkles,
-  Orbit,
-  Users,
-  Calculator,
-  User,
   ChevronRight,
   ChevronDown,
-  Plus,
   Clock,
   ShieldCheck,
   X,
-  Menu,
-  Settings,
-  Flame,
-  Layers,
 } from 'lucide-react';
-import { NAVIGATION_CATEGORIES, NavigationCategory } from '../navigationConfig';
+import { NAVIGATION_CATEGORIES } from '../navigationConfig';
 import { UserProfile } from '../types';
 
 interface SidebarProps {
   activeCategory: string;
+  activeTab: string;
   onSelectCategory: (categoryId: string) => void;
+  onSelectTab: (tabId: string) => void;
   currentProfile?: UserProfile;
   profiles?: UserProfile[];
   onProfileChange?: (id: string) => void;
@@ -37,33 +27,54 @@ interface SidebarProps {
 
 export function Sidebar({
   activeCategory,
+  activeTab,
   onSelectCategory,
-  currentProfile,
-  profiles = [],
-  onProfileChange,
-  onOpenProfileModal,
+  onSelectTab,
   isMobileOpen,
   onCloseMobile,
   currentTransitTime,
   isCollapsed = false,
   onToggleCollapse,
 }: SidebarProps) {
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  // Keep only the active/open category expanded and collapse all other sub-menus
+  const [openCategoryId, setOpenCategoryId] = useState<string | null>(activeCategory);
+
+  useEffect(() => {
+    setOpenCategoryId(activeCategory);
+  }, [activeCategory]);
+
+  const toggleCategoryExpand = (catId: string) => {
+    setOpenCategoryId((prev) => (prev === catId ? null : catId));
+  };
+
+  // Resolve historical tab aliases for highlighting
+  const normalizeTabId = (id: string) => {
+    if (id === 'kundali') return 'birth-predictions';
+    if (id === 'graha-effects' || id === 'planets') return 'planetary-effects';
+    if (id === 'wheel') return 'celestial-wheel';
+    if (id === 'sarva-bhavas' || id === 'all-life-aspects') return 'north-indian-life';
+    if (id === 'queries' || id === 'faq') return 'common-queries';
+    if (id === 'upay-remedies' || id === 'remedies') return 'kundali-remedies';
+    if (id === 'kaal-sarp' || id === 'kalsarp') return 'kaalsarp-dosha';
+    return id;
+  };
+
+  const normalizedActiveTab = normalizeTabId(activeTab);
 
   const sidebarContent = (
-    <div className="h-full flex flex-col justify-between bg-[#FBF9F5] border-r border-[#E8DEC8] text-stone-900 select-none">
-      {/* 1. BRAND HEADER & SACRED EMBLEM */}
-      <div className="p-3 border-b border-[#E8DEC8] flex items-center justify-between">
+    <div className="h-full flex flex-col justify-between bg-[#FFFCFA] border-r border-[#F2E7DF] text-stone-900 select-none">
+      {/* 1. BRAND HEADER */}
+      <div className="p-3 border-b border-[#F2E7DF] flex items-center justify-between bg-[#FFF9F5]/60">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-600 via-orange-700 to-stone-900 text-amber-100 flex items-center justify-center font-serif font-bold text-[16px] shadow-2xs border border-amber-400/60 shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D95D24] via-[#C2410C] to-[#7C2D12] text-[#FFFDFB] flex items-center justify-center font-serif font-bold text-[16px] shadow-2xs border border-[#F5DDD0]/60 shrink-0">
             ॐ
           </div>
           {!isCollapsed && (
             <div>
-              <span className="font-vedic font-black bg-gradient-to-r from-amber-950 via-orange-900 to-stone-900 bg-clip-text text-transparent text-[15px] uppercase tracking-wide block leading-tight">
+              <span className="font-vedic font-black text-[#7C2D12] text-[15px] uppercase tracking-wide block leading-tight whitespace-nowrap">
                 Astrov | Jotishveda
               </span>
-              <span className="text-[10px] text-stone-500 font-semibold block">
+              <span className="text-[11px] text-[#9A3412]/80 font-semibold block whitespace-nowrap">
                 Vedic Astrology &amp; Ephemeris
               </span>
             </div>
@@ -74,198 +85,135 @@ export function Sidebar({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1 rounded-md text-stone-500 hover:text-stone-900 hover:bg-stone-200/60 cursor-pointer"
+          className="lg:hidden p-1 rounded-md text-[#7C2D12] hover:bg-[#FFF5EE] cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* 2. ACTIVE SEEKER PROFILE WIDGET */}
-      {!isCollapsed && (
-        <div className="px-2.5 py-2 border-b border-[#E8DEC8]/80 bg-white/60">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider text-stone-500 flex items-center space-x-1">
-              <User className="w-2.5 h-2.5 text-amber-700" />
-              <span>Active Seeker</span>
-            </span>
-            <button
-              type="button"
-              onClick={onOpenProfileModal}
-              className="text-[10px] font-bold text-amber-800 hover:text-amber-950 flex items-center space-x-0.5 cursor-pointer"
-              title="Add or Edit Profiles"
-            >
-              <Plus className="w-2.5 h-2.5" />
-              <span>Manage</span>
-            </button>
+      {/* 2. LEFT-HAND NAVIGATION PANE WITH MOVED TABS (Monthly & Yearly, Vimshottari Dasha, etc.) */}
+      <div className="flex-1 overflow-y-auto py-2.5 px-2 space-y-1.5 scrollbar-thin">
+        {!isCollapsed && (
+          <div className="px-2 pb-1 text-[10.5px] font-bold uppercase tracking-wider text-[#9A3412]/75">
+            Navigation &amp; Readings
           </div>
-
-          {/* Profile Card & Switcher Dropdown */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-              className="w-full bg-white hover:bg-[#FAF8F5] border border-amber-200/90 rounded-lg p-1.5 flex items-center justify-between transition-colors shadow-3xs cursor-pointer text-left"
-            >
-              <div className="flex items-center space-x-2 min-w-0">
-                <div className="w-6 h-6 rounded-full bg-amber-100 border border-amber-300 text-amber-900 flex items-center justify-center font-vedic font-bold text-[11px] shrink-0">
-                  {currentProfile?.name ? currentProfile.name.charAt(0).toUpperCase() : 'ॐ'}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center space-x-1">
-                    <span className="font-vedic font-bold text-stone-900 text-[12px] truncate block leading-tight">
-                      {currentProfile?.name || 'Munish Sharma'}
-                    </span>
-                    {currentProfile?.label && (
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-amber-50 text-amber-800 font-semibold">
-                        {currentProfile.label}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[9.5px] text-stone-500 truncate block">
-                    {currentProfile?.place || 'New Delhi, India'}
-                  </span>
-                </div>
-              </div>
-              <ChevronDown className="w-3.5 h-3.5 text-stone-400 shrink-0 ml-1" />
-            </button>
-
-            {/* Dropdown Menu */}
-            {isProfileDropdownOpen && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-stone-200 rounded-lg shadow-lg z-50 py-1 divide-y divide-stone-100 max-h-56 overflow-y-auto animate-in fade-in">
-                <div className="px-2 py-1 text-[10px] font-bold text-stone-400 uppercase tracking-wider">
-                  Switch Seeker Profile
-                </div>
-                {profiles.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      onProfileChange?.(p.id);
-                      setIsProfileDropdownOpen(false);
-                    }}
-                    className={`w-full px-2.5 py-1.5 text-left text-[11.5px] flex items-center justify-between hover:bg-amber-50/60 cursor-pointer ${
-                      p.id === currentProfile?.id
-                        ? 'bg-amber-50 text-amber-950 font-bold'
-                        : 'text-stone-700 font-medium'
-                    }`}
-                  >
-                    <div className="truncate">
-                      <span>{p.name}</span>
-                      {p.label && (
-                        <span className="text-[9.5px] text-stone-400 ml-1.5">
-                          ({p.label})
-                        </span>
-                      )}
-                    </div>
-                    {p.id === currentProfile?.id && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0" />
-                    )}
-                  </button>
-                ))}
-                <div className="p-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsProfileDropdownOpen(false);
-                      onOpenProfileModal();
-                    }}
-                    className="w-full text-center py-1 text-[11px] font-bold text-amber-800 hover:text-amber-950 hover:bg-amber-50 rounded cursor-pointer"
-                  >
-                    + Add New Profile
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* 3. MAIN NAVIGATION MENU (VERTICAL LIST ON LEFT PANE) */}
-      <div className="flex-1 overflow-y-auto py-2 px-2 space-y-1">
-        <div className="px-2 py-0.5 text-[9.5px] font-mono font-bold uppercase tracking-wider text-stone-500">
-          Main Menu
-        </div>
+        )}
 
         {NAVIGATION_CATEGORIES.map((category) => {
           const CategoryIcon = category.icon;
-          const isActive = activeCategory === category.id;
-          const isRemedies = category.id === 'remedies';
+          const isCatActive = activeCategory === category.id;
+          const isExpanded = openCategoryId === category.id;
 
           return (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => {
-                onSelectCategory(category.id);
-                onCloseMobile();
-              }}
-              className={`w-full group rounded-lg p-2 flex items-center transition-all cursor-pointer text-left border ${
-                isActive
-                  ? 'bg-gradient-to-r from-amber-100/90 via-amber-50 to-white text-amber-950 border-amber-300 shadow-3xs font-bold'
-                  : 'bg-transparent hover:bg-white/80 border-transparent text-stone-700 hover:text-stone-950'
-              }`}
-            >
-              {/* Category Icon */}
-              <div
-                className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
-                  isActive
-                    ? 'bg-gradient-to-br from-amber-600 to-orange-700 text-amber-100 shadow-2xs'
-                    : isRemedies
-                    ? 'bg-amber-100/80 text-amber-800 group-hover:bg-amber-200'
-                    : 'bg-stone-200/70 text-stone-600 group-hover:bg-stone-300/80 group-hover:text-stone-900'
+            <div key={category.id} className="space-y-0.5">
+              {/* Category Group Header */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (isCollapsed) {
+                    onSelectCategory(category.id);
+                    setOpenCategoryId(category.id);
+                  } else if (!isCatActive) {
+                    setOpenCategoryId(category.id);
+                    onSelectCategory(category.id);
+                  } else {
+                    toggleCategoryExpand(category.id);
+                  }
+                }}
+                className={`w-full group rounded-lg px-2 py-2 flex items-center transition-all cursor-pointer text-left border ${
+                  isCatActive
+                    ? 'bg-white text-[#7C2D12] border-[#EFE0D6] shadow-3xs font-bold'
+                    : 'bg-transparent hover:bg-[#FFF6F0] border-transparent text-stone-800 hover:text-[#7C2D12]'
                 }`}
               >
-                <CategoryIcon className="w-4 h-4" />
-              </div>
+                <div
+                  className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                    isCatActive
+                      ? 'bg-[#C2410C] text-[#FFFDFB] shadow-2xs'
+                      : 'bg-[#FFF3EC] text-[#9A3412] group-hover:bg-[#FFEBE0]'
+                  }`}
+                >
+                  <CategoryIcon className="w-4 h-4" />
+                </div>
 
-              {!isCollapsed && (
-                <div className="ml-2.5 flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-[13px] font-vedic leading-tight truncate block ${
-                        isActive ? 'font-black text-amber-950' : 'font-bold text-stone-900'
-                      }`}
-                    >
-                      {category.label}
-                    </span>
-                    {isRemedies && !isActive && (
-                      <span className="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300">
-                        Upay
+                {!isCollapsed && (
+                  <>
+                    <div className="ml-2.5 flex-1 min-w-0">
+                      <span
+                        className={`text-[13px] font-vedic leading-tight truncate block ${
+                          isCatActive ? 'font-black text-[#7C2D12]' : 'font-bold text-stone-900'
+                        }`}
+                      >
+                        {category.label}
                       </span>
+                      <span className="text-[10.5px] font-vedic text-[#9A3412]/75 font-medium truncate block">
+                        {category.hindiLabel}
+                      </span>
+                    </div>
+                    {isExpanded ? (
+                      <ChevronDown className="w-4 h-4 text-[#9A3412] shrink-0 ml-1" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-stone-500 shrink-0 ml-1" />
                     )}
-                  </div>
-                  <div className="flex items-center space-x-1 text-[10.5px] text-stone-500">
-                    <span className="font-vedic text-amber-900/80 font-medium truncate">
-                      {category.hindiLabel}
-                    </span>
-                  </div>
+                  </>
+                )}
+              </button>
+
+              {/* Sub-tabs inside the Left-Hand Navigation Pane */}
+              {!isCollapsed && isExpanded && (
+                <div className="ml-4 pl-2.5 border-l border-[#F2E7DF] space-y-0.5 py-0.5">
+                  {category.tabs.map((tab) => {
+                    const TabIcon = tab.icon;
+                    const isTabActive =
+                      normalizedActiveTab === tab.id || activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectTab(tab.id);
+                          onCloseMobile();
+                        }}
+                        className={`w-full rounded-md px-2.5 py-1.5 flex items-center space-x-2 text-left transition-all cursor-pointer ${
+                          isTabActive
+                            ? 'bg-[#C2410C] text-[#FFFDFB] font-bold shadow-2xs'
+                            : 'text-stone-800 hover:bg-[#FFF6F0] hover:text-[#7C2D12] font-medium'
+                        }`}
+                      >
+                        <TabIcon
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isTabActive ? 'text-[#FFF3EC]' : 'text-[#9A3412]/80'
+                          }`}
+                        />
+                        <span className="text-[12.5px] truncate whitespace-nowrap">
+                          {tab.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
-
-              {!isCollapsed && isActive && (
-                <ChevronRight className="w-4 h-4 text-amber-700 shrink-0 ml-1" />
-              )}
-            </button>
+            </div>
           );
         })}
       </div>
 
-      {/* 4. FOOTER STATUS & AYANAMSHA */}
-      <div className="p-2.5 border-t border-[#E8DEC8] bg-[#F7F2E7]/80 space-y-1.5 text-[11px] text-stone-600">
+      {/* 3. FOOTER STATUS & AYANAMSHA */}
+      <div className="p-2.5 border-t border-[#F2E7DF] bg-[#FFF9F5]/60 space-y-1.5 text-[11px] text-stone-700">
         {!isCollapsed && (
           <>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-1.5">
-                <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                <Clock className="w-3.5 h-3.5 text-[#9A3412] shrink-0" />
                 <span className="font-mono text-[10.5px] font-medium text-stone-800 truncate">
                   {currentTransitTime || 'Gochar Synced'}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-stone-500 pt-1 border-t border-stone-200/60">
+            <div className="flex items-center justify-between text-[10.5px] text-stone-600 pt-1 border-t border-[#F2E7DF]">
               <span>NC Lahiri Ayanamsha</span>
-              <span className="text-emerald-700 font-bold flex items-center space-x-1">
+              <span className="text-emerald-800 font-bold flex items-center space-x-1">
                 <ShieldCheck className="w-3 h-3" />
                 <span>Calibrated</span>
               </span>
@@ -277,9 +225,9 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="w-full text-center py-1 text-[10px] font-bold text-stone-500 hover:text-stone-900 hover:bg-stone-200/60 rounded cursor-pointer hidden lg:block"
+            className="w-full text-center py-1 text-[10.5px] font-bold text-[#7C2D12] hover:bg-[#FFF5EE] rounded cursor-pointer hidden lg:block"
           >
-            {isCollapsed ? 'Expand Menu →' : '← Collapse Sidebar'}
+            {isCollapsed ? 'Expand →' : '← Collapse Menu'}
           </button>
         )}
       </div>
@@ -288,24 +236,22 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop Sticky / Fixed Sidebar */}
+      {/* Desktop Sticky Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 transition-all duration-200 ${
-          isCollapsed ? 'w-16' : 'w-64'
+          isCollapsed ? 'w-16' : 'w-68'
         } h-screen sticky top-0 z-30`}
       >
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer (Slide-in from Left) */}
+      {/* Mobile Drawer */}
       {isMobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
-          {/* Drawer content */}
           <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl z-50 animate-in slide-in-from-left duration-200">
             {sidebarContent}
           </div>

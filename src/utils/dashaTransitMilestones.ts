@@ -416,28 +416,28 @@ export function generateLifeMilestonesAndCriticalTransits(
             verdictHeadline = `Was the Best Period for Marriage, Sacred Union & Domestic Blossoming`;
             verdictType = 'was_best';
             predictivePoints.push(
-              `• Sacred Union: Fateful solemnization of marriage and joyful family expansion.`,
-              `• Partner Fortune: Conjunction of spouse's horoscope elevated household prosperity.`,
-              `• Domestic Harmony: Established lasting residential stability and communal affection.`,
-              `• Cheiro Insight: Heart decisions taken in this window proved deeply protective.`
+              `• Sacred Union: Fateful matrimonial solemnization with Wife [Female spouse] or life partner and auspicious family expansion.`,
+              `• Partner Fortune: Conjunction of Wife [Female spouse]'s horoscope elevated household prosperity and lineage honor.`,
+              `• Domestic Harmony: Established lasting residential stability, blessings from Mother [Female] & Father [Male], and communal affection with Maternal Uncle (Mama) [Male] & Paternal Aunt (Bua) [Female].`,
+              `• Cheiro Insight: Heart decisions taken in this window proved deeply protective for household legacy.`
             );
           } else if (isCurrent) {
             verdictHeadline = `Current Prime Window for Marriage, Spousal Harmony & Life Alliances`;
             verdictType = 'current_best';
             predictivePoints.push(
-              `• Immediate Alliance Window: Peak planetary alignment to finalize marriage negotiations or deepen spousal bonds.`,
-              `• Joint Wealth Surge: Mutual ventures with spouse or close partners yield compounding returns.`,
-              `• Power Timing: Plan vital relationship dialogues on ${cheiroSummary.fortunateDays[0]}s wearing ${cheiroSummary.powerColors[0]}.`,
-              `• Guardrail: Eliminate third-party interference in intimate marital decisions.`
+              `• Immediate Alliance Window: Peak planetary alignment to finalize marriage negotiations or deepen conjugal bliss with Wife [Female spouse].`,
+              `• Joint Wealth Surge: Mutual ventures with Wife [Female spouse] and supportive guidance for Son [Male child] and Daughter [Female child] yield compounding returns.`,
+              `• Power Timing: Plan vital relationship dialogues on ${cheiroSummary.fortunateDays[0]}s wearing ${cheiroSummary.powerColors[0]} with blessings from Mother [Female].`,
+              `• Guardrail: Eliminate third-party interference in intimate marital decisions and keep domestic discussions confidential from distant peers.`
             );
           } else {
             verdictHeadline = `Will be the Best Period for Auspicious Marriage & Family Prosperity`;
             verdictType = 'will_be_best';
             predictivePoints.push(
-              `• Destiny Union: Irresistible karmic alignment leading to matrimonial alliance and deep emotional contentment.`,
-              `• Elevation of Status: Alliance brings social prestige, cultural goodwill, and financial stability.`,
-              `• Family Milestones: Unlocks joyous domestic events, new residence, and mutual prosperity.`,
-              `• Cheiro Rule: Days ruled by ${cheiroSummary.rulingPlanet} will crystallize key agreements.`
+              `• Destiny Union: Irresistible karmic alignment leading to matrimonial alliance with Wife [Female spouse] and deep emotional contentment.`,
+              `• Elevation of Status: Alliance brings social prestige, cultural goodwill, and financial stability blessed by Father [Male] and lineage elders.`,
+              `• Family Milestones: Unlocks joyous domestic events, new residence, and mutual prosperity for Son [Male child] and Daughter [Female child].`,
+              `• Cheiro Rule: Days ruled by ${cheiroSummary.rulingPlanet} will crystallize key agreements alongside Maternal Uncle (Mama) [Male] and family well-wishers.`
             );
           }
         } else if (isSaturnUpachaya && isJupiterBenefic) {
@@ -617,7 +617,7 @@ export function generateLifeMilestonesAndCriticalTransits(
           : primaryDomain === 'Wealth & Property'
           ? 'Channel liquid reserves into tangible assets like real estate, sovereign bonds, and compounding portfolios.'
           : primaryDomain === 'Marriage & Family'
-          ? 'Celebrate domestic milestones, deepen emotional communication, and cultivate reciprocal respect with family elders.'
+          ? 'Celebrate domestic milestones with Wife [Female spouse], deepen emotional communication with Son [Male child] & Daughter [Female child], and cultivate reciprocal respect with Mother [Female], Father [Male], and family elders.'
           : primaryDomain === 'Spiritual & Foreign'
           ? 'Engage in sacred pilgrimage, study ancient philosophical treatises, and embrace international travel.'
           : 'Conserve emotional stamina, practice daily meditation, prioritize joint and back health through Ayurvedic oil massage, and maintain patient persistence.';
