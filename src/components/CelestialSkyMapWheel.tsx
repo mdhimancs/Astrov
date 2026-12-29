@@ -126,87 +126,106 @@ export function CelestialSkyMapWheel({
     ? getFixedStarForNakshatra(activeDetailPlanet.nakshatra)
     : null;
 
-  // Collision avoidance & radial tiering algorithm for conjunct planets
-  const positionedPlanets = useMemo(() => {
-    if (activePlanetsList.length === 0) return [];
+  // Non-overlapping angular + radial solver for planets (preserves true totalDeg for leader lines)
+  const resolveNonOverlappingNodes = (
+    planets: PlanetPosition[],
+    baseRadius: number,
+    radialTiers: number[],
+    minAngularGapDeg: number
+  ) => {
+    if (planets.length === 0) return [];
 
-    // Sort by absolute degree
-    const sorted = [...activePlanetsList].sort((a, b) => (a.totalDeg || 0) - (b.totalDeg || 0));
+    // Helper: circular angular distance in degrees [0, 180]
+    const circDist = (a: number, b: number) => {
+      const d = Math.abs((((a - b) % 360) + 360) % 360);
+      return d > 180 ? 360 - d : d;
+    };
 
-    // Group close planets into clusters within 10 degrees of each other
-    const clusters: PlanetPosition[][] = [];
-    let currentCluster: PlanetPosition[] = [];
+    const sorted = [...planets]
+      .map((p) => ({
+        ...p,
+        trueDeg: (((p.totalDeg || 0) % 360) + 360) % 360,
+        displayDeg: (((p.totalDeg || 0) % 360) + 360) % 360,
+        displayRadius: baseRadius,
+        clusterSize: 1,
+        clusterRank: 0,
+      }))
+      .sort((a, b) => a.trueDeg - b.trueDeg);
 
-    sorted.forEach((planet, idx) => {
+    // Group adjacent planets within 16° into clusters for radial tiering
+    const clusters: (typeof sorted)[] = [];
+    let currentCluster: typeof sorted = [];
+    sorted.forEach((p, idx) => {
       if (idx === 0) {
-        currentCluster.push(planet);
+        currentCluster.push(p);
+      } else if (circDist(p.trueDeg, sorted[idx - 1].trueDeg) < 16) {
+        currentCluster.push(p);
       } else {
-        const prev = sorted[idx - 1];
-        const diff = Math.abs((planet.totalDeg || 0) - (prev.totalDeg || 0));
-        const circularDiff = diff > 180 ? 360 - diff : diff;
-
-        if (circularDiff < 10) {
-          currentCluster.push(planet);
-        } else {
-          clusters.push(currentCluster);
-          currentCluster = [planet];
-        }
+        clusters.push(currentCluster);
+        currentCluster = [p];
       }
     });
-    if (currentCluster.length > 0) {
-      clusters.push(currentCluster);
-    }
-
-    // Check circular wrap-around between last and first
+    if (currentCluster.length > 0) clusters.push(currentCluster);
     if (clusters.length > 1) {
       const first = clusters[0][0];
       const last = clusters[clusters.length - 1][clusters[clusters.length - 1].length - 1];
-      const wrapDiff = Math.abs((last.totalDeg || 0) - (first.totalDeg || 0));
-      const circularWrap = wrapDiff > 180 ? 360 - wrapDiff : wrapDiff;
-      if (circularWrap < 10) {
+      if (circDist(first.trueDeg, last.trueDeg) < 16) {
         const lastCluster = clusters.pop()!;
         clusters[0] = [...lastCluster, ...clusters[0]];
       }
     }
 
-    // Assign staggered radii to each planet based on its cluster position
-    const result: Array<PlanetPosition & { displayRadius: number; clusterSize: number; clusterRank: number }> = [];
-
     clusters.forEach((cluster) => {
-      const count = cluster.length;
-      cluster.forEach((planet, rank) => {
-        let r = rPlanetBase;
-        if (wheelMode === 'dual') {
-          // In dual mode, primary (natal) sits on inner sub-track
-          const offsets = [0, -22, 22, -40];
-          r = 138 + (offsets[rank % offsets.length] || 0);
-        } else {
-          if (count === 2) {
-            r = rank === 0 ? rPlanetBase + 16 : rPlanetBase - 18;
-          } else if (count >= 3) {
-            const tiers = [rPlanetBase + 22, rPlanetBase - 4, rPlanetBase - 28, rPlanetBase + 38];
-            r = tiers[rank % tiers.length];
-          }
-        }
-        result.push({
-          ...planet,
-          displayRadius: r,
-          clusterSize: count,
-          clusterRank: rank,
-        });
+      const n = cluster.length;
+      cluster.forEach((p, rank) => {
+        p.clusterSize = n;
+        p.clusterRank = rank;
+        p.displayRadius = n === 1 ? baseRadius : radialTiers[rank % radialTiers.length];
       });
     });
 
-    return result;
+    // Multi-pass Euclidean + angular repulsion so circles & degree tags never collide
+    const minPxDist = 40;
+    for (let iter = 0; iter < 18; iter++) {
+      let moved = false;
+      for (let i = 0; i < sorted.length; i++) {
+        for (let j = i + 1; j < sorted.length; j++) {
+          const a = sorted[i];
+          const b = sorted[j];
+          const pa = degToXY(a.displayDeg, a.displayRadius);
+          const pb = degToXY(b.displayDeg, b.displayRadius);
+          const dx = pa.x - pb.x;
+          const dy = pa.y - pb.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < minPxDist || (a.displayRadius === b.displayRadius && circDist(a.displayDeg, b.displayDeg) < minAngularGapDeg)) {
+            const diff = (((b.displayDeg - a.displayDeg) % 360) + 360) % 360;
+            const push = diff > 180 ? -2.2 : 2.2;
+            a.displayDeg = (((a.displayDeg - push) % 360) + 360) % 360;
+            b.displayDeg = (((b.displayDeg + push) % 360) + 360) % 360;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+
+    return sorted;
+  };
+
+  const positionedPlanets = useMemo(() => {
+    if (wheelMode === 'dual') {
+      // Inner dedicated track (stays clear of center hub 62 and outer transit track)
+      return resolveNonOverlappingNodes(activePlanetsList, 122, [104, 134, 118], 20);
+    }
+    // Single track: clear of H1-H12 ring (204) and center hub (62)
+    return resolveNonOverlappingNodes(activePlanetsList, 154, [172, 136, 108, 160], 18);
   }, [activePlanetsList, wheelMode]);
 
-  // Positioned live transit planets for dual overlay
+  // Positioned live transit planets for dual overlay (dedicated outer track with collision avoidance)
   const positionedDualTransits = useMemo(() => {
     if (wheelMode !== 'dual') return [];
-    return livePlanets.map((planet) => ({
-      ...planet,
-      displayRadius: rPlanetBase + 18,
-    }));
+    return resolveNonOverlappingNodes(livePlanets, 174, [178, 158], 16);
   }, [wheelMode, livePlanets]);
 
   // Planet color palette
@@ -708,7 +727,7 @@ export function CelestialSkyMapWheel({
               const isKendra = [1, 4, 7, 10].includes(houseNum);
               const isTrikona = [5, 9].includes(houseNum);
 
-              const labelPos = degToXY(midHouseAngle, (rRasiInner + rPlanetBase) / 2 + 10);
+              const labelPos = degToXY(midHouseAngle, 203);
 
               return (
                 <g key={`house-${houseNum}`}>
@@ -721,22 +740,32 @@ export function CelestialSkyMapWheel({
                     stroke={isKendra ? '#DC2626' : isTrikona ? '#059669' : '#D97706'}
                     strokeWidth={isKendra ? '1.8' : '1'}
                     strokeDasharray={isKendra ? 'none' : '4 3'}
-                    opacity="0.65"
+                    opacity="0.55"
                   />
 
-                  {/* House Number Identifier */}
-                  <text
-                    x={labelPos.x}
-                    y={labelPos.y}
-                    fill={isKendra ? '#991B1B' : isTrikona ? '#065F46' : '#92400E'}
-                    fontSize="9"
-                    fontWeight="black"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="opacity-60 select-none"
-                  >
-                    H{houseNum}
-                  </text>
+                  {/* Centered House Number Pill (dedicated outer ring clear of planets) */}
+                  <g transform={`translate(${labelPos.x}, ${labelPos.y})`}>
+                    <rect
+                      x="-10"
+                      y="-7"
+                      width="20"
+                      height="14"
+                      rx="4"
+                      fill="#FFFDF7"
+                      stroke={isKendra ? '#FCA5A5' : isTrikona ? '#6EE7B7' : '#FCD34D'}
+                      strokeWidth="0.9"
+                    />
+                    <text
+                      fill={isKendra ? '#991B1B' : isTrikona ? '#065F46' : '#92400E'}
+                      fontSize="8.5"
+                      fontWeight="800"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="select-none"
+                    >
+                      H{houseNum}
+                    </text>
+                  </g>
                 </g>
               );
             })}
@@ -806,7 +835,7 @@ export function CelestialSkyMapWheel({
 
             {/* 6. ANIMATED PLANETARY MOTION VECTORS (→ Direct or ← Retrograde) */}
             {showMotionPaths && positionedPlanets.map((p) => {
-              const deg = p.totalDeg || 0;
+              const deg = p.displayDeg;
               const colors = getGrahaColor(p.name);
               const trailSpan = 16;
               const startDeg = p.isRetrograde ? deg : deg - trailSpan;
@@ -843,8 +872,8 @@ export function CelestialSkyMapWheel({
 
             {/* 7. DUAL OVERLAY LIVE TRANSITS TRACK (OUTER RING) */}
             {wheelMode === 'dual' && positionedDualTransits.map((p) => {
-              const deg = p.totalDeg || 0;
-              const pos = degToXY(deg, p.displayRadius);
+              const trueDeg = p.trueDeg;
+              const pos = degToXY(p.displayDeg, p.displayRadius);
               const colors = getGrahaColor(p.name);
               const isSelected = selectedGraha === p.name || hoveredPlanet === p.name;
 
@@ -856,9 +885,9 @@ export function CelestialSkyMapWheel({
                   onMouseLeave={() => setHoveredPlanet(null)}
                   className="cursor-pointer"
                 >
-                  {/* Leader line from transit planet to rasi inner edge */}
+                  {/* Leader line from transit planet to its exact degree on rasi inner edge */}
                   {(() => {
-                    const rimPos = degToXY(deg, rRasiInner);
+                    const rimPos = degToXY(trueDeg, rRasiInner);
                     return <line x1={pos.x} y1={pos.y} x2={rimPos.x} y2={rimPos.y} stroke={colors.line} strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />;
                   })()}
 
@@ -895,14 +924,14 @@ export function CelestialSkyMapWheel({
 
             {/* 8. PRIMARY PLANETARY NODES WITH LEADER LINES & DEGREE LABELS */}
             {positionedPlanets.map((p) => {
-              const deg = p.totalDeg || 0;
-              const nodePos = degToXY(deg, p.displayRadius);
-              const pointerPos = degToXY(deg, rRasiInner);
+              const trueDeg = p.trueDeg;
+              const nodePos = degToXY(p.displayDeg, p.displayRadius);
+              const pointerPos = degToXY(trueDeg, rRasiInner);
               const colors = getGrahaColor(p.name);
               const isSelected = selectedGraha === p.name || (!selectedGraha && p.name === 'Surya');
               const isHovered = hoveredPlanet === p.name;
 
-              const nodeRadius = isSelected ? 16 : isHovered ? 15 : 13;
+              const nodeRadius = isSelected ? 15 : isHovered ? 14 : 12.5;
 
               return (
                 <g

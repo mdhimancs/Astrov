@@ -245,16 +245,23 @@ export function CurrentVimshottariEventTimingView({
         <div className="bg-white p-3 rounded-xl border border-amber-900/15 shadow-3xs space-y-2 relative overflow-hidden">
           <div className="flex justify-between items-center text-[10px] text-stone-500 font-semibold uppercase tracking-wider">
             <span>Major Period (Mahadasha)</span>
-            <span className="px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 font-bold">
-              {currentMahadasha.durationYears} Years Cycle
+            <span className="px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 font-bold flex items-center space-x-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse shrink-0 inline-block" />
+              <span>{currentMahadasha.durationYears} Years Cycle</span>
             </span>
           </div>
 
           <div className="flex items-baseline justify-between">
             <div>
-              <span className="font-vedic font-black text-[18px] text-amber-950 leading-none block">
-                {currentMahadasha.planet}
-              </span>
+              <div className="flex items-center space-x-1.5">
+                <span
+                  className="w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-yellow-200 animate-pulse shrink-0 inline-block"
+                  title="Current Active Mahadasha"
+                />
+                <span className="font-vedic font-black text-[18px] text-amber-950 leading-none block">
+                  {currentMahadasha.planet}
+                </span>
+              </div>
               <span className="text-[10px] text-stone-500 block mt-0.5">
                 Natal House {mahaHouse} ({mahaPlanetObj?.rasiName})
               </span>
@@ -281,22 +288,37 @@ export function CurrentVimshottariEventTimingView({
           <p className="text-[10.5px] text-stone-700 leading-snug pt-1 border-t border-stone-100">
             <strong className="text-amber-950">Macro Canvas:</strong> {currentMahadasha.lifeTheme}
           </p>
+
+          <div className="bg-white/80 p-1.5 rounded border border-stone-200 text-[10px] text-stone-800">
+            <span className="font-semibold">Strength Rating: </span>
+            <span className={`font-bold ${currentMahadasha.strengthInfo?.rating === 'Strong' ? 'text-emerald-800' : currentMahadasha.strengthInfo?.rating === 'Weak' ? 'text-rose-800' : 'text-amber-800'}`}>
+              {currentMahadasha.strengthInfo?.rating || 'Moderate'} ({currentMahadasha.strengthInfo?.score || 5.5}/10)
+            </span>
+            <span className="block text-stone-600 text-[9.5px]">{currentMahadasha.strengthInfo?.dignity} in H{mahaHouse}</span>
+          </div>
         </div>
 
         {/* Card 2: Current Antardasha (Sub-Period) */}
         <div className="bg-amber-50/70 p-3 rounded-xl border-2 border-amber-400 shadow-2xs space-y-2 relative overflow-hidden">
           <div className="flex justify-between items-center text-[10px] text-amber-800 font-bold uppercase tracking-wider">
             <span>Active Sub-Period (Antardasha)</span>
-            <span className="px-1.5 py-0.2 rounded bg-amber-600 text-white font-bold">
-              NOW ACTIVE
+            <span className="px-1.5 py-0.2 rounded bg-amber-600 text-white font-bold flex items-center space-x-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse shrink-0 inline-block" />
+              <span>NOW ACTIVE</span>
             </span>
           </div>
 
           <div className="flex items-baseline justify-between">
             <div>
-              <span className="font-vedic font-black text-[18px] text-amber-950 leading-none block">
-                {currentAntardasha.planet}
-              </span>
+              <div className="flex items-center space-x-1.5">
+                <span
+                  className="w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-yellow-200 animate-pulse shrink-0 inline-block"
+                  title="Current Active Antardasha"
+                />
+                <span className="font-vedic font-black text-[18px] text-amber-950 leading-none block">
+                  {currentAntardasha.planet}
+                </span>
+              </div>
               <span className="text-[10px] text-stone-600 block mt-0.5">
                 Natal House {antarHouse} ({antarPlanetObj?.rasiName}) • {houseDistance}th from Maha
               </span>
@@ -355,6 +377,14 @@ export function CurrentVimshottariEventTimingView({
               <p className="text-[10.5px] text-stone-700 leading-snug pt-1 border-t border-stone-100">
                 <strong className="text-sky-950">Weekly Execution Pulse:</strong> {currentPratyantardasha.theme}
               </p>
+
+              <div className="bg-white/80 p-1.5 rounded border border-sky-200 text-[10px] text-sky-950">
+                <span className="font-semibold">Strength Rating: </span>
+                <span className={`font-bold ${currentPratyantardasha.strengthInfo?.rating === 'Strong' ? 'text-emerald-800' : currentPratyantardasha.strengthInfo?.rating === 'Weak' ? 'text-rose-800' : 'text-amber-800'}`}>
+                  {currentPratyantardasha.strengthInfo?.rating || 'Moderate'}
+                </span>
+                <span className="block text-stone-600 text-[9.5px]">{currentPratyantardasha.strengthInfo?.reason}</span>
+              </div>
             </>
           ) : (
             <p className="text-[11px] text-stone-500 italic">Calculating micro-period...</p>

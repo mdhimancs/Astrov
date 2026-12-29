@@ -2484,15 +2484,12 @@ export function calculatePratyantardashas(
     const isCurrent = now >= pStartDate && now < pEndDate;
 
     const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-    const formatMmYy = (d: Date) => {
-      const mm = pad(d.getMonth() + 1);
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const formatDayMonYear = (d: Date) => {
+      const day = pad(d.getDate());
+      const mon = monthNames[d.getMonth()];
       const yyyy = d.getFullYear();
-      return `${mm}/${yyyy}`;
-    };
-    const formatExactDate = (d: Date) => {
-      const mm = pad(d.getMonth() + 1);
-      const yyyy = d.getFullYear();
-      return `${mm}/${yyyy}`;
+      return `${day} ${mon} ${yyyy}`;
     };
 
     const durationStr = durationDays >= 14
@@ -2512,10 +2509,10 @@ export function calculatePratyantardashas(
       planet: subLordData.planet,
       durationDays,
       durationStr,
-      startDate: formatMmYy(pStartDate),
-      endDate: formatMmYy(pEndDate),
-      exactStartDate: formatExactDate(pStartDate),
-      exactEndDate: formatExactDate(pEndDate),
+      startDate: formatDayMonYear(pStartDate),
+      endDate: formatDayMonYear(pEndDate),
+      exactStartDate: formatDayMonYear(pStartDate),
+      exactEndDate: formatDayMonYear(pEndDate),
       isCurrent,
       theme,
       strengthInfo,
@@ -2578,10 +2575,14 @@ export function calculateVimshottariDasha(
   };
 
   const getDdMmYyyy = (date: Date, offsetYears: number) => {
-    const d = getOffsetDate(date, offsetYears);
+    const d = new Date(date.getTime());
+    const totalDays = Math.round(offsetYears * 365.25);
+    d.setDate(d.getDate() + totalDays);
+    const day = pad(d.getDate());
     const mm = pad(d.getMonth() + 1);
     const yyyy = d.getFullYear();
-    return `${mm}/${yyyy}`;
+    const mon = monthNames[d.getMonth()];
+    return `${day} ${mon} ${yyyy}`;
   };
 
   // Build lifetime sequence of dashas
@@ -2667,16 +2668,16 @@ export function calculateMahadashaParts(
   const currentAge = Math.max(0, diffMonths / 12);
 
   const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-  const getOffsetDate = (date: Date, offsetYears: number) => {
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const getDdMmYyyy = (date: Date, offsetYears: number) => {
     const d = new Date(date.getTime());
-    d.setMonth(d.getMonth() + Math.round(offsetYears * 12));
-    return d;
-  };
-  const getMonthYearMmYy = (date: Date, offsetYears: number) => {
-    const d = getOffsetDate(date, offsetYears);
+    const totalDays = Math.round(offsetYears * 365.25);
+    d.setDate(d.getDate() + totalDays);
+    const day = pad(d.getDate());
     const mm = pad(d.getMonth() + 1);
     const yyyy = d.getFullYear();
-    return `${mm}/${yyyy}`;
+    const mon = monthNames[d.getMonth()];
+    return `${day} ${mon} ${yyyy}`;
   };
 
   const planetObj = natalPlanets.find((p) => p.name === planet);
@@ -2689,8 +2690,8 @@ export function calculateMahadashaParts(
       partNumber: 1,
       partName: 'Prathama Bhaga (1st Part — Entry & Sign)',
       stage: 'Arambha (Beginning)',
-      startDate: getMonthYearMmYy(baseBirthDate, startAge),
-      endDate: getMonthYearMmYy(baseBirthDate, startAge + partDuration),
+      startDate: getDdMmYyyy(baseBirthDate, startAge),
+      endDate: getDdMmYyyy(baseBirthDate, startAge + partDuration),
       durationYearsStr: `${partDuration.toFixed(1)} yrs`,
       isCurrent: currentAge >= startAge && currentAge < startAge + partDuration,
       strengthInfo: baseStrength,
@@ -2701,8 +2702,8 @@ export function calculateMahadashaParts(
       partNumber: 2,
       partName: 'Madhyama Bhaga (2nd Part — Core Fruition & Peak)',
       stage: 'Madhya (Peak Fruition)',
-      startDate: getMonthYearMmYy(baseBirthDate, startAge + partDuration),
-      endDate: getMonthYearMmYy(baseBirthDate, startAge + 2 * partDuration),
+      startDate: getDdMmYyyy(baseBirthDate, startAge + partDuration),
+      endDate: getDdMmYyyy(baseBirthDate, startAge + 2 * partDuration),
       durationYearsStr: `${partDuration.toFixed(1)} yrs`,
       isCurrent: currentAge >= startAge + partDuration && currentAge < startAge + 2 * partDuration,
       strengthInfo: baseStrength,
@@ -2713,8 +2714,8 @@ export function calculateMahadashaParts(
       partNumber: 3,
       partName: 'Antya Bhaga (3rd Part — Culmination & Chhidra Transition)',
       stage: 'Antya (Culmination / Chhidra)',
-      startDate: getMonthYearMmYy(baseBirthDate, startAge + 2 * partDuration),
-      endDate: getMonthYearMmYy(baseBirthDate, startAge + 3 * partDuration),
+      startDate: getDdMmYyyy(baseBirthDate, startAge + 2 * partDuration),
+      endDate: getDdMmYyyy(baseBirthDate, startAge + 3 * partDuration),
       durationYearsStr: `${partDuration.toFixed(1)} yrs`,
       isCurrent: currentAge >= startAge + 2 * partDuration && currentAge <= startAge + 3 * partDuration,
       strengthInfo: baseStrength,
@@ -2758,10 +2759,14 @@ export function calculateAntardashas(
   };
 
   const getDdMmYyyy = (date: Date, offsetYears: number) => {
-    const d = getOffsetDate(date, offsetYears);
+    const d = new Date(date.getTime());
+    const totalDays = Math.round(offsetYears * 365.25);
+    d.setDate(d.getDate() + totalDays);
+    const day = pad(d.getDate());
     const mm = pad(d.getMonth() + 1);
     const yyyy = d.getFullYear();
-    return `${mm}/${yyyy}`;
+    const mon = monthNames[d.getMonth()];
+    return `${day} ${mon} ${yyyy}`;
   };
 
   const now = new Date();
@@ -2815,8 +2820,8 @@ export function calculateAntardashas(
         partNumber: 1,
         partName: `${subLordData.planet} Entry Phase (Arambha)`,
         stage: 'Arambha (Beginning)',
-        startDate: getMonthYearMmYy(baseBirthDate, curAge),
-        endDate: getMonthYearMmYy(baseBirthDate, curAge + antarPartDuration),
+        startDate: getDdMmYyyy(baseBirthDate, curAge),
+        endDate: getDdMmYyyy(baseBirthDate, curAge + antarPartDuration),
         durationYearsStr: `${(durationMonths / 3).toFixed(1)} mos`,
         isCurrent: currentAge >= curAge && currentAge < curAge + antarPartDuration,
         strengthInfo,
@@ -2827,8 +2832,8 @@ export function calculateAntardashas(
         partNumber: 2,
         partName: `${subLordData.planet} Core Manifestation (Madhya)`,
         stage: 'Madhya (Peak Fruition)',
-        startDate: getMonthYearMmYy(baseBirthDate, curAge + antarPartDuration),
-        endDate: getMonthYearMmYy(baseBirthDate, curAge + 2 * antarPartDuration),
+        startDate: getDdMmYyyy(baseBirthDate, curAge + antarPartDuration),
+        endDate: getDdMmYyyy(baseBirthDate, curAge + 2 * antarPartDuration),
         durationYearsStr: `${(durationMonths / 3).toFixed(1)} mos`,
         isCurrent: currentAge >= curAge + antarPartDuration && currentAge < curAge + 2 * antarPartDuration,
         strengthInfo,
@@ -2839,8 +2844,8 @@ export function calculateAntardashas(
         partNumber: 3,
         partName: `${subLordData.planet} Transition Phase (Antya)`,
         stage: 'Antya (Culmination / Chhidra)',
-        startDate: getMonthYearMmYy(baseBirthDate, curAge + 2 * antarPartDuration),
-        endDate: getMonthYearMmYy(baseBirthDate, subEndAge),
+        startDate: getDdMmYyyy(baseBirthDate, curAge + 2 * antarPartDuration),
+        endDate: getDdMmYyyy(baseBirthDate, subEndAge),
         durationYearsStr: `${(durationMonths / 3).toFixed(1)} mos`,
         isCurrent: currentAge >= curAge + 2 * antarPartDuration && currentAge <= subEndAge,
         strengthInfo,

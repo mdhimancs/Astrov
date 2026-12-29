@@ -66,12 +66,12 @@ export function LifeEventsMattersTab({
   const foreignAspect = aspects.find((a) => a.id === 'foreign_settlement');
 
   return (
-    <div className="space-y-3.5 pb-8 animate-in fade-in duration-150 bg-[#F4ECE1] p-3 sm:p-4 rounded-xl border border-amber-900/20 shadow-xs">
+    <div className="space-y-3.5 pb-8 animate-in fade-in duration-150 bg-[#FFFEFC] p-3 sm:p-4 rounded-xl border border-stone-200/70 shadow-xs">
       {/* Top Banner / Seeker Context */}
-      <div className="bg-gradient-to-r from-[#2B1307] via-[#481E09] to-[#250F05] text-amber-100 rounded-xl p-3.5 sm:p-5 border border-amber-500/30 shadow-sm relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#FFFEFC] via-[#FDFBF7] to-[#FFFEFC] text-stone-900 rounded-xl p-3.5 sm:p-5 border border-stone-200/80 shadow-xs relative overflow-hidden">
         {/* Subtle decorative background watermark */}
-        <div className="absolute right-0 top-0 bottom-0 opacity-10 flex items-center pr-6 pointer-events-none">
-          <svg viewBox="0 0 100 100" className="w-56 h-56 text-amber-300" fill="currentColor">
+        <div className="absolute right-0 top-0 bottom-0 opacity-[0.06] flex items-center pr-6 pointer-events-none">
+          <svg viewBox="0 0 100 100" className="w-56 h-56 text-amber-400" fill="currentColor">
             <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="2" fill="none" />
             <polygon points="50,5 90,85 10,85" stroke="currentColor" strokeWidth="1.5" fill="none" />
             <polygon points="50,95 90,15 10,15" stroke="currentColor" strokeWidth="1.5" fill="none" />
@@ -81,20 +81,20 @@ export function LifeEventsMattersTab({
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center space-x-2">
-              <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded bg-amber-50/80 text-amber-900 border border-amber-200/80 text-[11px] font-bold uppercase tracking-wider">
                 Vedic Destiny Matrix
               </span>
-              <span className="text-amber-400 text-xs">•</span>
-              <span className="text-[12px] text-amber-200/90 font-medium">
+              <span className="text-amber-500/80 text-xs">•</span>
+              <span className="text-[12px] text-stone-700 font-medium">
                 Parashari &amp; Jaimini Bhavas
               </span>
             </div>
 
-            <h1 className="font-vedic font-black text-xl sm:text-2xl text-amber-50 tracking-tight flex items-center space-x-2">
+            <h1 className="font-vedic font-black text-xl sm:text-2xl text-stone-900 tracking-tight flex items-center space-x-2">
               <span>Life Events &amp; Matters Analysis</span>
             </h1>
 
-            <p className="text-[13px] text-amber-200/80 max-w-2xl leading-relaxed">
+            <p className="text-[13px] text-stone-600 max-w-2xl leading-relaxed">
               Algorithmic calculations of probabilities, karmic turning points, and timing windows
               (Lagna: {ascendantSign}, Born: {activeProfile?.birthDate || 'N/A'}).
             </p>
@@ -105,7 +105,7 @@ export function LifeEventsMattersTab({
             <button
               type="button"
               onClick={onNavigateToGuidance}
-              className="self-start md:self-center bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-amber-950 font-bold px-3.5 py-2 rounded-lg text-[12.5px] flex items-center space-x-1.5 shadow-md cursor-pointer transition-all shrink-0 border border-amber-300"
+              className="self-start md:self-center bg-amber-100/90 hover:bg-amber-200/80 text-amber-950 font-bold px-3.5 py-2 rounded-lg text-[12.5px] flex items-center space-x-1.5 shadow-2xs cursor-pointer transition-all shrink-0 border border-amber-300/80"
             >
               <Compass className="w-4 h-4 text-amber-900" />
               <span>Go to Personalized Guidance</span>
@@ -115,85 +115,85 @@ export function LifeEventsMattersTab({
         </div>
 
         {/* Snapshot Probability Strip */}
-        <div className="mt-4 pt-3.5 border-t border-amber-500/20 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          <div className="bg-amber-950/50 border border-amber-500/20 rounded-lg p-2 text-center">
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300/90 font-medium">
-              <Briefcase className="w-3 h-3" />
+        <div className="mt-4 pt-3.5 border-t border-stone-200/70 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div className="bg-white border border-stone-200/70 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-stone-600 font-medium">
+              <Briefcase className="w-3 h-3 text-amber-800" />
               <span>Business Acumen</span>
             </div>
-            <div className="text-base sm:text-lg font-black text-amber-100 mt-0.5">
+            <div className="text-base sm:text-lg font-black text-stone-900 mt-0.5">
               {businessAspect?.probability || 74}%
             </div>
-            <div className="text-[10px] text-amber-300/70 truncate">{businessAspect?.probabilityTier || 'High'}</div>
+            <div className="text-[10px] text-amber-800/80 truncate">{businessAspect?.probabilityTier || 'High'}</div>
           </div>
 
-          <div className="bg-amber-950/50 border border-amber-500/20 rounded-lg p-2 text-center">
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300/90 font-medium">
-              <Home className="w-3 h-3" />
+          <div className="bg-white border border-stone-200/70 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-stone-600 font-medium">
+              <Home className="w-3 h-3 text-amber-800" />
               <span>Home Acquisition</span>
             </div>
-            <div className="text-base sm:text-lg font-black text-amber-100 mt-0.5">
+            <div className="text-base sm:text-lg font-black text-stone-900 mt-0.5">
               {homeAspect?.probability || 82}%
             </div>
-            <div className="text-[10px] text-amber-300/70 truncate">{homeAspect?.probabilityTier || 'High'}</div>
+            <div className="text-[10px] text-amber-800/80 truncate">{homeAspect?.probabilityTier || 'High'}</div>
           </div>
 
-          <div className="bg-amber-950/50 border border-amber-500/20 rounded-lg p-2 text-center">
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300/90 font-medium">
-              <Baby className="w-3 h-3" />
+          <div className="bg-white border border-stone-200/70 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-stone-600 font-medium">
+              <Baby className="w-3 h-3 text-amber-800" />
               <span>Progeny Blessing</span>
             </div>
-            <div className="text-base sm:text-lg font-black text-amber-100 mt-0.5">
+            <div className="text-base sm:text-lg font-black text-stone-900 mt-0.5">
               {kidsAspect?.probability || 78}%
             </div>
-            <div className="text-[10px] text-amber-300/70 truncate">Santan Yoga</div>
+            <div className="text-[10px] text-amber-800/80 truncate">Santan Yoga</div>
           </div>
 
-          <div className="bg-amber-950/50 border border-amber-500/20 rounded-lg p-2 text-center">
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300/90 font-medium">
-              <Calendar className="w-3 h-3" />
+          <div className="bg-white border border-stone-200/70 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-stone-600 font-medium">
+              <Calendar className="w-3 h-3 text-amber-800" />
               <span>Marriage Harmony</span>
             </div>
-            <div className="text-base sm:text-lg font-black text-amber-100 mt-0.5">
+            <div className="text-base sm:text-lg font-black text-stone-900 mt-0.5">
               {marriageAspect?.probability || 70}%
             </div>
-            <div className="text-[10px] text-amber-300/70 truncate">{marriageAspect?.timingWindow.split(':')[1]?.trim() || 'Favorable'}</div>
+            <div className="text-[10px] text-amber-800/80 truncate">{marriageAspect?.timingWindow.split(':')[1]?.trim() || 'Favorable'}</div>
           </div>
 
-          <div className="bg-amber-950/50 border border-amber-500/20 rounded-lg p-2 text-center">
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300/90 font-medium">
-              <Building2 className="w-3 h-3" />
+          <div className="bg-white border border-stone-200/70 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-stone-600 font-medium">
+              <Building2 className="w-3 h-3 text-amber-800" />
               <span>Govt Job Authority</span>
             </div>
-            <div className="text-base sm:text-lg font-black text-amber-100 mt-0.5">
+            <div className="text-base sm:text-lg font-black text-stone-900 mt-0.5">
               {govtAspect?.probability || 62}%
             </div>
-            <div className="text-[10px] text-amber-300/70 truncate">{govtAspect?.probabilityTier || 'Moderate'}</div>
+            <div className="text-[10px] text-amber-800/80 truncate">{govtAspect?.probabilityTier || 'Moderate'}</div>
           </div>
 
-          <div className="bg-amber-950/50 border border-amber-500/20 rounded-lg p-2 text-center">
-            <div className="flex items-center justify-center space-x-1 text-[11px] text-amber-300/90 font-medium">
-              <Globe className="w-3 h-3" />
+          <div className="bg-white border border-stone-200/70 rounded-lg p-2 text-center">
+            <div className="flex items-center justify-center space-x-1 text-[11px] text-stone-600 font-medium">
+              <Globe className="w-3 h-3 text-amber-800" />
               <span>Foreign Relocation</span>
             </div>
-            <div className="text-base sm:text-lg font-black text-amber-100 mt-0.5">
+            <div className="text-base sm:text-lg font-black text-stone-900 mt-0.5">
               {foreignAspect?.probability || 65}%
             </div>
-            <div className="text-[10px] text-amber-300/70 truncate">Videsh Vasa</div>
+            <div className="text-[10px] text-amber-800/80 truncate">Videsh Vasa</div>
           </div>
         </div>
       </div>
 
       {/* View Switcher: North Indian 12-Bhava Spectrum vs Karmic Event Probabilities */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#E8DEC8] p-1.5 rounded-lg border border-amber-900/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-stone-50/90 p-1.5 rounded-lg border border-stone-200/70">
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => setViewMode('north_indian_all')}
-            className={`px-3 py-1.5 rounded-md font-bold text-[11px] transition-all flex items-center space-x-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md font-bold text-[11px] transition-all flex items-center space-x-1.5 cursor-pointer border ${
               viewMode === 'north_indian_all'
-                ? 'bg-amber-800 text-amber-50 shadow-xs'
-                : 'text-stone-700 hover:bg-amber-100 hover:text-stone-900'
+                ? 'bg-amber-100/90 text-amber-950 border-amber-300/80 shadow-2xs'
+                : 'text-stone-600 border-transparent hover:bg-white hover:text-stone-900'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -203,10 +203,10 @@ export function LifeEventsMattersTab({
           <button
             type="button"
             onClick={() => setViewMode('event_probabilities')}
-            className={`px-3 py-1.5 rounded-md font-bold text-[11px] transition-all flex items-center space-x-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-md font-bold text-[11px] transition-all flex items-center space-x-1.5 cursor-pointer border ${
               viewMode === 'event_probabilities'
-                ? 'bg-amber-800 text-amber-50 shadow-xs'
-                : 'text-stone-700 hover:bg-amber-100 hover:text-stone-900'
+                ? 'bg-amber-100/90 text-amber-950 border-amber-300/80 shadow-2xs'
+                : 'text-stone-600 border-transparent hover:bg-white hover:text-stone-900'
             }`}
           >
             <Flame className="w-3.5 h-3.5" />

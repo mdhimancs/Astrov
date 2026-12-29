@@ -601,22 +601,39 @@ export function YearlyPredictions({
 
   return (
     <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-amber-200/90 shadow-3xs overflow-hidden">
-      {/* Top Header & Year Selector Bar */}
-      <div className="px-2.5 py-2 bg-gradient-to-r from-amber-50/80 via-[#FAF8F5] to-white border-b border-amber-200/80 flex flex-col md:flex-row md:items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center space-x-1.5">
-            <Award className="w-4 h-4 text-amber-700" />
-            <h3 className="font-vedic font-black text-stone-950 text-[14px] uppercase tracking-wider leading-tight">
-              Yearly Forecast &amp; Life-Path Module (Varshaphal &amp; Natal-Transit Synthesis)
-            </h3>
-          </div>
-          <span className="px-2 py-0.5 rounded bg-amber-100/80 text-amber-950 border border-amber-300 text-[11px] font-bold">
-            Age {currentYearPred.ageInYear} in {currentYearPred.year}
+      {/* Top Controls & Year Selector Bar */}
+      <div className="px-2.5 py-2 bg-gradient-to-r from-amber-50/80 via-[#FAF8F5] to-white border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div className="w-full flex items-center justify-between gap-2">
+          <span className="font-vedic font-bold text-stone-700 text-[12px] uppercase tracking-wide">
+            Select Year / Forecast Horizon:
           </span>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Sub-Module Lens Deck of Cards */}
+          {/* Year Selection Deck of Cards */}
+          <div className="flex items-center gap-1 shrink-0 overflow-x-auto max-w-[400px]" ref={scrollRef}>
+            {yearlyPredictions.map((yp) => {
+              const isSelected = yp.year === currentYearPred.year;
+              return (
+                <div
+                  key={yp.year}
+                  onClick={() => onSelectYear(yp.year)}
+                  className={`rounded-md px-2.5 py-1 text-[12px] font-vedic font-bold transition-all cursor-pointer border ${isSelected ? 'active-year ' : ''} ${
+                    isSelected
+                      ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 text-amber-950 shadow-2xs'
+                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
+                  }`}
+                >
+                  {yp.year}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Yearly Dossier Content (Scrollable Container to reduce page length) */}
+      <div className={`p-2.5 space-y-2.5 ${isScrollBounded ? 'max-h-[600px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-amber-300 hover:scrollbar-thumb-amber-400 scrollbar-track-stone-100' : ''}`}>
+        {/* Sub-Module Lens Deck of Cards (Relocated Below) */}
+        <div className="flex flex-wrap items-center justify-between gap-1 p-2 bg-gradient-to-r from-amber-50/70 via-[#FAF8F5] to-white rounded-md border border-amber-200/80">
           <div className="flex flex-wrap items-center gap-1">
             {[
               { id: 'all', label: 'Complete Forecast' },
@@ -653,176 +670,8 @@ export function YearlyPredictions({
               {isScrollBounded ? 'Scroll: 600px' : 'Expanded'}
             </button>
           </div>
-
-          {/* Year Selection Deck of Cards */}
-          <div className="flex items-center gap-1 shrink-0 overflow-x-auto max-w-[400px]" ref={scrollRef}>
-            {yearlyPredictions.map((yp) => {
-              const isSelected = yp.year === currentYearPred.year;
-              return (
-                <div
-                  key={yp.year}
-                  onClick={() => onSelectYear(yp.year)}
-                  className={`rounded-md px-2.5 py-1 text-[12px] font-vedic font-bold transition-all cursor-pointer border ${isSelected ? 'active-year ' : ''} ${
-                    isSelected
-                      ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 text-amber-950 shadow-2xs'
-                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  {yp.year}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Main Yearly Dossier Content (Scrollable Container to reduce page length) */}
-      <div className={`p-2.5 space-y-2.5 ${isScrollBounded ? 'max-h-[600px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-amber-300 hover:scrollbar-thumb-amber-400 scrollbar-track-stone-100' : ''}`}>
-        {/* Year Headline, Muntha Vitals & Rating */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-2 border-b border-stone-100">
-          <div className="space-y-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-vedic font-black text-stone-950 text-[17px] tracking-tight">
-                {currentYearPred.year} Annual Horoscope — {currentYearPred.themeTitle}
-              </span>
-              <span className="text-amber-500 text-[14px] font-bold">
-                {'★'.repeat(currentYearPred.overallRating)}
-              </span>
-            </div>
-            <p className="text-[13px] text-stone-700 leading-snug">
-              {currentYearPred.munthaEffect}
-            </p>
-          </div>
-
-          {/* Tajika Varshaphal & Natal Vitals Badges */}
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0 text-[12px]">
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200 font-bold">
-              Muntha: {currentYearPred.munthaRasi} (H{currentYearPred.munthaHouse})
-            </span>
-            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-950 border border-purple-200 font-bold">
-              Varsheshwara: {currentYearPred.varsheshwara}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-950 border border-emerald-200 font-bold">
-              Progressed H{lifePath.progressedHouse}: {lifePath.progressedRasi}
-            </span>
-          </div>
         </div>
 
-        {/* 1-Month Focus & Monthly Gochar Pulse Card inside 2026 Annual Horoscope */}
-        <div className="bg-gradient-to-r from-amber-50/90 via-[#FAF8F5] to-amber-100/60 rounded-md border border-amber-300/80 p-2.5 space-y-2 shadow-2xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-amber-200/80 pb-1.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-amber-800" />
-              <span className="font-vedic font-black text-amber-950 text-[13px] uppercase tracking-wide">
-                1-Month Focus ({activeMonthData.monthName}): Gochar Pulse &amp; Guidance
-              </span>
-              {activeMonthData.monthKey === currentActualMonthKey && (
-                <span className="px-1.5 py-0.2 rounded bg-amber-700 text-white text-[9px] font-black uppercase tracking-wider">
-                  Current Month: {currentMonthYearLabel}
-                </span>
-              )}
-            </div>
-
-            {/* Quick 1-Month Selector Pills */}
-            <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-0.5 scrollbar-thin">
-              <div className="flex items-center space-x-1 shrink-0 mr-1">
-                <span className="text-[10px] font-bold text-stone-500">Timeline:</span>
-                <button
-                  type="button"
-                  onClick={() => setMonthScopeMode(monthScopeMode === 'rolling25' ? 'year' : 'rolling25')}
-                  className="text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded border bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 cursor-pointer"
-                >
-                  {monthScopeMode === 'rolling25' ? '25-Month Window' : `Year ${currentYearPred.year}`}
-                </button>
-              </div>
-              {yearMonths.map((m) => {
-                const isSelected = m.monthKey === activeMonthData.monthKey;
-                const isTodayMonth = m.monthKey === currentActualMonthKey;
-                const parts = m.monthName.split(' ');
-                const label = monthScopeMode === 'rolling25' ? `${parts[0]?.slice(0, 3)} '${parts[1]?.slice(2)}` : parts[0];
-                return (
-                  <button
-                    key={m.monthKey}
-                    type="button"
-                    onClick={() => handleMonthSelect(m.monthKey)}
-                    className={`px-2 py-0.5 rounded text-[10.5px] font-bold transition-all cursor-pointer border shrink-0 ${
-                      isSelected
-                        ? 'bg-amber-700 text-white border-amber-800 shadow-2xs font-black'
-                        : isTodayMonth
-                        ? 'bg-amber-100 text-amber-950 border-amber-300 font-black'
-                        : 'bg-white text-stone-700 border-stone-200 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Active 1-Month Snapshot Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-[11.5px]">
-            {/* Month Tagline & Rating */}
-            <div className="bg-white/90 rounded p-2 border border-amber-200 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-vedic font-black text-amber-950 text-[12px]">
-                  {activeMonthData.monthName}
-                </span>
-                <span className="text-amber-500 font-bold text-[11px]">
-                  {'★'.repeat(activeMonthData.overallRating)}
-                </span>
-              </div>
-              <p className="text-[11px] text-stone-700 font-medium leading-snug">
-                {activeMonthData.tagline}
-              </p>
-              <div className="text-[10px] text-stone-500 pt-0.5 border-t border-stone-100 flex items-center justify-between">
-                <span>Auspicious: {activeMonthData.favorableDays}</span>
-              </div>
-            </div>
-
-            {/* Career & Wealth Pulse */}
-            <div className="bg-white/90 rounded p-2 border border-amber-200 space-y-1">
-              <span className="text-[10.5px] font-black uppercase text-amber-900 flex items-center space-x-1">
-                <Briefcase className="w-3 h-3 text-amber-700" />
-                <span>Career &amp; Wealth</span>
-              </span>
-              <p className="text-[11px] text-stone-800 leading-snug line-clamp-3">
-                {activeMonthData.careerWealthForecast}
-              </p>
-            </div>
-
-            {/* Love & Family Pulse */}
-            <div className="bg-white/90 rounded p-2 border border-amber-200 space-y-1">
-              <span className="text-[10.5px] font-black uppercase text-rose-900 flex items-center space-x-1">
-                <Heart className="w-3 h-3 text-rose-700" />
-                <span>Love &amp; Family Harmony</span>
-              </span>
-              <p className="text-[11px] text-stone-800 leading-snug line-clamp-3">
-                {activeMonthData.loveFamilyForecast}
-              </p>
-            </div>
-
-            {/* Monthly Upay & Action */}
-            <div className="bg-amber-100/50 rounded p-2 border border-amber-300 space-y-1 flex flex-col justify-between">
-              <div>
-                <span className="text-[10.5px] font-black uppercase text-amber-950 flex items-center space-x-1">
-                  <Sparkles className="w-3 h-3 text-amber-800" />
-                  <span>Monthly Upay &amp; Action</span>
-                </span>
-                <p className="text-[11px] text-stone-900 font-medium leading-snug line-clamp-2 mt-0.5">
-                  {activeMonthData.remedyOfMonth}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveSubView('1month')}
-                className="w-full text-center text-[10.5px] font-bold text-amber-900 bg-amber-200/80 hover:bg-amber-300/80 py-1 rounded border border-amber-400 transition-all cursor-pointer mt-1"
-              >
-                Focus View: {activeMonthData.monthName} Analysis →
-              </button>
-            </div>
-          </div>
-        </div>
 
         {/* Dynamic Trends Graph (Responds to Selected Month & Year) */}
         <div className="h-72 sm:h-80 mt-3 bg-white rounded-lg border border-amber-200/90 p-2.5 shadow-2xs flex flex-col justify-between">
@@ -908,12 +757,8 @@ export function YearlyPredictions({
               </div>
             </div>
 
-            {/* Selected Month Indicator & Interval Control */}
+            {/* Interval Control */}
             <div className="flex items-center space-x-2">
-              <div className="flex items-center space-x-1 text-[10.5px] font-bold text-amber-950 bg-amber-100/90 px-2 py-0.5 rounded border border-amber-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
-                <span>Selected Month: <strong>{activeMonthData.monthName}</strong></span>
-              </div>
 
               {graphViewMode === 'annual' && (
                 <div className="flex items-center space-x-1">

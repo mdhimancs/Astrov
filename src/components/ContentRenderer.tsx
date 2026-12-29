@@ -22,6 +22,7 @@ import { NorthIndianLifeAspectsTab } from './NorthIndianLifeAspectsTab';
 import { CommonAstrologicalQueriesTab } from './CommonAstrologicalQueriesTab';
 import { PlanetaryEffectsTab } from './PlanetaryEffectsTab';
 import { KaalSarpAnalysisTab } from './KaalSarpAnalysisTab';
+import { MarkeshTab } from './MarkeshTab';
 import { calculatePlanetaryPositions } from '../vedicMath';
 import { UserProfile } from '../types';
 import { VEDIC_RASIS } from '../data';
@@ -160,6 +161,17 @@ export function ContentRenderer({
           onNavigateToMonthWise={() => setActiveTab('monthly-predictions')}
           onNavigateToBirthTime={() => setActiveTab('birth-predictions')}
           onNavigateToMilestones={() => setActiveTab('critical-transits')}
+        />
+      );
+    case 'markesh':
+      return (
+        <MarkeshTab
+          activeProfile={currentProfile}
+          natalPlanets={natalCalc?.planets || []}
+          natalHouses={natalHouses || []}
+          lagnaRasi={natalCalc?.lagnaRasi || 1}
+          onNavigateToDasha={() => setActiveTab('vimshottari-dasha')}
+          onNavigateToUpay={() => setActiveTab('upay-remedies')}
         />
       );
     case 'upay-remedies':

@@ -489,6 +489,7 @@ export function TransitsLiveTab({
               title={showNatalOverlay ? 'Gochar Transit on Natal Chart' : 'Live Gochar Sky'}
               subtitle={`${currentDate.toLocaleDateString()} • ${selectedCity.name}`}
               isTransit={true}
+              showTransitsTogether={showNatalOverlay}
             />
           ) : (
             <div className="w-full flex justify-center py-1">

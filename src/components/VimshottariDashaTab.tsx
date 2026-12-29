@@ -93,6 +93,9 @@ export function VimshottariDashaTab({
   // Selected Mahadasha for Antardashas inspection
   const [selectedMahadashaPlanet, setSelectedMahadashaPlanet] = useState<GrahaName | null>(null);
 
+  // Sub-tabs: 1. Vishmottari Dasha, 2. Interactive Dasha + Mahadasha + Rahu Sub Dasha + Dasha Interpretation
+  const [activeSubTab, setActiveSubTab] = useState<'vishmottari' | 'interactive-mahadasha'>('vishmottari');
+
   // Deck of Cards selector for Dasha sections: 1. Dasha Interpretation, 2. Parts & Sub-Periods (Strength), 3. Monthly Guidance, 4. Yogini Dasha
   const [activeDashaDeck, setActiveDashaDeck] = useState<
     'interpretation' | 'parts-subperiods' | 'monthly' | 'yogini'
@@ -201,6 +204,23 @@ export function VimshottariDashaTab({
 
   // Selected Antardasha planet (defaults to current Antardasha or first in list)
   const [selectedAntardashaPlanet, setSelectedAntardashaPlanet] = useState<GrahaName | null>(null);
+
+  const activeMahaCardRef = React.useRef<HTMLDivElement | null>(null);
+  const activeAntarCardRef = React.useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (activeSubTab === 'interactive-mahadasha') {
+      const timer = setTimeout(() => {
+        if (activeMahaCardRef.current) {
+          activeMahaCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+        if (activeAntarCardRef.current) {
+          activeAntarCardRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [activeSubTab, vimshottariDasha.currentLord, activeDashaLord, currentAntardasha?.planet]);
 
   const activeAntardashaInfo = useMemo(() => {
     if (selectedAntardashaPlanet) {
@@ -427,17 +447,216 @@ export function VimshottariDashaTab({
         </div>
       </div>
 
-      {/* Active Major & Sub-Periods Event Timing View */}
-      <CurrentVimshottariEventTimingView
-        activeProfile={currentProfile}
-        natalPlanets={natalCalc.planets}
-        natalHouses={[]}
-        lagnaRasi={natalLagnaRasi}
-        onNavigateToMonthWise={onNavigateToMonthWise}
-      />
+      {/* 2 MAIN TABS: 1. VISHMOTTARI DASHA  |  2. INTERACTIVE DASHA + MAHADASHA + RAHU SUB DASHA + DASHA INTERPRETATION */}
+      <div className="bg-[#FAF8F5] p-1.5 rounded-xl border border-stone-200/90 shadow-3xs">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('vishmottari')}
+            className={`w-full py-2 px-3 rounded-lg text-left transition-all flex items-center justify-between cursor-pointer border ${
+              activeSubTab === 'vishmottari'
+                ? 'bg-amber-800 text-white border-amber-900 shadow-xs'
+                : 'bg-white text-stone-800 border-stone-200/80 hover:bg-amber-50/50 hover:border-amber-300'
+            }`}
+          >
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <span className={`w-5 h-5 rounded flex items-center justify-center font-bold text-[11px] shrink-0 ${
+                activeSubTab === 'vishmottari' ? 'bg-amber-900 text-amber-100' : 'bg-stone-100 text-stone-700'
+              }`}>
+                1
+              </span>
+              <div className="min-w-0">
+                <span className="font-vedic font-bold text-[13px] sm:text-[13.5px] block leading-tight truncate">
+                  Vishmottari Dasha
+                </span>
+                <span className={`text-[10px] block truncate ${
+                  activeSubTab === 'vishmottari' ? 'text-amber-100' : 'text-stone-500'
+                }`}>
+                  Current Dasha Timing &amp; Classical 120-Year Lifecycle Sequence
+                </span>
+              </div>
+            </div>
+            <Layers className={`w-4 h-4 shrink-0 ${activeSubTab === 'vishmottari' ? 'text-amber-200' : 'text-stone-400'}`} />
+          </button>
 
-      {/* INTERACTIVE TIMELINE SLIDER */}
-      <div className="bg-white rounded-lg border border-stone-200 p-3 space-y-2 shadow-3xs">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('interactive-mahadasha')}
+            className={`w-full py-2 px-3 rounded-lg text-left transition-all flex items-center justify-between cursor-pointer border ${
+              activeSubTab === 'interactive-mahadasha'
+                ? 'bg-purple-900 text-white border-purple-950 shadow-xs'
+                : 'bg-white text-stone-800 border-stone-200/80 hover:bg-purple-50/50 hover:border-purple-300'
+            }`}
+          >
+            <div className="flex items-center space-x-2.5 min-w-0">
+              <span className={`w-5 h-5 rounded flex items-center justify-center font-bold text-[11px] shrink-0 ${
+                activeSubTab === 'interactive-mahadasha' ? 'bg-purple-950 text-purple-200' : 'bg-stone-100 text-stone-700'
+              }`}>
+                2
+              </span>
+              <div className="min-w-0">
+                <span className="font-vedic font-bold text-[13px] sm:text-[13.5px] block leading-tight truncate">
+                  Interactive Dasha + Mahadasha + {activeDashaLord} Sub Dasha + Dasha Interpretation
+                </span>
+                <span className={`text-[10px] block truncate ${
+                  activeSubTab === 'interactive-mahadasha' ? 'text-purple-200' : 'text-stone-500'
+                }`}>
+                  Age Slider • 9-Planet Timeline • Sub-Periods • Tri-Bhaga &amp; Synthesis
+                </span>
+              </div>
+            </div>
+            <Clock className={`w-4 h-4 shrink-0 ${activeSubTab === 'interactive-mahadasha' ? 'text-purple-200' : 'text-stone-400'}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* TAB 1: VISHMOTTARI DASHA */}
+      {activeSubTab === 'vishmottari' && (
+        <div className="space-y-3 animate-in fade-in duration-150">
+          {/* Active Major & Sub-Periods Event Timing View */}
+          <CurrentVimshottariEventTimingView
+            activeProfile={currentProfile}
+            natalPlanets={natalCalc.planets}
+            natalHouses={[]}
+            lagnaRasi={natalLagnaRasi}
+            onNavigateToFullDasha={() => setActiveSubTab('interactive-mahadasha')}
+            onNavigateToMonthWise={onNavigateToMonthWise}
+          />
+
+          {/* Classical 120-Year Vimshottari Mahadasha Lifecycle Sequence Table */}
+          <div className="bg-white rounded-xl border border-stone-200/90 p-3 sm:p-4 shadow-3xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+              <div>
+                <h3 className="font-vedic font-bold text-[14px] sm:text-[15px] text-stone-950 flex items-center space-x-1.5">
+                  <Layers className="w-4 h-4 text-amber-700" />
+                  <span>Classical 120-Year Vimshottari Dasha Lifecycle Sequence</span>
+                </h3>
+                <p className="text-[11px] text-stone-600 mt-0.5">
+                  Vedic order of Mahadashas based on natal Moon in <strong className="text-stone-900">{natalNakshatra}</strong> ({vimshottariDasha.yearsRemainingAtBirth}y balance at birth).
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('interactive-mahadasha')}
+                className="self-start sm:self-center px-3 py-1 rounded bg-purple-50 text-purple-900 border border-purple-200 hover:bg-purple-100 font-semibold text-[11.5px] transition-colors flex items-center space-x-1.5 cursor-pointer shadow-3xs"
+              >
+                <span>Open in Interactive Explorer</span>
+                <ArrowRight className="w-3.5 h-3.5 text-purple-700" />
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[11.5px] border-collapse">
+                <thead>
+                  <tr className="border-b border-stone-200 bg-stone-50/80 text-stone-600 font-medium text-[10.5px] uppercase tracking-wider">
+                    <th className="py-2 px-2.5">#</th>
+                    <th className="py-2 px-2.5">Mahadasha Lord</th>
+                    <th className="py-2 px-2.5">Duration</th>
+                    <th className="py-2 px-2.5">Lifespan Age</th>
+                    <th className="py-2 px-2.5">Active Period Dates</th>
+                    <th className="py-2 px-2.5">Dignity &amp; Placement</th>
+                    <th className="py-2 px-2.5">Strength Rating</th>
+                    <th className="py-2 px-2.5 text-right">Status &amp; Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {vimshottariDasha.cycle.map((d, index) => {
+                    const isCurrentlyActive = d.planet === vimshottariDasha.currentLord;
+                    const isPast = currentAge > d.endAge;
+                    const rating = d.strengthInfo?.rating || 'Moderate';
+                    const score = d.strengthInfo?.score ?? 5.5;
+                    const strengthColor =
+                      rating === 'Strong'
+                        ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                        : rating === 'Weak'
+                        ? 'text-rose-800 bg-rose-50 border-rose-200'
+                        : 'text-amber-800 bg-amber-50 border-amber-200';
+
+                    return (
+                      <tr
+                        key={d.planet}
+                        className={`transition-colors hover:bg-stone-50/80 ${
+                          isCurrentlyActive ? 'bg-purple-50/40 font-semibold' : ''
+                        }`}
+                      >
+                        <td className="py-2.5 px-2.5 font-mono text-stone-500 text-[11px]">
+                          {index + 1}
+                        </td>
+                        <td className="py-2.5 px-2.5">
+                          <div className="flex items-center space-x-1.5">
+                            {isCurrentlyActive && (
+                              <span
+                                className="w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-yellow-200 animate-pulse shrink-0 inline-block"
+                                title="Current Active Dasha"
+                              />
+                            )}
+                            <span className="font-vedic font-bold text-stone-950 text-[13px]">
+                              {d.planet}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-2.5 text-stone-700">
+                          {d.durationYears} Years
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono text-stone-600 text-[11px]">
+                          Age {d.startAge.toFixed(1)} – {d.endAge.toFixed(1)}
+                        </td>
+                        <td className="py-2.5 px-2.5 font-mono text-stone-800 text-[11px]">
+                          {d.startDate && d.endDate ? `${d.startDate} to ${d.endDate}` : `${d.startMonthYear} – ${d.endMonthYear}`}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-stone-700">
+                          {d.strengthInfo?.dignity || 'Neutral'} in {d.strengthInfo?.housePlacement || 'H1'}
+                        </td>
+                        <td className="py-2.5 px-2.5">
+                          <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${strengthColor}`}>
+                            {rating} ({score}/10)
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right">
+                          <div className="flex items-center justify-end space-x-1.5">
+                            <span
+                              className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border flex items-center space-x-1 ${
+                                isCurrentlyActive
+                                  ? 'bg-purple-600 text-white border-purple-700'
+                                  : isPast
+                                  ? 'bg-stone-100 text-stone-600 border-stone-300'
+                                  : 'bg-sky-50 text-sky-800 border-sky-200'
+                              }`}
+                            >
+                              {isCurrentlyActive && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse shrink-0 inline-block mr-0.5" />
+                              )}
+                              <span>{isCurrentlyActive ? 'CURRENT' : isPast ? 'PAST' : 'FUTURE'}</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedMahadashaPlanet(d.planet);
+                                setActiveSubTab('interactive-mahadasha');
+                              }}
+                              className="px-2 py-0.5 rounded border border-stone-300 hover:border-purple-400 bg-white hover:bg-purple-50 text-stone-700 hover:text-purple-900 text-[10.5px] font-medium transition-colors cursor-pointer"
+                              title={`Inspect ${d.planet} Mahadasha & Sub-Periods in Tab 2`}
+                            >
+                              Explore ➔
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: INTERACTIVE DASHA + MAHADASHA + RAHU SUB DASHA + DASHA INTERPRETATION */}
+      {activeSubTab === 'interactive-mahadasha' && (
+        <div className="space-y-3 animate-in fade-in duration-150">
+          {/* INTERACTIVE TIMELINE SLIDER */}
+          <div className="bg-white rounded-lg border border-stone-200 p-3 space-y-2 shadow-3xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-1.5">
             <Clock className="w-4 h-4 text-purple-700" />
@@ -529,15 +748,18 @@ export function VimshottariDashaTab({
                   : rating === 'Weak'
                   ? 'text-rose-800 bg-rose-50 border-rose-200'
                   : 'text-amber-800 bg-amber-50 border-amber-200';
-              const totalYears = d.endAge - d.startAge;
+               const isPastDasha = currentAge > d.endAge;
+               const isFutureDasha = currentAge < d.startAge;
+               const totalYears = d.endAge - d.startAge;
               const elapsedYears = currentAge - d.startAge;
               const progress = totalYears > 0 ? Math.max(0, Math.min(100, (elapsedYears / totalYears) * 100)) : (currentAge >= d.endAge ? 100 : 0);
 
               return (
                 <div
+                  ref={isCurrentlyActive ? activeMahaCardRef : null}
                   key={`${d.planet}-${d.startMonthYear}`}
                   onClick={() => setSelectedMahadashaPlanet(d.planet)}
-                  className={`w-[180px] sm:w-[190px] shrink-0 px-2.5 py-2 rounded-lg border transition-all duration-150 cursor-pointer flex flex-col justify-between overflow-hidden ${
+                  className={`w-[300px] sm:w-[325px] shrink-0 px-3.5 py-2.5 rounded-lg border transition-all duration-150 cursor-pointer flex flex-col justify-between overflow-hidden ${
                     isSelected
                       ? 'bg-amber-50/95 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
                       : isCurrentlyActive
@@ -550,40 +772,52 @@ export function VimshottariDashaTab({
                   <div>
                     <div className={`w-full h-[3px] rounded-t-sm mb-1.5 ${fineLineColor}`} />
 
-                    <div className="flex items-center justify-between leading-none w-full mb-1">
-                      <span className="font-vedic font-bold text-stone-950 text-[13px]">{d.planet} Mahadasha</span>
-                      <span className="text-[11px] font-bold text-amber-800">({d.durationYears} yrs)</span>
-                      {isCurrentlyActive && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />}
+                    <div className="flex items-center justify-between leading-none w-full mb-1.5">
+                      <div className="flex items-center space-x-1.5">
+                        {isCurrentlyActive && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-yellow-200 animate-pulse shrink-0 inline-block"
+                            title="Current Active Mahadasha"
+                          />
+                        )}
+                        <span className="font-vedic font-bold text-stone-950 text-[13.5px]">{d.planet} Mahadasha</span>
+                        <span className="text-[11px] font-bold text-amber-800">({d.durationYears} yrs)</span>
+                      </div>
+                      <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border flex items-center space-x-1 ${isCurrentlyActive ? 'bg-purple-600 text-white border-purple-700' : isPastDasha ? 'bg-stone-100 text-stone-600 border-stone-300' : 'bg-sky-50 text-sky-800 border-sky-200'}`}>
+                        {isCurrentlyActive && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse shrink-0 inline-block mr-0.5" />
+                        )}
+                        <span>{isCurrentlyActive ? 'CURRENT' : isPastDasha ? 'PAST' : 'FUTURE'}</span>
+                      </span>
                     </div>
 
                     {/* Strength Rating badge */}
-                    <div className="flex items-center justify-between my-1">
-                      <span className="text-[11px] text-stone-600 font-medium">Strength:</span>
+                    <div className="flex items-center justify-between my-1 text-[10.5px]">
+                      <span className="text-stone-500 font-medium">{d.strengthInfo?.dignity || 'Dignity'}:</span>
                       <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border leading-tight ${badgeColor}`}>
                         {rating} ({score}/10)
                       </span>
                     </div>
 
-                    {/* 3 Tri-Bhaga Parts of this Mahadasha fine lines */}
-                    <div className="w-full flex space-x-1 my-1.5" title="3 Tri-Bhaga Parts of this Dasha (Entry / Peak / Culmination)">
+                    {/* 3 Tri-Bhaga Sub-Sections with Dates & Strength Color Coding */}
+                    <div className="space-y-1 my-1 pt-1.5 border-t border-stone-100 text-[10px]">
+                      <span className="font-bold text-stone-500 uppercase tracking-wider block text-[8.5px]">3 Sub-Sections:</span>
                       {d.parts?.map((p) => {
                         const pRating = p.strengthInfo?.rating || rating;
-                        const pCol = pRating === 'Strong' ? 'bg-emerald-500' : pRating === 'Weak' ? 'bg-rose-500' : 'bg-amber-500';
+                        const pColorClass = pRating === 'Strong' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : pRating === 'Weak' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300';
                         return (
-                          <div
-                            key={p.partNumber}
-                            className={`h-[3px] flex-1 rounded-full ${pCol} ${p.isCurrent ? 'ring-1 ring-amber-400' : 'opacity-80'}`}
-                            title={`Part ${p.partNumber}: ${p.stage} (${p.durationYearsStr}) — ${p.startDate} – ${p.endDate} — ${pRating}`}
-                          />
+                          <div key={p.partNumber} className={`flex items-center justify-between gap-2 px-2 py-0.5 rounded border ${pColorClass}`}>
+                            <span className="font-semibold text-[9.5px] truncate" title={p.stage}>{p.stage}</span>
+                            <span className="font-mono text-[9.5px] shrink-0 opacity-90">{p.startDate} – {p.endDate}</span>
+                          </div>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Interval Start and End Dates */}
-                  <div className="mt-1.5 pt-1.5 border-t border-stone-200/60 bg-stone-50/80 rounded px-2 py-1 text-center">
-                    <span className="text-[9.5px] text-stone-500 font-bold uppercase tracking-wider block">Interval Dates</span>
-                    <span className="text-[11px] font-mono font-bold text-stone-900 leading-snug block">
+                  {/* Interval Dates */}
+                  <div className="mt-2 pt-1.5 border-t border-stone-200/60 bg-stone-50/80 rounded px-2.5 py-1 text-center">
+                    <span className="text-[11.5px] font-mono font-bold text-stone-900 leading-snug block">
                       {d.startDate && d.endDate ? `${d.startDate} to ${d.endDate}` : `${d.startMonthYear} – ${d.endMonthYear}`}
                     </span>
                     <div className="w-full bg-stone-200 rounded-sm h-1.5 mt-1 overflow-hidden shadow-inner">
@@ -602,7 +836,7 @@ export function VimshottariDashaTab({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-stone-100 pb-1.5">
           <div className="flex items-center space-x-2">
             <h2 className="font-vedic font-bold text-stone-950 text-[13px] uppercase tracking-wider">
-              {activeDashaLord} Sub-Periods &amp; Strength Fine Lines
+              {activeDashaLord} Sub Dasha (Sub-Periods) &amp; Strength Fine Lines
             </h2>
             <span className="text-[11px] text-stone-600 font-semibold">
               ({currentMahadashaInfo.startMonthYear} – {currentMahadashaInfo.endMonthYear})
@@ -639,15 +873,18 @@ export function VimshottariDashaTab({
                   : ratingAntar === 'Weak'
                   ? 'text-rose-800 bg-rose-50 border-rose-200'
                   : 'text-amber-800 bg-amber-50 border-amber-200';
-              const totalAntarYears = antar.endAge - antar.startAge;
+               const isPastAntar = currentAge > antar.endAge;
+               const isFutureAntar = currentAge < antar.startAge;
+               const totalAntarYears = antar.endAge - antar.startAge;
               const elapsedAntarYears = currentAge - antar.startAge;
               const progressAntar = totalAntarYears > 0 ? Math.max(0, Math.min(100, (elapsedAntarYears / totalAntarYears) * 100)) : (currentAge >= antar.endAge ? 100 : 0);
 
               return (
                 <div
+                  ref={antar.isCurrent ? activeAntarCardRef : null}
                   key={`${activeDashaLord}-${antar.planet}-${antar.startMonthYear}`}
                   onClick={() => setSelectedAntardashaPlanet(antar.planet)}
-                  className={`w-[180px] sm:w-[190px] shrink-0 px-2.5 py-2 rounded-lg border transition-all cursor-pointer flex flex-col justify-between overflow-hidden ${
+                  className={`w-[300px] sm:w-[325px] shrink-0 px-3.5 py-2.5 rounded-lg border transition-all cursor-pointer flex flex-col justify-between overflow-hidden ${
                     isSelectedAntar
                       ? 'bg-amber-50/95 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
                       : antar.isCurrent
@@ -660,40 +897,55 @@ export function VimshottariDashaTab({
                     {/* Fine line indicator on top of Sub-Period card */}
                     <div className={`w-full h-[3px] rounded-t-sm mb-1.5 ${fineLineColorAntar}`} />
 
-                    <div className="flex items-center justify-between leading-none w-full mb-1">
-                      <span className="font-vedic font-bold text-stone-950 text-[13px]">{antar.planet} Antar</span>
-                      <span className="text-[11px] font-bold text-amber-800">({antar.durationYearsStr})</span>
-                      {antar.isCurrent && <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />}
+                    <div className="flex items-center justify-between leading-none w-full mb-1.5">
+                      <div className="flex items-center space-x-1.5">
+                        {antar.isCurrent && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full bg-yellow-400 ring-2 ring-yellow-200 animate-pulse shrink-0 inline-block"
+                            title="Current Active Antardasha"
+                          />
+                        )}
+                        <span className="font-vedic font-bold text-stone-950 text-[13.5px]">{antar.planet} Antar</span>
+                        <span className="text-[11px] font-bold text-amber-800">({antar.durationYearsStr})</span>
+                      </div>
+                      <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded border flex items-center space-x-1 ${antar.isCurrent ? 'bg-purple-600 text-white border-purple-700' : isPastAntar ? 'bg-stone-100 text-stone-600 border-stone-300' : 'bg-sky-50 text-sky-800 border-sky-200'}`}>
+                        {antar.isCurrent && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-yellow-400 animate-pulse shrink-0 inline-block mr-0.5" />
+                        )}
+                        <span>{antar.isCurrent ? 'CURRENT' : isPastAntar ? 'PAST' : 'FUTURE'}</span>
+                      </span>
                     </div>
 
                     {/* Strength Rating badge */}
-                    <div className="flex items-center justify-between my-1">
-                      <span className="text-[11px] text-stone-600 font-medium">Strength:</span>
+                    <div className="flex items-center justify-between my-1 text-[10.5px]">
+                      <span className="text-stone-500 font-medium">Placement: <strong className="text-stone-800">{antar.strengthInfo?.housePlacement || 'H1'}</strong></span>
                       <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border leading-tight ${badgeColorAntar}`}>
                         {ratingAntar} ({scoreAntar}/10)
                       </span>
                     </div>
 
-                    {/* 9 Sub-Portions (Pratyantardasha) Fine Lines Strip */}
-                    <div className="w-full flex space-x-0.5 my-1.5" title="9 Sub-Portions (Pratyantardashas) of this Sub-Period">
+                    {/* 9 Sub-Portions (Pratyantardasha) with Dates & Strength Color Coding (No Scroll) */}
+                    <div className="space-y-1 my-1 pt-1.5 border-t border-stone-100 text-[9.5px]">
+                      <span className="font-bold text-stone-500 uppercase tracking-wider block text-[8.5px]">9 Sub-Sections:</span>
                       {antar.pratyantardashas?.map((prat, idx) => {
                         const prRating = prat.strengthInfo.rating;
-                        const prCol = prRating === 'Strong' ? 'bg-emerald-500' : prRating === 'Weak' ? 'bg-rose-500' : 'bg-amber-500';
+                        const prColorClass = prRating === 'Strong' ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : prRating === 'Weak' ? 'bg-rose-50 text-rose-900 border-rose-300' : 'bg-amber-50 text-amber-900 border-amber-300';
                         return (
-                          <div
-                            key={idx}
-                            className={`h-[3px] flex-1 rounded-full ${prCol} ${prat.isCurrent ? 'ring-1 ring-amber-400' : 'opacity-80'}`}
-                            title={`${prat.planet}: ${prat.durationStr} (${prat.startDate} – ${prat.endDate}) — ${prRating}`}
-                          />
+                          <div key={idx} className={`flex items-center justify-between gap-1.5 px-2 py-0.5 rounded border ${prColorClass}`}>
+                            <div className="flex items-center space-x-1 shrink-0">
+                              <span className="font-semibold text-[9.5px]">{prat.planet}</span>
+                              <span className="text-[8px] font-mono opacity-80">({prat.durationDays}d)</span>
+                            </div>
+                            <span className="font-mono text-[9px] shrink-0 opacity-90">{prat.startDate} – {prat.endDate}</span>
+                          </div>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Interval Start and End Dates */}
-                  <div className="mt-1.5 pt-1.5 border-t border-stone-200/60 bg-stone-50/80 rounded px-2 py-1 text-center">
-                    <span className="text-[9.5px] text-stone-500 font-bold uppercase tracking-wider block">Interval Dates</span>
-                    <span className="text-[11px] font-mono font-bold text-stone-900 leading-snug block">
+                  {/* Interval Dates */}
+                  <div className="mt-2 pt-1.5 border-t border-stone-200/60 bg-stone-50/80 rounded px-2.5 py-1 text-center">
+                    <span className="text-[11.5px] font-mono font-bold text-stone-900 leading-snug block">
                       {antar.startDate && antar.endDate ? `${antar.startDate} to ${antar.endDate}` : `${antar.startMonthYear} – ${antar.endMonthYear}`}
                     </span>
                     <div className="w-full bg-stone-200 rounded-sm h-1.5 mt-1 overflow-hidden shadow-inner">
@@ -1357,6 +1609,8 @@ export function VimshottariDashaTab({
               </div>
             ))}
           </div>
+        </div>
+      )}
         </div>
       )}
     </div>

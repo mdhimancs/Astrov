@@ -31,11 +31,18 @@ import {
   ShieldAlert,
   ArrowRightLeft,
   Moon,
+  Users,
+  Plane,
 } from 'lucide-react';
 import { UserProfile, PlanetPosition, HouseInfo } from '../types';
 import { NorthIndianChart } from './NorthIndianChart';
 import { DailyMoonTransitGuidance } from './DailyMoonTransitGuidance';
-import { CurrentVimshottariEventTimingView } from './CurrentVimshottariEventTimingView';
+import {
+  BusinessDomainTab,
+  PropertyDomainTab,
+  FamilyDomainTab,
+  TravelDomainTab,
+} from './LifeDomainTabs';
 import {
   getNorthIndianCompleteAstrologySuite,
   NorthIndianBhavaLifeAspect,
@@ -43,6 +50,10 @@ import {
   JaiminiCharaKaraka,
   LifeEpochMilestone,
 } from '../utils/northIndianLifeAspects';
+import {
+  computeLifeAspectProbabilities,
+  computePersonalizedLifeGuidance,
+} from '../utils/lifeAspectAnalysisAndGuidance';
 import { VEDIC_RASIS } from '../data';
 
 interface NorthIndianLifeAspectsTabProps {
@@ -76,7 +87,11 @@ export function NorthIndianLifeAspectsTab({
     | 'life_epochs'
     | 'quick_matrix'
     | 'daily_moon'
-    | 'dasha_timing'
+    | 'bhagya_luck'
+    | 'business_enterprise'
+    | 'property_assets'
+    | 'family_lineage'
+    | 'travel_foreign'
   >('sarva_bhavas');
 
   const [selectedHouseNumber, setSelectedHouseNumber] = useState<number>(1);
@@ -90,6 +105,21 @@ export function NorthIndianLifeAspectsTab({
       activeProfile?.birthDate
     );
   }, [natalPlanets, natalHouses, lagnaRasi, activeProfile?.birthDate]);
+
+  const lifeProbabilities = useMemo(
+    () => computeLifeAspectProbabilities(natalPlanets, natalHouses, lagnaRasi),
+    [natalPlanets, natalHouses, lagnaRasi]
+  );
+
+  const lifeGuidance = useMemo(
+    () => computePersonalizedLifeGuidance(natalPlanets, natalHouses, lagnaRasi),
+    [natalPlanets, natalHouses, lagnaRasi]
+  );
+
+  const handleInspectHouse = (houseNumber: number) => {
+    setSelectedHouseNumber(houseNumber);
+    setActiveSubTab('sarva_bhavas');
+  };
 
   const activeHouseAspect = useMemo(() => {
     return suite.allTwelveBhavas.find((b) => b.houseNumber === selectedHouseNumber) || suite.allTwelveBhavas[0];
@@ -111,29 +141,29 @@ export function NorthIndianLifeAspectsTab({
   const moonPlanet = natalPlanets.find((p) => p.name === 'Chandra');
 
   return (
-    <div className="space-y-2.5 pb-8 animate-in fade-in duration-150 bg-[#F4ECE1] p-2.5 sm:p-3.5 rounded-xl border border-amber-900/20 shadow-xs break-words text-[11px]">
+    <div className="space-y-2.5 pb-8 animate-in fade-in duration-150 bg-[#FFFEFC] p-2.5 sm:p-3.5 rounded-xl border border-stone-200/70 shadow-xs break-words text-[11px]">
       {/* Top Header Banner */}
-      <div className="bg-gradient-to-r from-[#2B1307] via-[#481E09] to-[#250F05] text-amber-100 rounded-xl p-3 sm:p-4 border border-amber-500/30 shadow-sm relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#FFFEFC] via-[#FDFBF7] to-[#FFFEFC] text-stone-900 rounded-xl p-3 sm:p-4 border border-stone-200/80 shadow-xs relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded bg-amber-50/80 text-amber-900 border border-amber-200/80 text-[10px] font-bold uppercase tracking-wider">
                 North Indian Parashari Jyotish
               </span>
-              <span className="text-amber-400 text-xs">•</span>
-              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-semibold border border-amber-200 text-[11px] shadow-3xs">
+              <span className="text-amber-500/80 text-xs">•</span>
+              <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-950 font-semibold border border-amber-200/90 text-[11px] shadow-3xs">
                 Sarva Bhava Phala Nirnaya (All 12 Life Dimensions)
               </span>
             </div>
 
-            <h1 className="font-vedic font-black text-lg sm:text-xl text-amber-50 tracking-tight flex items-center space-x-2">
+            <h1 className="font-vedic font-black text-lg sm:text-xl text-stone-900 tracking-tight flex items-center space-x-2">
               <span>Complete Life Aspects &amp; Predictions</span>
             </h1>
 
-            <p className="text-[11px] text-amber-200/80 max-w-2xl leading-relaxed">
+            <p className="text-[11px] text-stone-600 max-w-2xl leading-relaxed">
               Classical North Indian Parashari, Jaimini &amp; Bhrigu calculations covering every dimension of existence:
               health, wealth, siblings, property, intellect, children, litigation, marriage, longevity, fortune, career &amp; foreign settlement for{' '}
-              <span className="font-semibold text-amber-300">{seekerName}</span> (Lagna: {ascendantSign}, Lord: {ascendantLord}, Moon: {moonPlanet?.rasiName || 'Karka'}).
+              <span className="font-semibold text-amber-900">{seekerName}</span> (Lagna: {ascendantSign}, Lord: {ascendantLord}, Moon: {moonPlanet?.rasiName || 'Karka'}).
             </p>
           </div>
 
@@ -141,16 +171,16 @@ export function NorthIndianLifeAspectsTab({
             {onNavigateToMonthly && (
               <button
                 onClick={onNavigateToMonthly}
-                className="px-2.5 py-1 rounded-md bg-amber-950/80 hover:bg-amber-900 text-amber-200 text-[11px] border border-amber-600/40 transition-colors flex items-center space-x-1"
+                className="px-2.5 py-1 rounded-md bg-white hover:bg-stone-50 text-stone-800 text-[11px] border border-stone-200/90 transition-colors flex items-center space-x-1"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 text-amber-800" />
                 <span>Monthly Predictions</span>
               </button>
             )}
             {onNavigateToGuidance && (
               <button
                 onClick={onNavigateToGuidance}
-                className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-medium shadow-xs transition-colors flex items-center space-x-1"
+                className="px-2.5 py-1 rounded-md bg-amber-100/90 hover:bg-amber-200/80 text-amber-950 border border-amber-300/80 text-[11px] font-medium shadow-2xs transition-colors flex items-center space-x-1"
               >
                 <span>Guidance &amp; Business</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -160,40 +190,44 @@ export function NorthIndianLifeAspectsTab({
         </div>
 
         {/* Quick Life Vital KPI Badges */}
-        <div className="mt-3 pt-2.5 border-t border-amber-800/40 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[10px]">
-          <div className="bg-amber-950/40 rounded p-1.5 border border-amber-700/30">
-            <span className="text-amber-400/80 block uppercase text-[9px] font-semibold">Longevity (Ayurdaya)</span>
-            <span className="text-amber-100 font-bold block truncate">{suite.ayurdayaHealth.longevityCategory.split(' ')[0]}</span>
+        <div className="mt-3 pt-2.5 border-t border-stone-200/70 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[10px]">
+          <div className="bg-white rounded p-1.5 border border-stone-200/70">
+            <span className="text-stone-500 block uppercase text-[9px] font-semibold">Longevity (Ayurdaya)</span>
+            <span className="text-stone-900 font-bold block truncate">{suite.ayurdayaHealth.longevityCategory.split(' ')[0]}</span>
           </div>
-          <div className="bg-amber-950/40 rounded p-1.5 border border-amber-700/30">
-            <span className="text-amber-400/80 block uppercase text-[9px] font-semibold">Prana Shakti (Vitality)</span>
-            <span className="text-emerald-300 font-bold block">{suite.ayurdayaHealth.pranaShaktiScore}% (Strong)</span>
+          <div className="bg-white rounded p-1.5 border border-stone-200/70">
+            <span className="text-stone-500 block uppercase text-[9px] font-semibold">Prana Shakti (Vitality)</span>
+            <span className="text-emerald-700 font-bold block">{suite.ayurdayaHealth.pranaShaktiScore}% (Strong)</span>
           </div>
-          <div className="bg-amber-950/40 rounded p-1.5 border border-amber-700/30">
-            <span className="text-amber-400/80 block uppercase text-[9px] font-semibold">Dhana Capacity</span>
-            <span className="text-amber-200 font-bold block truncate">{suite.generalSynthesis.dhanaCapacityRating.split(' ')[0]} Tier</span>
+          <div className="bg-white rounded p-1.5 border border-stone-200/70">
+            <span className="text-stone-500 block uppercase text-[9px] font-semibold">Dhana Capacity</span>
+            <span className="text-amber-900 font-bold block truncate">{suite.generalSynthesis.dhanaCapacityRating.split(' ')[0]} Tier</span>
           </div>
-          <div className="bg-amber-950/40 rounded p-1.5 border border-amber-700/30">
-            <span className="text-amber-400/80 block uppercase text-[9px] font-semibold">Career Zenith</span>
-            <span className="text-amber-200 font-bold block truncate">{suite.allTwelveBhavas[9].verdict.split(' ')[0]}</span>
+          <div className="bg-white rounded p-1.5 border border-stone-200/70">
+            <span className="text-stone-500 block uppercase text-[9px] font-semibold">Career Zenith</span>
+            <span className="text-amber-900 font-bold block truncate">{suite.allTwelveBhavas[9].verdict.split(' ')[0]}</span>
           </div>
-          <div className="bg-amber-950/40 rounded p-1.5 border border-amber-700/30">
-            <span className="text-amber-400/80 block uppercase text-[9px] font-semibold">Marital Destiny</span>
-            <span className="text-amber-200 font-bold block truncate">{suite.allTwelveBhavas[6].verdict.split(' ')[0]}</span>
+          <div className="bg-white rounded p-1.5 border border-stone-200/70">
+            <span className="text-stone-500 block uppercase text-[9px] font-semibold">Marital Destiny</span>
+            <span className="text-amber-900 font-bold block truncate">{suite.allTwelveBhavas[6].verdict.split(' ')[0]}</span>
           </div>
-          <div className="bg-amber-950/40 rounded p-1.5 border border-amber-700/30">
-            <span className="text-amber-400/80 block uppercase text-[9px] font-semibold">Dharmic Grace (9th)</span>
-            <span className="text-amber-200 font-bold block">{suite.allTwelveBhavas[8].strengthScore}% Blessed</span>
+          <div className="bg-white rounded p-1.5 border border-stone-200/70">
+            <span className="text-stone-500 block uppercase text-[9px] font-semibold">Dharmic Grace (9th)</span>
+            <span className="text-amber-900 font-bold block">{suite.allTwelveBhavas[8].strengthScore}% Blessed</span>
           </div>
         </div>
       </div>
 
       {/* Main Sub-Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1 bg-[#E8DEC8] p-1 rounded-lg border border-amber-900/10 text-[11px]">
+      <div className="flex flex-wrap items-center gap-1 bg-stone-50/90 p-1 rounded-lg border border-stone-200/70 text-[11px]">
         {[
+          { id: 'bhagya_luck' as const, label: '✨ Luck & Bhagya Favor (9th House)', icon: Sparkles },
           { id: 'sarva_bhavas' as const, label: '12 Bhavas Life Spectrum (Sarva Phala)', icon: Compass },
+          { id: 'business_enterprise' as const, label: 'Business', icon: Briefcase },
+          { id: 'property_assets' as const, label: 'Property', icon: Home },
+          { id: 'family_lineage' as const, label: 'Family', icon: Users },
+          { id: 'travel_foreign' as const, label: 'Travel', icon: Plane },
           { id: 'daily_moon' as const, label: 'Daily Moon Guidance', icon: Moon },
-          { id: 'dasha_timing' as const, label: 'Dasha Event Timing', icon: Clock },
           { id: 'classical_yogas' as const, label: 'Raja Yogas & Doshas', icon: Award },
           { id: 'jaimini_karakas' as const, label: 'Jaimini Chara Karakas (Soul Blueprint)', icon: Sparkles },
           { id: 'ayurdaya_health' as const, label: 'Ayurdaya & Health Vitality', icon: Activity },
@@ -206,10 +240,10 @@ export function NorthIndianLifeAspectsTab({
             <button
               key={tab.id}
               onClick={() => setActiveSubTab(tab.id)}
-              className={`px-2.5 py-1.5 rounded-md font-medium transition-all flex items-center space-x-1.5 ${
+              className={`px-2.5 py-1.5 rounded-md font-medium transition-all flex items-center space-x-1.5 border ${
                 isActive
-                  ? 'bg-amber-800 text-amber-50 shadow-xs'
-                  : 'text-stone-700 hover:bg-amber-100/60 hover:text-stone-900'
+                  ? 'bg-amber-100/90 text-amber-950 border-amber-300/80 shadow-2xs'
+                  : 'text-stone-600 border-transparent hover:bg-white hover:text-stone-900'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -225,15 +259,15 @@ export function NorthIndianLifeAspectsTab({
           {/* North Indian Kundali Interactive Chart + House Deck */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
             {/* North Indian Diamond Chart (Left: 5 cols) */}
-            <div className="lg:col-span-5 bg-[#FAF6EE] p-2.5 rounded-xl border border-amber-900/20 shadow-2xs space-y-2">
-              <div className="flex items-center justify-between border-b border-amber-900/10 pb-1.5">
+            <div className="lg:col-span-5 bg-white/95 p-2.5 rounded-xl border border-stone-200/80 shadow-2xs space-y-2">
+              <div className="flex items-center justify-between border-b border-stone-200/60 pb-1.5">
                 <div className="flex items-center space-x-1.5">
                   <Compass className="w-4 h-4 text-amber-800" />
                   <span className="font-vedic font-bold text-[12.5px] text-amber-950">
                     North Indian Kundali
                   </span>
                 </div>
-                <span className="text-[10px] text-stone-600 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-300">
+                <span className="text-[10px] text-stone-600 bg-amber-50/80 px-2 py-0.5 rounded border border-amber-200/70">
                   Click any house to inspect
                 </span>
               </div>
@@ -246,10 +280,10 @@ export function NorthIndianLifeAspectsTab({
                 />
               </div>
 
-              <div className="bg-amber-50/70 p-2 rounded border border-amber-200 text-[10px] text-stone-700 space-y-1">
+              <div className="bg-[#FDFBF7] p-2 rounded border border-stone-200/70 text-[10px] text-stone-700 space-y-1">
                 <div className="flex justify-between items-center font-semibold text-amber-950">
                   <span>Selected: House {selectedHouseNumber}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100/80 text-amber-900 border border-amber-200/70">
                     {activeHouseAspect.rasiName} ({activeHouseAspect.signLord})
                   </span>
                 </div>
@@ -260,12 +294,12 @@ export function NorthIndianLifeAspectsTab({
             </div>
 
             {/* Selected House Deep Dossier (Right: 7 cols) */}
-            <div className="lg:col-span-7 bg-[#FAF6EE] p-3 rounded-xl border border-amber-900/20 shadow-2xs space-y-2.5">
+            <div className="lg:col-span-7 bg-white/95 p-3 rounded-xl border border-stone-200/80 shadow-2xs space-y-2.5">
               {/* House Header */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-900/15 pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-stone-200/70 pb-2">
                 <div className="space-y-0.5">
                   <div className="flex items-center space-x-1.5">
-                    <span className="px-2 py-0.5 rounded bg-amber-800 text-amber-50 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300/80 text-[10px] font-bold">
                       House {activeHouseAspect.houseNumber}
                     </span>
                     <span className="font-vedic font-black text-[13.5px] text-amber-950">
@@ -359,7 +393,7 @@ export function NorthIndianLifeAspectsTab({
               </div>
 
               {/* Bhavat Bhavam Secondary Generator */}
-              <div className="bg-amber-100/50 p-2 rounded border border-amber-300 text-[10px] text-amber-950 flex items-start space-x-1.5">
+              <div className="bg-amber-50/40 p-2 rounded border border-amber-200/70 text-[10px] text-amber-950 flex items-start space-x-1.5">
                 <Info className="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold">Bhavat Bhavam Harmonic: </span>
@@ -372,10 +406,10 @@ export function NorthIndianLifeAspectsTab({
                 <span className="font-vedic font-bold text-[12px] text-amber-950 block">
                   Classical North Indian Reading &amp; Lifelong Destiny
                 </span>
-                <p className="text-stone-800 leading-relaxed bg-white/90 p-2.5 rounded-lg border border-amber-900/10 shadow-2xs">
+                <p className="text-stone-800 leading-relaxed bg-white p-2.5 rounded-lg border border-stone-200/70 shadow-2xs">
                   {activeHouseAspect.predictions.coreReading}
                 </p>
-                <p className="text-stone-700 leading-relaxed bg-amber-50/50 p-2 rounded border border-amber-200/60">
+                <p className="text-stone-700 leading-relaxed bg-[#FDFBF7] p-2 rounded border border-stone-200/60">
                   <span className="font-semibold text-amber-950">Lifelong Impact: </span>
                   {activeHouseAspect.predictions.lifelongImpact}
                 </p>
@@ -388,7 +422,7 @@ export function NorthIndianLifeAspectsTab({
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {activeHouseAspect.predictions.concreteManifestations.map((m, i) => (
-                    <div key={i} className="flex items-start space-x-1.5 bg-white/80 p-1.5 rounded border border-emerald-900/10">
+                    <div key={i} className="flex items-start space-x-1.5 bg-white p-1.5 rounded border border-emerald-900/10">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
                       <span className="text-stone-800 leading-tight">{m}</span>
                     </div>
@@ -397,7 +431,7 @@ export function NorthIndianLifeAspectsTab({
               </div>
 
               {/* Timing & Dashas */}
-              <div className="bg-amber-100/60 p-2 rounded border border-amber-300 text-[10.5px] space-y-0.5">
+              <div className="bg-amber-50/40 p-2 rounded border border-amber-200/70 text-[10.5px] space-y-0.5">
                 <span className="font-bold text-amber-950 flex items-center space-x-1">
                   <Clock className="w-3.5 h-3.5 text-amber-800" />
                   <span>Activation Timeline &amp; Dasha Triggers</span>
@@ -406,7 +440,7 @@ export function NorthIndianLifeAspectsTab({
               </div>
 
               {/* Parashari Protective Measures & Classical Remedies */}
-              <div className="bg-[#FAF2E1] p-2.5 rounded-lg border border-amber-800/30 space-y-1.5">
+              <div className="bg-[#FDFBF7] p-2.5 rounded-lg border border-amber-200/80 space-y-1.5">
                 <span className="font-vedic font-bold text-[12px] text-amber-950 flex items-center space-x-1.5">
                   <Shield className="w-3.5 h-3.5 text-amber-800" />
                   <span>Parashari Remedial Measures (Upay)</span>
@@ -434,7 +468,7 @@ export function NorthIndianLifeAspectsTab({
           </div>
 
           {/* 12 Bhava Selector Strip */}
-          <div className="bg-[#FAF6EE] p-2.5 rounded-xl border border-amber-900/20 shadow-2xs space-y-2">
+          <div className="bg-white/95 p-2.5 rounded-xl border border-stone-200/80 shadow-2xs space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="font-vedic font-bold text-[12.5px] text-amber-950">
                 Browse All 12 Houses (Bhavas)
@@ -453,10 +487,10 @@ export function NorthIndianLifeAspectsTab({
                   <button
                     key={f.id}
                     onClick={() => setBhavaFilter(f.id)}
-                    className={`px-2 py-0.5 rounded font-medium transition-all ${
+                    className={`px-2 py-0.5 rounded font-medium transition-all border ${
                       bhavaFilter === f.id
-                        ? 'bg-amber-800 text-white'
-                        : 'bg-amber-100 text-stone-700 hover:bg-amber-200'
+                        ? 'bg-amber-100 text-amber-950 border-amber-300/80'
+                        : 'bg-stone-50 text-stone-600 border-stone-200/70 hover:bg-amber-50/70 hover:text-stone-900'
                     }`}
                   >
                     {f.label}
@@ -474,14 +508,14 @@ export function NorthIndianLifeAspectsTab({
                     onClick={() => setSelectedHouseNumber(bhava.houseNumber)}
                     className={`p-2 rounded-lg text-left transition-all border flex flex-col justify-between ${
                       isSelected
-                        ? 'bg-amber-800 text-amber-50 border-amber-950 shadow-xs ring-2 ring-amber-600/40'
-                        : 'bg-white hover:bg-amber-50 text-stone-800 border-amber-900/10'
+                        ? 'bg-amber-50/90 text-stone-900 border-amber-400 shadow-xs ring-2 ring-amber-200/80'
+                        : 'bg-white hover:bg-[#FDFBF7] text-stone-800 border-stone-200/70'
                     }`}
                   >
                     <div>
                       <div className="flex justify-between items-center mb-0.5">
                         <span className={`font-bold px-1.5 py-0.2 rounded text-[9px] ${
-                          isSelected ? 'bg-amber-900 text-amber-200' : 'bg-amber-100 text-amber-900'
+                          isSelected ? 'bg-amber-200/90 text-amber-950' : 'bg-stone-100 text-stone-700'
                         }`}>
                           H{bhava.houseNumber}
                         </span>
@@ -490,12 +524,12 @@ export function NorthIndianLifeAspectsTab({
                       <span className="font-semibold block truncate text-[10.5px]">
                         {bhava.sanskritName.split(' ')[0]}
                       </span>
-                      <p className={`line-clamp-2 text-[9.5px] leading-tight ${isSelected ? 'text-amber-200' : 'text-stone-600'}`}>
+                      <p className={`line-clamp-2 text-[9.5px] leading-tight ${isSelected ? 'text-stone-700' : 'text-stone-600'}`}>
                         {bhava.englishTitle.split(',')[0]}
                       </p>
                     </div>
 
-                    <div className="mt-1 pt-1 border-t border-amber-900/10 flex justify-between items-center text-[9px]">
+                    <div className="mt-1 pt-1 border-t border-stone-200/60 flex justify-between items-center text-[9px]">
                       <span>{bhava.rasiName}</span>
                       <span className="truncate max-w-[50px]">{bhava.signLord}</span>
                     </div>
@@ -510,8 +544,8 @@ export function NorthIndianLifeAspectsTab({
       {/* SUB-TAB 2: CLASSICAL RAJA YOGAS & DOSHAS */}
       {activeSubTab === 'classical_yogas' && (
         <div className="space-y-2.5">
-          <div className="bg-[#FAF6EE] p-3 rounded-xl border border-amber-900/20 shadow-2xs space-y-2">
-            <div className="flex items-center space-x-2 border-b border-amber-900/10 pb-1.5">
+          <div className="bg-white/95 p-3 rounded-xl border border-stone-200/80 shadow-2xs space-y-2">
+            <div className="flex items-center space-x-2 border-b border-stone-200/60 pb-1.5">
               <Award className="w-4 h-4 text-amber-800" />
               <h2 className="font-vedic font-bold text-[13px] text-amber-950">
                 Classical North Indian Yogas &amp; Remedial Dosha Engine
@@ -585,8 +619,8 @@ export function NorthIndianLifeAspectsTab({
       {/* SUB-TAB 3: JAIMINI CHARA KARAKAS (SOUL BLUEPRINT) */}
       {activeSubTab === 'jaimini_karakas' && (
         <div className="space-y-2.5">
-          <div className="bg-[#FAF6EE] p-3 rounded-xl border border-amber-900/20 shadow-2xs space-y-2">
-            <div className="flex items-center space-x-2 border-b border-amber-900/10 pb-1.5">
+          <div className="bg-white/95 p-3 rounded-xl border border-stone-200/80 shadow-2xs space-y-2">
+            <div className="flex items-center space-x-2 border-b border-stone-200/60 pb-1.5">
               <Sparkles className="w-4 h-4 text-amber-800" />
               <h2 className="font-vedic font-bold text-[13px] text-amber-950">
                 Jaimini Chara Karaka System (Soul &amp; Life Blueprint)
@@ -635,8 +669,8 @@ export function NorthIndianLifeAspectsTab({
       {/* SUB-TAB 4: AYURDAYA & HEALTH VITALITY */}
       {activeSubTab === 'ayurdaya_health' && (
         <div className="space-y-2.5">
-          <div className="bg-[#FAF6EE] p-3 rounded-xl border border-amber-900/20 shadow-2xs space-y-2.5">
-            <div className="flex items-center space-x-2 border-b border-amber-900/10 pb-1.5">
+          <div className="bg-white/95 p-3 rounded-xl border border-stone-200/80 shadow-2xs space-y-2.5">
+            <div className="flex items-center space-x-2 border-b border-stone-200/60 pb-1.5">
               <Activity className="w-4 h-4 text-emerald-800" />
               <h2 className="font-vedic font-bold text-[13px] text-amber-950">
                 Ayurdaya (Longevity) &amp; Health Constitution (Prana Shakti)
@@ -704,8 +738,8 @@ export function NorthIndianLifeAspectsTab({
       {/* SUB-TAB 5: LIFE EPOCHS & 5 AGES */}
       {activeSubTab === 'life_epochs' && (
         <div className="space-y-2.5">
-          <div className="bg-[#FAF6EE] p-3 rounded-xl border border-amber-900/20 shadow-2xs space-y-2">
-            <div className="flex items-center space-x-2 border-b border-amber-900/10 pb-1.5">
+          <div className="bg-white/95 p-3 rounded-xl border border-stone-200/80 shadow-2xs space-y-2">
+            <div className="flex items-center space-x-2 border-b border-stone-200/60 pb-1.5">
               <Clock className="w-4 h-4 text-amber-800" />
               <h2 className="font-vedic font-bold text-[13px] text-amber-950">
                 5 Life Epochs &amp; Astrological Age Progression
@@ -717,10 +751,10 @@ export function NorthIndianLifeAspectsTab({
 
             <div className="space-y-2 pt-1">
               {suite.lifeEpochs.map((epoch) => (
-                <div key={epoch.epochNumber} className="bg-white p-3 rounded-xl border border-amber-900/15 shadow-2xs space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-1 border-b border-amber-900/10 pb-1">
+                <div key={epoch.epochNumber} className="bg-white p-3 rounded-xl border border-stone-200/70 shadow-2xs space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1 border-b border-stone-200/60 pb-1">
                     <div className="flex items-center space-x-2">
-                      <span className="px-2 py-0.5 rounded bg-amber-800 text-white text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300/80 text-[10px] font-bold">
                         {epoch.ageRange}
                       </span>
                       <span className="font-vedic font-bold text-[12.5px] text-amber-950">
@@ -757,15 +791,15 @@ export function NorthIndianLifeAspectsTab({
       {/* SUB-TAB 6: ALL-ASPECTS DIAGNOSTIC MATRIX */}
       {activeSubTab === 'quick_matrix' && (
         <div className="space-y-2.5">
-          <div className="bg-[#FAF6EE] p-3 rounded-xl border border-amber-900/20 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between border-b border-amber-900/10 pb-1.5">
+          <div className="bg-white/95 p-3 rounded-xl border border-stone-200/80 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between border-b border-stone-200/60 pb-1.5">
               <div className="flex items-center space-x-2">
                 <Scale className="w-4 h-4 text-amber-800" />
                 <h2 className="font-vedic font-bold text-[13px] text-amber-950">
                   Quick Diagnostic Matrix (All 12 Life Spheres)
                 </h2>
               </div>
-              <span className="text-[10px] text-stone-600 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
+              <span className="text-[10px] text-stone-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/70">
                 12-in-1 Comprehensive Overview
               </span>
             </div>
@@ -773,7 +807,7 @@ export function NorthIndianLifeAspectsTab({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[10.5px] border-collapse">
                 <thead>
-                  <tr className="bg-amber-900/10 text-amber-950 font-bold border-b border-amber-900/20">
+                  <tr className="bg-stone-50 text-stone-800 font-bold border-b border-stone-200/80">
                     <th className="p-1.5">House</th>
                     <th className="p-1.5">Life Dimension</th>
                     <th className="p-1.5">Sign &amp; Lord</th>
@@ -784,7 +818,7 @@ export function NorthIndianLifeAspectsTab({
                     <th className="p-1.5">Peak Timing</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-amber-900/10 text-stone-800">
+                <tbody className="divide-y divide-stone-200/60 text-stone-800">
                   {suite.quickSummaryTable.map((row) => (
                     <tr
                       key={row.houseNumber}
@@ -824,14 +858,91 @@ export function NorthIndianLifeAspectsTab({
         </div>
       )}
 
+      {/* SUB-TAB: LUCK & BHAGYA FAVOR (9TH HOUSE ACTIVATION) */}
+      {activeSubTab === 'bhagya_luck' && (
+        <div className="space-y-3">
+          <div className="bg-gradient-to-r from-[#FFFEFC] via-[#FDFBF7] to-[#FFFEFC] text-stone-900 p-3 rounded-xl border border-stone-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center space-x-2.5">
+              <div className="p-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/80">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="font-vedic font-black text-amber-950 text-[15px] uppercase tracking-wide">
+                  How to Get Luck Favor &amp; Bhagya Activation ({seekerName})
+                </h2>
+                <p className="text-[11.5px] text-stone-600">
+                  9th House (Bhagya Stana) Grace, Jupiterian Blessings &amp; Practical Fortune-Attracting Protocols
+                </p>
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded bg-amber-50 text-amber-900 text-[11px] font-bold border border-amber-200/80 shrink-0">
+              9th House Score: {suite.allTwelveBhavas[8]?.strengthScore}% Blessed
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            {/* 9th House Current State */}
+            <div className="bg-white/95 rounded-lg p-3 border border-stone-200/80 space-y-2 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-stone-100 pb-1.5">
+                <span className="font-vedic font-black text-amber-950 text-[12.5px] uppercase">
+                  Natal Bhagya Stana (9th House)
+                </span>
+                <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 text-[11px] font-bold">
+                  {suite.allTwelveBhavas[8]?.rulingSign}
+                </span>
+              </div>
+              <p className="text-[11.5px] text-stone-700 leading-snug">
+                {suite.allTwelveBhavas[8]?.predictionHighlight}
+              </p>
+              <div className="pt-1 border-t border-stone-100 text-[11px] text-stone-600">
+                <span>Peak Activation Timing: <strong className="text-amber-900">{suite.allTwelveBhavas[8]?.peakActivationTiming}</strong></span>
+              </div>
+            </div>
+
+            {/* 5 Golden Rules of Luck */}
+            <div className="md:col-span-2 bg-gradient-to-r from-[#FFFEFC] via-[#FDFBF7] to-amber-50/40 rounded-lg p-3 border border-stone-200/80 space-y-2 shadow-2xs">
+              <span className="font-vedic font-black text-amber-950 text-[13px] uppercase tracking-wide block border-b border-stone-200/70 pb-1">
+                5 Actionable Protocols to Attract Maximum Luck &amp; Divine Grace
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                <div className="bg-white/90 p-2 rounded border border-amber-200 space-y-0.5">
+                  <strong className="text-amber-950 font-bold block">1. Auspicious Timing (Muhurta)</strong>
+                  <p className="text-stone-700 leading-snug">
+                    Initiate new contracts, investments, or travel during Shukla Paksha (waxing moon) and specifically on Thursdays or Fridays when Jupiter and Venus are strong.
+                  </p>
+                </div>
+                <div className="bg-white/90 p-2 rounded border border-amber-200 space-y-0.5">
+                  <strong className="text-amber-950 font-bold block">2. Color &amp; Directional Harmony</strong>
+                  <p className="text-stone-700 leading-snug">
+                    Wear shades of yellow, gold, or pure white for important meetings. Face North or East while negotiating to attract favorable outcomes.
+                  </p>
+                </div>
+                <div className="bg-white/90 p-2 rounded border border-amber-200 space-y-0.5">
+                  <strong className="text-amber-950 font-bold block">3. Guru &amp; Pitru Blessings</strong>
+                  <p className="text-stone-700 leading-snug">
+                    Honor father figures, mentors, and spiritual elders. Donate yellow sweets, turmeric, or spiritual books on Thursdays to activate Jupiterian luck.
+                  </p>
+                </div>
+                <div className="bg-white/90 p-2 rounded border border-amber-200 space-y-0.5">
+                  <strong className="text-amber-950 font-bold block">4. Brahma Muhurta Gratitude &amp; Mantra</strong>
+                  <p className="text-stone-700 leading-snug">
+                    Chant <span className="font-semibold text-amber-950">“Om Gurave Namah”</span> or the Gayatri Mantra 108 times at sunrise to align your aura with universal fortune.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* SUB-TAB: DAILY MOON TRANSIT GUIDANCE */}
       {activeSubTab === 'daily_moon' && (
         <div className="space-y-4">
-          <div className="bg-amber-900/90 text-amber-50 p-2.5 rounded border border-amber-800 text-[11px] flex items-center justify-between">
-            <span className="font-serif font-bold text-amber-200">
+          <div className="bg-[#FDFBF7] text-stone-900 p-2.5 rounded border border-stone-200/80 text-[11px] flex items-center justify-between">
+            <span className="font-serif font-bold text-amber-950">
               Chandra Gochar (Moon Transit) & Daily Emotional Pulse
             </span>
-            <span className="text-[10px] text-amber-300">Sidereal Parashari Calculation from Janma Rasi</span>
+            <span className="text-[10px] text-stone-600">Sidereal Parashari Calculation from Janma Rasi</span>
           </div>
           <DailyMoonTransitGuidance
             activeProfile={activeProfile}
@@ -842,25 +953,55 @@ export function NorthIndianLifeAspectsTab({
         </div>
       )}
 
-      {/* SUB-TAB: VIMSHOTTARI DASHA EVENT TIMING */}
-      {activeSubTab === 'dasha_timing' && (
-        <div className="space-y-4">
-          <div className="bg-amber-900/90 text-amber-50 p-2.5 rounded border border-amber-800 text-[11px] flex items-center justify-between">
-            <span className="font-serif font-bold text-amber-200">
-              Vimshottari Dasha Event Timing Pulse (Mahadasha & Antardasha Matrix)
-            </span>
-            <span className="text-[10px] text-amber-300">120-Year Sidereal Parashari Cycle</span>
-          </div>
-          <CurrentVimshottariEventTimingView
-            activeProfile={activeProfile}
-            natalPlanets={natalPlanets}
-            natalHouses={natalHouses}
-            lagnaRasi={lagnaRasi}
-            onNavigateToFullDasha={onNavigateToDasha}
-            onNavigateToMonthWise={onNavigateToMonthly}
-          />
-        </div>
+      {/* SUB-TAB: BUSINESS & ENTERPRISE */}
+      {activeSubTab === 'business_enterprise' && (
+        <BusinessDomainTab
+          seekerName={seekerName}
+          allTwelveBhavas={suite.allTwelveBhavas}
+          natalPlanets={natalPlanets}
+          probabilities={lifeProbabilities}
+          guidance={lifeGuidance}
+          onInspectHouse={handleInspectHouse}
+        />
       )}
+
+      {/* SUB-TAB: PROPERTY & REAL ESTATE */}
+      {activeSubTab === 'property_assets' && (
+        <PropertyDomainTab
+          seekerName={seekerName}
+          allTwelveBhavas={suite.allTwelveBhavas}
+          natalPlanets={natalPlanets}
+          probabilities={lifeProbabilities}
+          guidance={lifeGuidance}
+          onInspectHouse={handleInspectHouse}
+        />
+      )}
+
+      {/* SUB-TAB: FAMILY & LINEAGE */}
+      {activeSubTab === 'family_lineage' && (
+        <FamilyDomainTab
+          seekerName={seekerName}
+          allTwelveBhavas={suite.allTwelveBhavas}
+          natalPlanets={natalPlanets}
+          probabilities={lifeProbabilities}
+          guidance={lifeGuidance}
+          onInspectHouse={handleInspectHouse}
+        />
+      )}
+
+      {/* SUB-TAB: TRAVEL & FOREIGN SETTLEMENT */}
+      {activeSubTab === 'travel_foreign' && (
+        <TravelDomainTab
+          seekerName={seekerName}
+          allTwelveBhavas={suite.allTwelveBhavas}
+          natalPlanets={natalPlanets}
+          probabilities={lifeProbabilities}
+          guidance={lifeGuidance}
+          onInspectHouse={handleInspectHouse}
+        />
+      )}
+
+
     </div>
   );
 }

@@ -39,7 +39,6 @@ import { PlanetaryAspectsAndAlerts } from './PlanetaryAspectsAndAlerts';
 import { ShadbalaD3Chart } from './ShadbalaD3Chart';
 import { NorthIndianLifeAspectsTab } from './NorthIndianLifeAspectsTab';
 import { DailyMoonTransitGuidance } from './DailyMoonTransitGuidance';
-import { CurrentVimshottariEventTimingView } from './CurrentVimshottariEventTimingView';
 import {
   calculatePlanetaryPositions,
   buildHouseStructure,
@@ -167,16 +166,15 @@ export function BirthTimePredictionsTab({
     | 'coordinates'
     | 'shadbala'
     | 'celestial-wheel'
-    | 'houses-summary'
     | 'bhava-deck'
     | 'bhrigu-samhita'
     | 'lal-kitab'
     | 'sarva-bhavas'
-    | 'daily-moon'
-    | 'dasha-timing'
-  >(() =>
-    getPersistedSetting<any>('birth_section_tab', 'kundali')
-  );
+  >(() => {
+    const saved = getPersistedSetting<any>('birth_section_tab', 'kundali');
+    if (saved === 'houses-summary' || saved === 'dasha-timing') return 'kundali';
+    return saved;
+  });
   const setActiveBirthSectionTab = (tab: any) => {
     setActiveBirthSectionTabState(tab);
     setPersistedSetting('birth_section_tab', tab);
@@ -675,16 +673,6 @@ export function BirthTimePredictionsTab({
               icon: Compass,
             },
             {
-              id: 'daily-moon',
-              title: 'Daily Moon Guidance',
-              icon: Moon,
-            },
-            {
-              id: 'dasha-timing',
-              title: 'Dasha Event Timing',
-              icon: Clock,
-            },
-            {
               id: 'sarva-bhavas',
               title: '12 Bhavas (North Indian)',
               icon: Compass,
@@ -708,11 +696,6 @@ export function BirthTimePredictionsTab({
               id: 'celestial-wheel',
               title: '360° Celestial Wheel',
               icon: Globe,
-            },
-            {
-              id: 'houses-summary',
-              title: 'Summary of 12 Houses',
-              icon: Layers,
             },
             {
               id: 'bhava-deck',
@@ -1041,23 +1024,9 @@ export function BirthTimePredictionsTab({
             )}
           </div>
 
-          {/* Daily Moon Transit & Emotional Mental Guidance Section */}
-          <DailyMoonTransitGuidance
-            activeProfile={currentProfile}
-            natalPlanets={natalPlanets}
-            natalLagnaRasi={natalLagnaRasi}
-            onNavigateToDasha={onNavigateToDasha}
-          />
 
-          {/* Current Vimshottari Dasha Major & Sub-Periods Event Timing View */}
-          <CurrentVimshottariEventTimingView
-            activeProfile={currentProfile}
-            natalPlanets={natalPlanets}
-            natalHouses={natalHouses}
-            lagnaRasi={natalLagnaRasi}
-            onNavigateToFullDasha={onNavigateToDasha}
-            onNavigateToMonthWise={onNavigateToMonthWise}
-          />
+
+
 
           {/* Planetary Aspects & Upcoming Ingress / Station Alerts System */}
           <PlanetaryAspectsAndAlerts planets={natalPlanets} activeProfile={currentProfile} />
@@ -1524,97 +1493,7 @@ export function BirthTimePredictionsTab({
         </div>
       )}
 
-      {/* TAB 3: SUMMARY OF ALL 12 HOUSES (DVADASA BHAVA DECK OF CARDS) */}
-      {activeBirthSectionTab === 'houses-summary' && (
-        <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-stone-200 p-2.5 shadow-2xs space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-stone-100 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <Layers className="w-4 h-4 text-amber-700" />
-              <h3 className="font-vedic font-bold text-stone-950 text-[15px] tracking-tight">
-                Dvadasa Bhava Deck of Cards (Summary of 12 Houses)
-              </h3>
-            </div>
-            <span className="text-[12px] text-stone-600 font-medium">
-              Swipe or scroll through the card deck • Click any card to open its detailed dossier
-            </span>
-          </div>
 
-          {/* DECK OF CARDS HORIZONTAL SLIDER / STACK */}
-          <div className="flex overflow-x-auto space-x-3 py-3 px-1 snap-x scrollbar-thin scrollbar-thumb-amber-300">
-            {housePredictions.map((hp) => {
-              const isSelected = hp.houseNumber === selectedHouseNumber;
-              const rasiObj = VEDIC_RASIS.find((r) => r.sanskritName === hp.signName);
-              return (
-                <div
-                  key={hp.houseNumber}
-                  onClick={() => {
-                    handleSelectHouseNumber(hp.houseNumber);
-                    setActiveBirthSectionTab('bhava-deck');
-                  }}
-                  className={`snap-start w-72 sm:w-80 shrink-0 rounded-xl border p-3 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-sm hover:shadow-md ${
-                    isSelected
-                      ? 'bg-amber-50/95 border-amber-500 ring-2 ring-amber-400 text-amber-950 scale-102'
-                      : 'bg-gradient-to-b from-white to-[#FAF8F5] border-stone-200/90 text-stone-800 hover:border-amber-400'
-                  }`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-1 border-b border-stone-200/70 pb-1.5">
-                      <div className="flex items-center space-x-2">
-                        <span
-                          className={`px-2 py-0.5 rounded-md text-[12px] font-vedic font-bold shadow-2xs ${
-                            isSelected
-                              ? 'bg-amber-700 text-white'
-                              : 'bg-amber-100 text-amber-900 border border-amber-300'
-                          }`}
-                        >
-                          H{hp.houseNumber}
-                        </span>
-                        <span className="font-vedic font-bold text-stone-950 text-[14px] truncate">
-                          {hp.vedicName.replace(/\s*\(\d+\w+\s+House\)/i, '')}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100/50 px-1.5 py-0.5 rounded shrink-0">
-                        {hp.lifeDomain}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[12px] bg-stone-50/80 px-2 py-1 rounded border border-stone-100">
-                      <span className="text-stone-700 font-semibold">
-                        Rashi: <strong className="text-stone-950">{hp.signName}</strong>
-                        {rasiObj ? ` (${rasiObj.westernEquivalent})` : ''}
-                      </span>
-                      <span className="text-stone-600">
-                        Lord: <strong className="text-stone-900">{hp.signLord}</strong>
-                      </span>
-                    </div>
-
-                    <div className="text-[12px]">
-                      {hp.planetsHere.length > 0 ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold text-[11px]">
-                          Grahas: {hp.planetsHere.join(', ')}
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-stone-500 italic">
-                          Unoccupied • Governed by {hp.signLord}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="text-[13px] text-stone-700 leading-snug line-clamp-4 font-serif italic">
-                      &quot;{hp.prediction}&quot;
-                    </p>
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-stone-200/60 flex items-center justify-between text-[11px] font-bold text-amber-800">
-                    <span>Bhava Deck Dossier →</span>
-                    <span>Bhrigu &amp; Lal Kitab</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {/* TAB 4: BHAVA DECK (ALL 12 HOUSES AS DECK OF CARDS & SELECTED HOUSE DOSSIER) */}
       {activeBirthSectionTab === 'bhava-deck' && (
@@ -1640,27 +1519,9 @@ export function BirthTimePredictionsTab({
         />
       )}
 
-      {/* TAB 6: DAILY MOON TRANSIT & EMOTIONAL GUIDANCE */}
-      {activeBirthSectionTab === 'daily-moon' && (
-        <DailyMoonTransitGuidance
-          activeProfile={currentProfile}
-          natalPlanets={natalPlanets}
-          natalLagnaRasi={natalLagnaRasi}
-          onNavigateToDasha={onNavigateToDasha}
-        />
-      )}
 
-      {/* TAB 7: VIMSHOTTARI DASHA CURRENT MAJOR & SUB-PERIOD EVENT TIMING */}
-      {activeBirthSectionTab === 'dasha-timing' && (
-        <CurrentVimshottariEventTimingView
-          activeProfile={currentProfile}
-          natalPlanets={natalPlanets}
-          natalHouses={natalHouses}
-          lagnaRasi={natalLagnaRasi}
-          onNavigateToFullDasha={onNavigateToDasha}
-          onNavigateToMonthWise={onNavigateToMonthWise}
-        />
-      )}
+
+
     </div>
   );
 }

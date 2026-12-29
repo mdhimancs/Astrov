@@ -111,6 +111,13 @@ export const NAVIGATION_CATEGORIES: NavigationCategory[] = [
         icon: Layers,
       },
       {
+        id: 'markesh',
+        label: 'Markesh & Maraka',
+        hindiLabel: 'मारकेश विश्लेषण',
+        description: '2nd & 7th House Death-Inflicting Analysis',
+        icon: Shield,
+      },
+      {
         id: 'critical-transits',
         label: 'Milestones & Transits',
         hindiLabel: 'महत्वपूर्ण गोचर',

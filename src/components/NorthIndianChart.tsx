@@ -56,36 +56,42 @@ export function NorthIndianChart({
     12: `M ${half} 0 L ${threeQtr} ${qtr} L ${size} 0 Z`,
   };
 
-  // Center anchor points for positioning text & planets inside each house
-  const houseTextPositions: { [key: number]: { x: number; y: number; rasiX: number; rasiY: number } } = {
-    1: { x: half, y: qtr + 12, rasiX: half, rasiY: 34 },
-    2: { x: qtr - 20, y: qtr - 25, rasiX: qtr + 15, rasiY: 26 },
-    3: { x: qtr - 55, y: half - 30, rasiX: 25, rasiY: qtr + 10 },
-    4: { x: qtr - 5, y: half + 10, rasiX: 30, rasiY: half - 10 },
-    5: { x: qtr - 55, y: half + 45, rasiX: 25, rasiY: threeQtr - 10 },
-    6: { x: qtr - 20, y: size - 35, rasiX: qtr + 15, rasiY: size - 20 },
-    7: { x: half, y: threeQtr + 10, rasiX: half, rasiY: threeQtr - 24 },
-    8: { x: threeQtr + 20, y: size - 35, rasiX: threeQtr - 15, rasiY: size - 20 },
-    9: { x: size - 70, y: half + 45, rasiX: size - 30, rasiY: threeQtr - 10 },
-    10: { x: threeQtr + 10, y: half + 10, rasiX: size - 32, rasiY: half - 10 },
-    11: { x: size - 70, y: half - 30, rasiX: size - 30, rasiY: qtr + 10 },
-    12: { x: threeQtr + 20, y: qtr - 25, rasiX: threeQtr - 15, rasiY: 26 },
+  const houseNames: { [key: number]: string } = {
+    1: 'H1 · Tanu (Self)',
+    2: 'H2 · Dhana',
+    3: 'H3 · Sahaja',
+    4: 'H4 · Sukha (Home)',
+    5: 'H5 · Putra',
+    6: 'H6 · Ari',
+    7: 'H7 · Kalatra (Spouse)',
+    8: 'H8 · Ayur',
+    9: 'H9 · Bhagya',
+    10: 'H10 · Karma (Career)',
+    11: 'H11 · Labha',
+    12: 'H12 · Vyaya',
   };
 
-  const getPlanetBadgeColor = (name: string, isTransitPlanet = false) => {
-    if (isTransitPlanet) return 'bg-amber-100 text-amber-900 border-amber-400 font-semibold';
-    switch (name) {
-      case 'Surya': return 'bg-orange-100 text-orange-800 border-orange-300';
-      case 'Chandra': return 'bg-sky-100 text-sky-800 border-sky-300';
-      case 'Mangal': return 'bg-red-100 text-red-800 border-red-300';
-      case 'Budha': return 'bg-emerald-100 text-emerald-800 border-emerald-300';
-      case 'Guru': return 'bg-amber-100 text-amber-800 border-amber-300';
-      case 'Shukra': return 'bg-rose-100 text-rose-800 border-rose-300';
-      case 'Shani': return 'bg-slate-200 text-slate-800 border-slate-400';
-      case 'Rahu':
-      case 'Ketu': return 'bg-purple-100 text-purple-800 border-purple-300';
-      default: return 'bg-stone-100 text-stone-800 border-stone-300';
-    }
+  // Geometrically verified centroids & Rasi badge positions inside each house polygon
+  // Rasi badges sit cleanly near the inner corner vertices (zero overlap with edges or planets).
+  type HouseShape = 'diamond' | 'tri-h' | 'tri-v';
+  const houseLayout: {
+    [key: number]: { x: number; y: number; rasiX: number; rasiY: number; shape: HouseShape; maxW: number };
+  } = {
+    // 4 Central Diamonds (Kendra Bhavas)
+    1: { x: 250, y: 112, rasiX: 250, rasiY: 220, shape: 'diamond', maxW: 156 },
+    4: { x: 112, y: 250, rasiX: 220, rasiY: 250, shape: 'diamond', maxW: 132 },
+    7: { x: 250, y: 388, rasiX: 250, rasiY: 280, shape: 'diamond', maxW: 156 },
+    10: { x: 388, y: 250, rasiX: 280, rasiY: 250, shape: 'diamond', maxW: 132 },
+    // 4 Horizontal Triangles (Top & Bottom)
+    2: { x: 125, y: 41, rasiX: 125, rasiY: 99, shape: 'tri-h', maxW: 146 },
+    6: { x: 125, y: 459, rasiX: 125, rasiY: 401, shape: 'tri-h', maxW: 146 },
+    8: { x: 375, y: 459, rasiX: 375, rasiY: 401, shape: 'tri-h', maxW: 146 },
+    12: { x: 375, y: 41, rasiX: 375, rasiY: 99, shape: 'tri-h', maxW: 146 },
+    // 4 Vertical Triangles (Left & Right)
+    3: { x: 43, y: 125, rasiX: 99, rasiY: 125, shape: 'tri-v', maxW: 78 },
+    5: { x: 43, y: 375, rasiX: 99, rasiY: 375, shape: 'tri-v', maxW: 78 },
+    9: { x: 457, y: 375, rasiX: 401, rasiY: 375, shape: 'tri-v', maxW: 78 },
+    11: { x: 457, y: 125, rasiX: 401, rasiY: 125, shape: 'tri-v', maxW: 78 },
   };
 
   return (
@@ -97,7 +103,7 @@ export function NorthIndianChart({
         </div>
       )}
 
-      {/* SVG Container: Perfectly centered and proportioned (Increased by 20%) */}
+      {/* SVG Container: Perfectly centered and proportioned */}
       <div className="relative w-full max-w-[432px] aspect-square select-none mx-auto">
         <svg
           viewBox={`0 0 ${size} ${size}`}
@@ -121,7 +127,7 @@ export function NorthIndianChart({
             const pathData = housePaths[h.houseNumber];
             const isKendra = [1, 4, 7, 10].includes(h.houseNumber);
             const isTrikona = [5, 9].includes(h.houseNumber);
-            
+
             const fillColor = isSelected
               ? '#FEF3C7'
               : isKendra
@@ -144,11 +150,8 @@ export function NorthIndianChart({
           })}
 
           {/* House Inner Dividing Lines */}
-          {/* Diagonal 1: (0,0) to (size, size) */}
           <line x1="0" y1="0" x2={size} y2={size} stroke="#A14316" strokeWidth="1.5" />
-          {/* Diagonal 2: (size, 0) to (0, size) */}
           <line x1={size} y1="0" x2="0" y2={size} stroke="#A14316" strokeWidth="1.5" />
-          {/* Inner Diamond connecting midpoints */}
           <polygon
             points={`${half},0 ${size},${half} ${half},${size} 0,${half}`}
             fill="none"
@@ -156,27 +159,131 @@ export function NorthIndianChart({
             strokeWidth="1.75"
           />
 
-          {/* House Labels, Rasi numbers, and posited planets */}
+          {/* House Labels, Rasi numbers, and non-overlapping centered planets */}
           {houses.map((h) => {
-            const pos = houseTextPositions[h.houseNumber];
+            const pos = houseLayout[h.houseNumber];
             const rasi = VEDIC_RASIS[h.rasiNumber - 1];
+
+            // Build single unified list so natal & transit planets never overlap
+            type DisplayItem = {
+              key: string;
+              planet: PlanetPosition;
+              isTransitItem: boolean;
+            };
+            const items: DisplayItem[] = [
+              ...h.planets.map((p) => ({
+                key: `n-${p.name}`,
+                planet: p,
+                isTransitItem: false,
+              })),
+              ...(showTransitsTogether && h.transitPlanets
+                ? h.transitPlanets.map((tp) => ({
+                    key: `t-${tp.name}`,
+                    planet: tp,
+                    isTransitItem: true,
+                  }))
+                : []),
+            ];
+
+            const count = items.length;
+            let cols = 1;
+            let rowH = 15;
+            let colGap = 48;
+            let fontSize = 11.5;
+            let showDegree = true;
+
+            if (pos.shape === 'diamond') {
+              if (count <= 3) {
+                cols = 1;
+                rowH = 16;
+                fontSize = 12;
+                colGap = 62;
+              } else if (count <= 6) {
+                cols = 2;
+                rowH = 15.5;
+                fontSize = 11;
+                colGap = 54;
+              } else {
+                cols = 3;
+                rowH = 14.5;
+                fontSize = 10;
+                colGap = 42;
+                showDegree = false;
+              }
+            } else if (pos.shape === 'tri-h') {
+              if (count <= 2) {
+                cols = count || 1;
+                rowH = 14;
+                fontSize = 11;
+                colGap = 56;
+              } else if (count <= 4) {
+                cols = 2;
+                rowH = 13.5;
+                fontSize = 10.2;
+                colGap = 52;
+              } else {
+                cols = 3;
+                rowH = 12.5;
+                fontSize = 9.5;
+                colGap = 38;
+                showDegree = false;
+              }
+            } else {
+              // tri-v (tall narrow side triangles)
+              if (count <= 3) {
+                cols = 1;
+                rowH = 15;
+                fontSize = 10.5;
+                colGap = 42;
+              } else if (count <= 5) {
+                cols = 1;
+                rowH = 13;
+                fontSize = 9.8;
+                colGap = 38;
+              } else {
+                cols = 2;
+                rowH = 12.5;
+                fontSize = 9.2;
+                colGap = 31;
+                showDegree = false;
+              }
+            }
+
+            // Compute exact centered vertical coordinates for label + planet grid
+            const rows = Math.ceil(count / cols);
+            const labelFontSize = pos.shape === 'diamond' ? 9.5 : 8.5;
+            const labelToGridGap = count > 0 ? (pos.shape === 'tri-h' ? 11.5 : 13) : 0;
+            const planetsBlockH = rows > 0 ? (rows - 1) * rowH : 0;
+            const totalContentH = labelToGridGap + planetsBlockH;
+
+            const labelY = count === 0 ? pos.y : pos.y - totalContentH / 2;
+            const gridStartY = labelY + labelToGridGap;
+
+            // Nudge top/bottom triangles gently toward the wider base when many rows exist
+            const yClampOffset =
+              pos.shape === 'tri-h' && rows >= 3
+                ? h.houseNumber === 2 || h.houseNumber === 12
+                  ? -4
+                  : 4
+                : 0;
 
             return (
               <g key={`content-${h.houseNumber}`} className="pointer-events-none">
-                {/* Rasi Number Badge (Traditional North Indian indicator) */}
+                {/* Rasi Number Badge cleanly tucked in inner vertex */}
                 <circle
                   cx={pos.rasiX}
                   cy={pos.rasiY}
-                  r="11.5"
+                  r="10.5"
                   fill="#F5EDE0"
                   stroke="#C27837"
-                  strokeWidth="0.85"
+                  strokeWidth="0.9"
                 />
                 <text
                   x={pos.rasiX}
-                  y={pos.rasiY + 4}
+                  y={pos.rasiY}
                   textAnchor="middle"
-                  fontSize="13"
+                  dominantBaseline="central"
+                  fontSize="11.5"
                   fontWeight="700"
                   fill="#9A3412"
                   fontFamily="'Cinzel', Georgia, serif"
@@ -184,65 +291,81 @@ export function NorthIndianChart({
                   {h.rasiNumber}
                 </text>
 
-                {/* House Number subtle indicator */}
+                {/* Centered House Name Label */}
                 <text
                   x={pos.x}
-                  y={pos.y - 18}
+                  y={labelY + yClampOffset}
                   textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="600"
-                  fill="#A8A29E"
-                  fontFamily="sans-serif"
+                  dominantBaseline="central"
+                  fontSize={labelFontSize}
+                  fontWeight="700"
+                  fill="#92400E"
+                  opacity="0.9"
+                  fontFamily="'Cinzel', Georgia, serif"
                 >
-                  H{h.houseNumber}
+                  {houseNames[h.houseNumber]}
                 </text>
 
-                {/* Posited Planets List */}
+                {/* Unified Non-Overlapping Centered Planets Grid */}
                 <g>
-                  {h.planets.map((planet, idx) => {
-                    const offsetY = pos.y + idx * 14;
+                  {items.map((item, idx) => {
+                    const row = Math.floor(idx / cols);
+                    const col = idx % cols;
+                    const itemsInThisRow = Math.min(cols, count - row * cols);
+                    const effectiveColGap =
+                      pos.shape === 'tri-h' && rows >= 2
+                        ? (h.houseNumber === 2 || h.houseNumber === 12
+                            ? row === 0
+                              ? colGap
+                              : Math.max(30, colGap - 6)
+                            : row === rows - 1
+                            ? colGap
+                            : Math.max(30, colGap - 6))
+                        : colGap;
+
+                    const itemX =
+                      pos.x + (col - (itemsInThisRow - 1) / 2) * effectiveColGap;
+                    const itemY = gridStartY + row * rowH + yClampOffset;
+                    const p = item.planet;
+                    const useCompactDeg = !showDegree || (item.isTransitItem && cols >= 2);
+
                     return (
                       <text
-                        key={planet.name}
-                        x={pos.x}
-                        y={offsetY}
+                        key={item.key}
+                        x={itemX}
+                        y={itemY}
                         textAnchor="middle"
-                        fontSize="13"
+                        dominantBaseline="central"
+                        fontSize={fontSize}
                         fontWeight="700"
-                        fill="#1C1917"
+                        fill={item.isTransitItem ? '#B45309' : '#1C1917'}
                         fontFamily="sans-serif"
                       >
-                        {planet.symbol}
-                        {planet.isRetrograde ? (
-                          <tspan fill="#DC2626" fontWeight="bold">®</tspan>
-                        ) : ''}
-                        <tspan fontSize="12" fontWeight="500" fill="#78716C">
-                          {' '}{planet.degree}°
-                        </tspan>
+                        <title>
+                          {item.isTransitItem ? 'Gochar Transit: ' : 'Natal: '}
+                          {p.name} in {rasi?.sanskritName || ''} ({p.degree}°{String(p.minute || 0).padStart(2, '0')}&#39;)
+                        </title>
+                        {item.isTransitItem ? (
+                          <>
+                            <tspan fontSize={Math.max(8, fontSize - 1.5)} fill="#D97706">[G]</tspan>
+                            {p.symbol}
+                          </>
+                        ) : (
+                          <>
+                            {p.symbol}
+                            {p.isRetrograde ? (
+                              <tspan fill="#DC2626" fontWeight="bold">®</tspan>
+                            ) : ''}
+                            {!useCompactDeg && (
+                              <tspan fontSize={Math.max(8.5, fontSize - 1.5)} fontWeight="500" fill="#78716C">
+                                {' '}{p.degree}°
+                              </tspan>
+                            )}
+                          </>
+                        )}
                       </text>
                     );
                   })}
-
-                  {/* Transit Planets (Gochar) in this house if enabled */}
-                  {showTransitsTogether &&
-                    h.transitPlanets &&
-                    h.transitPlanets.map((tp, idx) => {
-                      const offsetY = pos.y + (h.planets.length + idx) * 13;
-                      return (
-                        <text
-                          key={`tr-${tp.name}`}
-                          x={pos.x}
-                          y={offsetY}
-                          textAnchor="middle"
-                          fontSize="13"
-                          fontWeight="700"
-                          fill="#B45309"
-                          fontFamily="sans-serif"
-                        >
-                          [G]{tp.symbol}
-                        </text>
-                      );
-                    })}
                 </g>
               </g>
             );

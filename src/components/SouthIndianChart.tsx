@@ -111,24 +111,24 @@ export function SouthIndianChart({
               )}
 
               {/* Rasi & House Tag */}
-              <div className="flex items-center justify-between text-[10px] leading-tight font-bold">
+              <div className="flex items-center justify-between text-[10px] leading-tight font-bold shrink-0">
                 <span className="text-amber-900 truncate">
                   {cell.rasiName.slice(0, 3)}
                 </span>
                 {house && (
-                  <span className={`px-1 rounded text-[9px] ${isLagna ? 'bg-red-800 text-white font-black' : 'text-stone-700'}`}>
+                  <span className={`px-1 rounded text-[9px] shrink-0 ${isLagna ? 'bg-red-800 text-white font-black' : 'text-stone-700'}`}>
                     {isLagna ? 'ASC' : `H${house.houseNumber}`}
                   </span>
                 )}
               </div>
 
-              {/* Planets in this Rasi (Natal + Transits if enabled) */}
-              <div className="flex flex-wrap gap-0.5 my-auto justify-center content-center max-h-[44px] overflow-hidden">
+              {/* Planets in this Rasi (Centered, Non-overlapping Natal + Transits) */}
+              <div className="flex flex-wrap gap-1 my-auto py-0.5 items-center justify-center content-center">
                 {house?.planets.map((p) => (
                   <span
                     key={p.name}
                     title={`Natal: ${p.name} (${p.degree}° ${p.minute}')`}
-                    className={`inline-flex items-center text-[10px] px-1 py-0.2 rounded border font-bold leading-none ${getPlanetBadgeColor(p.name)}`}
+                    className={`inline-flex items-center justify-center text-[9.5px] px-1 py-0.5 rounded border font-bold leading-none whitespace-nowrap ${getPlanetBadgeColor(p.name)}`}
                   >
                     {p.symbol}
                     {p.isRetrograde && <span className="text-red-700 font-black ml-0.5">R</span>}
@@ -140,15 +140,15 @@ export function SouthIndianChart({
                     <span
                       key={`tr-${tp.name}`}
                       title={`Transit [G]: ${tp.name} (${tp.degree}° ${tp.minute}') currently transiting ${cell.rasiName}`}
-                      className="inline-flex items-center text-[9px] px-1 py-0.2 rounded border font-bold leading-none bg-amber-500 text-stone-950 border-amber-600 shadow-3xs"
+                      className="inline-flex items-center justify-center text-[8.5px] px-1 py-0.5 rounded border font-bold leading-none whitespace-nowrap bg-amber-500 text-stone-950 border-amber-600 shadow-3xs"
                     >
-                      [G]{tp.symbol}
+                      G·{tp.symbol}
                     </span>
                   ))}
               </div>
 
               {/* Sign Lord and degree snippet */}
-              <div className="text-[9px] text-stone-500 flex justify-between font-mono leading-none">
+              <div className="text-[9px] text-stone-500 flex justify-between font-mono leading-none shrink-0">
                 <span>{VEDIC_RASIS[cell.rasiNumber - 1]?.lord.slice(0, 2)}</span>
                 <span>{cell.rasiNumber}</span>
               </div>
