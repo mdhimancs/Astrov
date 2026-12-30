@@ -1,8 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import { UserProfile, PlanetPosition, HouseInfo } from '../types';
 import { PersonalizedGuidanceSection } from './PersonalizedGuidanceSection';
+import { ConciseLifeReadingCard } from './ConciseLifeReadingCard';
 import { computePersonalizedLifeGuidance } from '../utils/lifeAspectAnalysisAndGuidance';
+import { generateConciseLifeReading } from '../utils/conciseLifeReading';
 import { VEDIC_RASIS } from '../data';
 
 interface PersonalizedGuidanceTabProps {
@@ -25,6 +27,7 @@ export function PersonalizedGuidanceTab({
   onNavigateToUpay,
   onNavigateToBirthCharts,
 }: PersonalizedGuidanceTabProps) {
+  const [activeSubView, setActiveSubView] = useState<'life-reading' | 'strategic-roadmap'>('life-reading');
   const seekerName = activeProfile?.name || 'Seeker';
   const ascendantSign = VEDIC_RASIS[lagnaRasi - 1]?.sanskritName || 'Mesha';
 
@@ -32,30 +35,73 @@ export function PersonalizedGuidanceTab({
     return computePersonalizedLifeGuidance(natalPlanets, natalHouses, lagnaRasi);
   }, [natalPlanets, natalHouses, lagnaRasi]);
 
+  const conciseReading = useMemo(() => {
+    if (natalPlanets.length === 0) return null;
+    return generateConciseLifeReading(natalPlanets, natalHouses, lagnaRasi, seekerName);
+  }, [natalPlanets, natalHouses, lagnaRasi, seekerName]);
+
   return (
-    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-6 text-stone-800">
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-5 text-stone-800">
       {/* Minimal Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-stone-200 pb-3">
         <div>
           <h1 className="font-vedic font-bold text-[18px] text-stone-950">
-            Personalized Guidance &amp; Strategic Blueprint
+            Concise Life Reading &amp; Strategic Blueprint
           </h1>
           <p className="text-[13px] text-stone-600 mt-0.5">
-            Education, vocation, relocation, and wealth compounding roadmap for {seekerName} ({ascendantSign} Lagna).
+            Holistic life synthesis, 7 destiny pillars, education, vocation, and wealth roadmap ({ascendantSign} Lagna).
           </p>
         </div>
 
-        {onNavigateToLifeEvents && (
-          <button
-            type="button"
-            onClick={onNavigateToLifeEvents}
-            className="self-start md:self-auto px-3 py-1.5 rounded-lg bg-[#FFE6E0] hover:bg-[#FFD6CE] text-[#7A1C24] border border-[#DF8A7E] font-semibold text-[12.5px] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
-          >
-            <span>Life Events &amp; Matters</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-end gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveSubView('life-reading')}
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors ${
+                activeSubView === 'life-reading'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
+              }`}
+            >
+              Concise Life Reading
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubView('strategic-roadmap')}
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors ${
+                activeSubView === 'strategic-roadmap'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
+              }`}
+            >
+              Strategic Roadmap
+            </button>
+          </div>
+
+          {onNavigateToLifeEvents && (
+            <button
+              type="button"
+              onClick={onNavigateToLifeEvents}
+              className="px-3 py-1 rounded-lg bg-[#FFE6E0] hover:bg-[#FFD6CE] text-[#7A1C24] border border-[#DF8A7E] font-semibold text-[12.5px] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+            >
+              <span>Life Events &amp; Matters</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
+
+      {activeSubView === 'life-reading' && conciseReading && (
+        <ConciseLifeReadingCard
+          reading={conciseReading}
+          onNavigateToLifeEvents={onNavigateToLifeEvents}
+          onNavigateToUpay={onNavigateToUpay}
+        />
+      )}
+
+      {activeSubView === 'strategic-roadmap' && (
+        <div className="space-y-6">
 
       {/* Flat Snapshot Table */}
       <div className="overflow-x-auto border border-stone-200 rounded-lg">
@@ -170,6 +216,8 @@ export function PersonalizedGuidanceTab({
           </div>
         )}
       </section>
+        </div>
+      )}
     </div>
   );
 }

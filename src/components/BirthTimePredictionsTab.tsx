@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Sparkles,
   Calendar,
@@ -37,6 +37,8 @@ import { BhriguLalKitabSection } from './BhriguLalKitabSection';
 import { ShadbalaD3Chart } from './ShadbalaD3Chart';
 import { NorthIndianLifeAspectsTab } from './NorthIndianLifeAspectsTab';
 import { DailyMoonTransitGuidance } from './DailyMoonTransitGuidance';
+import { generateConciseLifeReading } from '../utils/conciseLifeReading';
+import { ConciseLifeReadingCard } from './ConciseLifeReadingCard';
 import {
   calculatePlanetaryPositions,
   buildHouseStructure,
@@ -159,6 +161,7 @@ export function BirthTimePredictionsTab({
 
   const [activeBirthSectionTab, setActiveBirthSectionTabState] = useState<
     | 'kundali'
+    | 'life-reading'
     | 'moon-sign'
     | 'aspects'
     | 'coordinates'
@@ -252,6 +255,17 @@ export function BirthTimePredictionsTab({
     const found = natalHouses.find((h) => h.houseNumber === num);
     if (found) setSelectedHouse(found);
   };
+
+  const conciseLifeReading = useMemo(() => {
+    if (natalPlanets.length === 0) return null;
+    return generateConciseLifeReading(
+      natalPlanets,
+      natalHouses,
+      natalLagnaRasi,
+      currentProfile?.label || currentProfile?.name || 'Seeker',
+      vimshottariDasha?.currentLord
+    );
+  }, [natalPlanets, natalHouses, natalLagnaRasi, currentProfile, vimshottariDasha]);
 
   // Profile Switching
   const handleSelectProfile = (profile: UserProfile) => {
@@ -390,6 +404,7 @@ export function BirthTimePredictionsTab({
       <div className="border-b border-stone-300 flex items-end gap-1 overflow-x-auto scrollbar-none px-0.5">
         {[
           { id: 'kundali', title: 'Summary' },
+          { id: 'life-reading', title: 'Concise Life Reading' },
           { id: 'sarva-bhavas', title: '12 Bhavas' },
           { id: 'moon-sign', title: 'Moon Sign' },
           { id: 'aspects', title: 'Aspects & Guidance' },
@@ -581,7 +596,56 @@ export function BirthTimePredictionsTab({
               </tbody>
             </table>
           </div>
+
+          {/* Concise Life Reading Snapshot */}
+          {conciseLifeReading && (
+            <div className="rounded-xl border border-[#F0D6D1] bg-gradient-to-r from-[#FFF9F8] to-[#FFFDFB] p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center space-x-2">
+                  <Sparkles className="w-4 h-4 text-[#9E2A33]" />
+                  <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+                    Concise Life Reading Snapshot (संक्षिप्त जीवन फलादेश)
+                  </h3>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono font-bold text-[11.5px]">
+                    {conciseLifeReading.overallLifeScore}/100 Score
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveBirthSectionTab('life-reading')}
+                  className="px-2.5 py-1 rounded-lg bg-[#FFE6E0] hover:bg-[#FFD6CE] text-[#7A1C24] border border-[#DF8A7E] text-[12px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <span>Read Full 7-Pillar Life Reading</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <p className="text-[13px] text-stone-700 leading-relaxed">
+                {conciseLifeReading.executiveSummary}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-stone-600 pt-1">
+                <span>
+                  <strong className="text-stone-800">Atmakaraka:</strong> {conciseLifeReading.atmakaraka.planet} (H{conciseLifeReading.atmakaraka.house})
+                </span>
+                <span>•</span>
+                <span>
+                  <strong className="text-stone-800">Ishta Devata:</strong> {conciseLifeReading.karmicRemedies.ishtaDevata}
+                </span>
+                <span>•</span>
+                <span>
+                  <strong className="text-stone-800">Dominant Element:</strong> {conciseLifeReading.dominantElement}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
+      )}
+
+      {/* TAB: CONCISE LIFE READING */}
+      {activeBirthSectionTab === 'life-reading' && conciseLifeReading && (
+        <ConciseLifeReadingCard
+          reading={conciseLifeReading}
+          onNavigateToDasha={onNavigateToDasha}
+        />
       )}
 
       {/* TAB: CHANDRA RASI (MOON SIGN) — SIMPLE TABLE VIEW */}
