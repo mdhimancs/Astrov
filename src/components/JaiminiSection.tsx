@@ -30,7 +30,7 @@ export function JaiminiSection({
         </p>
       </div>
 
-      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
+      <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
         {[
           { id: 'karakas', label: '7 Chara Karakas' },
           { id: 'karakamsha', label: 'Karakamsha & Soul' },
@@ -43,7 +43,7 @@ export function JaiminiSection({
               key={tab.id}
               type="button"
               onClick={() => setActiveSubView(tab.id as any)}
-              className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] font-vedic transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] font-vedic transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

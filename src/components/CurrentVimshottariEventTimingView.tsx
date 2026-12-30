@@ -179,7 +179,7 @@ export function CurrentVimshottariEventTimingView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-vedic font-bold text-stone-900 text-[14.5px]">
-              Active Major &amp; Sub-Periods ({seekerName})
+              Active Major &amp; Sub-Periods
             </h2>
             <p className="text-[12.5px] text-stone-600">
               Current Sequence: <strong className="text-stone-900">{currentMahadasha.planet} → {currentAntardasha.planet} → {currentPratyantardasha?.planet || currentAntardasha.planet}</strong>

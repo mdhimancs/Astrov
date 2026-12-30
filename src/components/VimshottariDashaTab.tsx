@@ -442,11 +442,11 @@ export function VimshottariDashaTab({
       </div>
 
       {/* Folder-Style 2-Tab Bar */}
-      <div className="flex items-end gap-1.5 border-b border-stone-300 text-[13px]">
+      <div className="flex items-end gap-1 border-b border-stone-300">
         <button
           type="button"
           onClick={() => setActiveSubTab('vishmottari')}
-          className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors whitespace-nowrap ${
+          className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
             activeSubTab === 'vishmottari'
               ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
               : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -457,7 +457,7 @@ export function VimshottariDashaTab({
         <button
           type="button"
           onClick={() => setActiveSubTab('interactive-mahadasha')}
-          className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors whitespace-nowrap ${
+          className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
             activeSubTab === 'interactive-mahadasha'
               ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
               : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -709,7 +709,7 @@ export function VimshottariDashaTab({
           </div>
 
           {/* Folder-Style Inner Sub-Tab Switcher */}
-          <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto text-[12.5px]">
+          <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto">
             {[
               { id: 'interpretation', title: 'Dasha Interpretation' },
               { id: 'parts-subperiods', title: 'Parts & Sub-Periods' },
@@ -722,7 +722,7 @@ export function VimshottariDashaTab({
                   key={card.id}
                   type="button"
                   onClick={() => setActiveDashaDeck(card.id as any)}
-                  className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     isActive
                       ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                       : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

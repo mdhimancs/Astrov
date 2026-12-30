@@ -137,7 +137,26 @@ interface ShadbalaD3ChartProps {
   longitude?: number;
   selectedPlanet?: GrahaName;
   onSelectPlanet?: (planet: GrahaName) => void;
+  selectedMonthKey?: string;
+  onSelectMonthKey?: (monthKey: string) => void;
 }
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const MONTH_SHORTS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const SHADBALA_COMPONENT_KEYS = [
   { key: 'sthanaBala', label: 'Sthana (Positional)', color: '#FCD34D' },     // Pastel Amber-300
@@ -200,16 +219,25 @@ export function calculatePlanetShadbala(
   planets: PlanetPosition[],
   birthTime: string = '07:30',
   transitPlanets?: PlanetPosition[],
-  natalLagnaRasi: number = 1
+  natalLagnaRasi: number = 1,
+  selectedMonthKey?: string,
+  latitude: number = 28.6139,
+  longitude: number = 77.2090
 ): PlanetShadbalaData[] {
   const [hourStr] = birthTime.split(':');
   const birthHour = Number(hourStr) || 7;
   const isDayBirth = birthHour >= 6 && birthHour < 18;
 
+  let transitDate = new Date();
+  if (selectedMonthKey && /^\d{4}-\d{2}$/.test(selectedMonthKey)) {
+    const [y, m] = selectedMonthKey.split('-').map(Number);
+    transitDate = new Date(y, m - 1, 15, 12, 0, 0);
+  }
+
   const activeTransits =
-    transitPlanets && transitPlanets.length > 0
+    transitPlanets && transitPlanets.length > 0 && !selectedMonthKey
       ? transitPlanets
-      : calculatePlanetaryPositions(new Date(), 28.6139, 77.2090, 'Lahiri').planets;
+      : calculatePlanetaryPositions(transitDate, latitude, longitude, 'Lahiri').planets;
 
   const resolvedLagna =
     natalLagnaRasi >= 1 && natalLagnaRasi <= 12
@@ -419,8 +447,12 @@ export function calculatePlanetShadbala(
     if (beneficImpacts.length > 0) impactClauseParts.push(`supported by ${beneficImpacts.slice(0, 2).join(' & ')}`);
     if (maleficImpacts.length > 0) impactClauseParts.push(`tested by ${maleficImpacts.slice(0, 2).join(' & ')}`);
 
+    const [yStr, mStr] = (selectedMonthKey || '').split('-');
+    const mNum = parseInt(mStr || '0', 10);
+    const mLabel = mNum >= 1 && mNum <= 12 ? `${MONTH_NAMES[mNum - 1]} ${yStr}` : 'Current transit';
+
     const signDeltaStr = transitModifierVirupas >= 0 ? `+${transitModifierVirupas}` : `${transitModifierVirupas}`;
-    const transitEffectSummary = `Current planetary alignment applies ${signDeltaStr} Virupas (${liveRupas}R / ${liveStrengthRatio}% effective): ${p.name} is ${reasonParts.join(', ')} in Gochar House ${transitHouseFromLagna}${
+    const transitEffectSummary = `${mLabel} Gochar alignment applies ${signDeltaStr} Virupas (${liveRupas}R / ${liveStrengthRatio}% effective): ${p.name} is ${reasonParts.join(', ')} in Gochar House ${transitHouseFromLagna}${
       impactClauseParts.length > 0 ? `, and ${impactClauseParts.join(' while ')}` : ''
     }.`;
 
@@ -467,12 +499,72 @@ export function ShadbalaD3Chart({
   longitude = 77.2090,
   selectedPlanet,
   onSelectPlanet,
+  selectedMonthKey: propSelectedMonthKey,
+  onSelectMonthKey,
 }: ShadbalaD3ChartProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [chartMode, setChartMode] = useState<'stacked' | 'ratio'>('stacked');
   const [selectedPlanetName, setSelectedPlanetName] = useState<GrahaName>(selectedPlanet || 'Surya');
   const [containerWidth, setContainerWidth] = useState<number>(760);
+
+  // Month & Year Selector State (defaulting to current actual month & year)
+  const now = new Date();
+  const currentActualMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const [internalMonthKey, setInternalMonthKey] = useState<string>(
+    propSelectedMonthKey || currentActualMonthKey
+  );
+  const activeMonthKey = propSelectedMonthKey || internalMonthKey;
+
+  const [activeYear, activeMonthNum] = useMemo(() => {
+    const [yStr, mStr] = (activeMonthKey || currentActualMonthKey).split('-');
+    const y = parseInt(yStr || String(now.getFullYear()), 10);
+    const m = parseInt(mStr || String(now.getMonth() + 1), 10);
+    return [isNaN(y) ? now.getFullYear() : y, isNaN(m) ? now.getMonth() + 1 : m];
+  }, [activeMonthKey, currentActualMonthKey]);
+
+  const activeMonthName = MONTH_NAMES[activeMonthNum - 1] || 'Current Month';
+  const activeMonthShort = MONTH_SHORTS[activeMonthNum - 1] || 'Month';
+
+  const yearOptions = useMemo(() => {
+    const years = Array.from({ length: 81 }, (_, i) => 1970 + i);
+    if (!years.includes(activeYear)) {
+      years.push(activeYear);
+      years.sort((a, b) => a - b);
+    }
+    return years;
+  }, [activeYear]);
+
+  const handleMonthChange = (newKey: string) => {
+    setInternalMonthKey(newKey);
+    onSelectMonthKey?.(newKey);
+  };
+
+  const handleMonthSelect = (mNum: number) => {
+    const newKey = `${activeYear}-${String(mNum).padStart(2, '0')}`;
+    handleMonthChange(newKey);
+  };
+
+  const handleYearSelect = (yNum: number) => {
+    const newKey = `${yNum}-${String(activeMonthNum).padStart(2, '0')}`;
+    handleMonthChange(newKey);
+  };
+
+  const handlePrevMonth = () => {
+    const d = new Date(activeYear, activeMonthNum - 1 - 1, 1);
+    const newKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    handleMonthChange(newKey);
+  };
+
+  const handleNextMonth = () => {
+    const d = new Date(activeYear, activeMonthNum - 1 + 1, 1);
+    const newKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    handleMonthChange(newKey);
+  };
+
+  const handleResetToCurrent = () => {
+    handleMonthChange(currentActualMonthKey);
+  };
 
   useEffect(() => {
     if (selectedPlanet && selectedPlanet !== selectedPlanetName) {
@@ -486,13 +578,24 @@ export function ShadbalaD3Chart({
   };
 
   const resolvedTransits = useMemo(() => {
-    if (transitPlanets && transitPlanets.length > 0) return transitPlanets;
-    return calculatePlanetaryPositions(new Date(), latitude, longitude, 'Lahiri').planets;
-  }, [transitPlanets, latitude, longitude]);
+    if (transitPlanets && transitPlanets.length > 0 && !activeMonthKey) return transitPlanets;
+    const [y, m] = activeMonthKey.split('-').map(Number);
+    const transitDate = new Date(y, m - 1, 15, 12, 0, 0);
+    return calculatePlanetaryPositions(transitDate, latitude, longitude, 'Lahiri').planets;
+  }, [transitPlanets, activeMonthKey, latitude, longitude]);
 
   const shadbalaData = useMemo(
-    () => calculatePlanetShadbala(planets, birthTime, resolvedTransits, natalLagnaRasi),
-    [planets, birthTime, resolvedTransits, natalLagnaRasi]
+    () =>
+      calculatePlanetShadbala(
+        planets,
+        birthTime,
+        resolvedTransits,
+        natalLagnaRasi,
+        activeMonthKey,
+        latitude,
+        longitude
+      ),
+    [planets, birthTime, resolvedTransits, natalLagnaRasi, activeMonthKey, latitude, longitude]
   );
 
   // Observe container width for responsive D3 rendering
@@ -883,43 +986,103 @@ export function ShadbalaD3Chart({
           .text(`${found.englishName} (H${found.house})`);
       }
     });
-  }, [shadbalaData, chartMode, selectedPlanetName, containerWidth]);
+  }, [shadbalaData, chartMode, selectedPlanetName, containerWidth, activeMonthKey]);
 
   if (!selectedPlanetData) return null;
 
   return (
     <div className="space-y-4">
-      {/* Minimal Header & Mode Toggle */}
+      {/* Minimal Header & Mode Toggle + Month & Year Selector */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-        <div>
-          <h3 className="font-vedic font-bold text-stone-900">
-            Shadbala (Birth vs. Current Transit)
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-vedic font-bold text-stone-900 text-[14.5px]">
+            6-Fold Chart (Shadbala) — Natal vs. {activeMonthName} {activeYear} Transit
           </h3>
         </div>
 
-        <div className="flex items-end gap-1 text-[12px]">
-          <button
-            type="button"
-            onClick={() => setChartMode('stacked')}
-            className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
-              chartMode === 'stacked'
-                ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
-                : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
-            }`}
-          >
-            Virupas
-          </button>
-          <button
-            type="button"
-            onClick={() => setChartMode('ratio')}
-            className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
-              chartMode === 'ratio'
-                ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
-                : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
-            }`}
-          >
-            Ratio (%)
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Month & Year Selectors */}
+          <div className="flex items-center gap-1 bg-[#FAF8F5] border border-stone-300 rounded px-1.5 py-0.5 shadow-2xs">
+            <button
+              type="button"
+              onClick={handlePrevMonth}
+              title="Previous Month"
+              className="px-1.5 py-0.5 rounded hover:bg-stone-200 text-stone-700 font-bold text-[12px] cursor-pointer"
+            >
+              ←
+            </button>
+
+            {/* Month Dropdown */}
+            <select
+              value={activeMonthNum}
+              onChange={(e) => handleMonthSelect(Number(e.target.value))}
+              className="bg-white border border-stone-200 rounded px-1.5 py-0.5 text-[12px] font-semibold text-stone-900 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#DF8A7E]"
+            >
+              {MONTH_NAMES.map((name, idx) => (
+                <option key={name} value={idx + 1}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            {/* Year Dropdown */}
+            <select
+              value={activeYear}
+              onChange={(e) => handleYearSelect(Number(e.target.value))}
+              className="bg-white border border-stone-200 rounded px-1.5 py-0.5 text-[12px] font-semibold text-stone-900 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#DF8A7E]"
+            >
+              {yearOptions.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={handleNextMonth}
+              title="Next Month"
+              className="px-1.5 py-0.5 rounded hover:bg-stone-200 text-stone-700 font-bold text-[12px] cursor-pointer"
+            >
+              →
+            </button>
+
+            {activeMonthKey !== currentActualMonthKey && (
+              <button
+                type="button"
+                onClick={handleResetToCurrent}
+                className="ml-1 text-[11px] font-bold text-[#9E2A33] hover:text-[#7A1C24] underline cursor-pointer whitespace-nowrap"
+                title="Reset to current month"
+              >
+                Current
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-end gap-1">
+            <button
+              type="button"
+              onClick={() => setChartMode('stacked')}
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                chartMode === 'stacked'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+              }`}
+            >
+              Virupas
+            </button>
+            <button
+              type="button"
+              onClick={() => setChartMode('ratio')}
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                chartMode === 'ratio'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+              }`}
+            >
+              Ratio (%)
+            </button>
+          </div>
         </div>
       </div>
 
@@ -941,7 +1104,9 @@ export function ShadbalaD3Chart({
               <th className="px-2 py-2 text-right">Naisarg.</th>
               <th className="px-2 py-2 text-right">Drik</th>
               <th className="px-3 py-2 text-right">Birth</th>
-              <th className="px-3 py-2 text-right">Live</th>
+              <th className="px-3 py-2 text-right font-semibold text-stone-900">
+                {activeMonthShort} &apos;{String(activeYear).slice(-2)} Transit
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">

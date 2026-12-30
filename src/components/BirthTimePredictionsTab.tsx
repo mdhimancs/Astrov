@@ -387,7 +387,7 @@ export function BirthTimePredictionsTab({
 
 
       {/* FOLDER-STYLE TAB BAR */}
-      <div className="border-b border-stone-300 flex items-end gap-1.5 overflow-x-auto scrollbar-none px-0.5">
+      <div className="border-b border-stone-300 flex items-end gap-1 overflow-x-auto scrollbar-none px-0.5">
         {[
           { id: 'kundali', title: 'Summary' },
           { id: 'sarva-bhavas', title: '12 Bhavas' },
@@ -405,7 +405,7 @@ export function BirthTimePredictionsTab({
               key={tab.id}
               type="button"
               onClick={() => setActiveBirthSectionTab(tab.id as any)}
-              className={`px-3.5 py-2 text-[13.5px] whitespace-nowrap cursor-pointer transition-colors border rounded-t-lg rounded-b-none -mb-px ${
+              className={`px-2.5 py-1 text-[12.5px] whitespace-nowrap shrink-0 cursor-pointer transition-colors border rounded-t-lg rounded-b-none -mb-px ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -425,7 +425,7 @@ export function BirthTimePredictionsTab({
             <div className={`${birthChartLayout === 'wheel' ? 'lg:col-span-12' : 'lg:col-span-6'} flex flex-col items-center space-y-2`}>
               <div className="flex flex-wrap items-center justify-between w-full max-w-[600px] px-1 gap-1">
                 <span className="text-[13.5px] font-bold text-stone-700">Chart Layout:</span>
-                <div className="flex items-end gap-1 text-[13px]">
+                <div className="flex items-end gap-1">
                   {[
                     { id: 'north', label: 'North' },
                     { id: 'south', label: 'South' },
@@ -435,7 +435,7 @@ export function BirthTimePredictionsTab({
                       key={opt.id}
                       type="button"
                       onClick={() => setBirthChartLayout(opt.id as any)}
-                      className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                         birthChartLayout === opt.id
                           ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                           : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -690,7 +690,7 @@ export function BirthTimePredictionsTab({
 
       {/* TAB: 360° GRAPHICAL CELESTIAL WHEEL & PLANET SKY MAP */}
       {activeBirthSectionTab === 'celestial-wheel' && (
-        <div className="w-full flex justify-center py-1">
+        <div className="w-full py-1">
           <CelestialSkyMapWheel
             livePlanets={natalPlanets}
             natalPlanets={natalPlanets}
@@ -704,11 +704,11 @@ export function BirthTimePredictionsTab({
       {/* TAB: SHADBALA (SIX-FOLD PLANETARY STRENGTH) & ALL 9 PLANETS */}
       {(activeBirthSectionTab === 'shadbala' || activeBirthSectionTab === 'coordinates') && (
         <div className="space-y-4">
-          <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none text-[13px]">
+          <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
             <button
               type="button"
               onClick={() => setShadbalaSubTab('chart')}
-              className={`px-3.5 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 shadbalaSubTab === 'chart' || !['chart', 'planets'].includes(shadbalaSubTab)
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -719,7 +719,7 @@ export function BirthTimePredictionsTab({
             <button
               type="button"
               onClick={() => setShadbalaSubTab('planets')}
-              className={`px-3.5 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 shadbalaSubTab === 'planets'
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

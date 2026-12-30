@@ -529,7 +529,7 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
       </div>
 
       {/* Folder-Style 2-Tab Bar */}
-      <div className="flex items-end gap-1.5 border-b border-stone-300 text-[13px]">
+      <div className="flex items-end gap-1 border-b border-stone-300">
         {[
           { id: 'overall' as const, title: 'Overall 7.5-Year Cycle' },
           { id: 'monthly' as const, title: `Month-Wise (${selectedYear})` },
@@ -540,7 +540,7 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
               key={tab.id}
               type="button"
               onClick={() => setActiveSadeSatiDeck(tab.id)}
-              className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -661,7 +661,7 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
       {activeSadeSatiDeck === 'monthly' && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-end gap-1 text-[12px]">
+            <div className="flex items-end gap-1">
               {[
                 { id: 'all', label: 'All 12 Months' },
                 { id: 'vakri', label: 'Retrograde & Combust' },
@@ -671,10 +671,10 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
                   key={f.id}
                   type="button"
                   onClick={() => setMonthFilter(f.id as any)}
-                  className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     monthFilter === f.id
                       ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
-                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
+                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                   }`}
                 >
                   {f.label}

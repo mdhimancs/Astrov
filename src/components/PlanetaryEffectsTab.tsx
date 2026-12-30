@@ -83,7 +83,7 @@ export function PlanetaryEffectsTab({
           </p>
         </div>
 
-        <div className="flex items-end gap-1.5 text-[12.5px]">
+        <div className="flex items-end gap-1">
           {[
             { id: 'chart', label: 'Your 9 Planets' },
             { id: 'guide', label: '12-House Guide' },
@@ -93,7 +93,7 @@ export function PlanetaryEffectsTab({
               key={tab.id}
               type="button"
               onClick={() => setViewMode(tab.id as 'chart' | 'guide' | 'dignity')}
-              className={`px-3.5 py-1.5 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === tab.id
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

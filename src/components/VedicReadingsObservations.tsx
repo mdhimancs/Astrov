@@ -1075,11 +1075,11 @@ export function VedicReadingsObservations({
       </div>
 
       {/* Folder Tabs for Domain Selection */}
-      <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none text-[12.5px]">
+      <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
         <button
           type="button"
           onClick={() => setSelectedDomain('all')}
-          className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+          className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
             selectedDomain === 'all'
               ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
               : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -1094,7 +1094,7 @@ export function VedicReadingsObservations({
               key={obs.id}
               type="button"
               onClick={() => setSelectedDomain(obs.id)}
-              className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isSelected
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

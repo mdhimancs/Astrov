@@ -144,7 +144,7 @@ export function NorthIndianLifeAspectsTab({
       </div>
 
       {/* Compact Single-Row Sub-Navigation Tabs */}
-      <div className="flex flex-nowrap items-end gap-1 overflow-x-auto scrollbar-none border-b border-stone-300 pt-1 text-[12.5px]">
+      <div className="flex flex-nowrap items-end gap-1 overflow-x-auto scrollbar-none border-b border-stone-300 pt-1">
         {[
           { id: 'sarva_bhavas' as const, label: '12 Bhavas' },
           { id: 'business_enterprise' as const, label: 'Business' },
@@ -165,7 +165,7 @@ export function NorthIndianLifeAspectsTab({
               key={tab.id}
               type="button"
               onClick={() => setActiveSubTab(tab.id)}
-              className={`px-2 py-1.5 rounded-t-lg rounded-b-none transition-colors border -mb-px cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 text-[12.5px] rounded-t-lg rounded-b-none transition-colors border -mb-px cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
                   ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] font-bold'
                   : 'bg-white text-stone-700 border-stone-300 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

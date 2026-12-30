@@ -84,7 +84,7 @@ export function LifeAspectProbabilitySection({
       </div>
 
       {/* Folder-style category tabs */}
-      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
+      <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
         {[
           { id: 'all', label: `All (${aspectItems.length})` },
           { id: 'career_jobs', label: 'Jobs & Promotion' },
@@ -101,7 +101,7 @@ export function LifeAspectProbabilitySection({
               key={tab.id}
               type="button"
               onClick={() => setSelectedCategory(tab.id)}
-              className={`px-3 py-1.5 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

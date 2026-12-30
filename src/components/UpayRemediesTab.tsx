@@ -932,7 +932,7 @@ export function UpayRemediesTab({
       </div>
 
       {/* FOLDER-STYLE DECK TABS */}
-      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto">
+      <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto">
         {DECK_TABS.map((tab) => {
           const isActive =
             selectedDeck === tab.id || (tab.id === 'kundali' && selectedDeck === ('challenges' as any));
@@ -941,7 +941,7 @@ export function UpayRemediesTab({
               key={tab.id}
               type="button"
               onClick={() => setSelectedDeck(tab.id)}
-              className={`px-3.5 py-2 text-[13px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -1239,7 +1239,7 @@ export function UpayRemediesTab({
             <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
               Goal-Focused Gemstones &amp; Budget Alternatives
             </h3>
-            <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none text-[12.5px]">
+            <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
               {[
                 { id: 'all', label: 'All Stones' },
                 { id: 'job-business', label: 'Job & Business' },
@@ -1252,7 +1252,7 @@ export function UpayRemediesTab({
                   key={opt.id}
                   type="button"
                   onClick={() => setGemFilter(opt.id as any)}
-                  className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                     gemFilter === opt.id
                       ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] font-bold'
                       : 'bg-white text-stone-700 border-stone-300 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

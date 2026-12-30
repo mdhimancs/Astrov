@@ -34,7 +34,7 @@ export function UnifiedPlanetaryImpactTable({
       </div>
 
       {/* Folder-style Filter Tabs */}
-      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none text-[13px]">
+      <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
         {filters.map((tab) => {
           const isActive = activeFilter === tab.id;
           return (
@@ -42,7 +42,7 @@ export function UnifiedPlanetaryImpactTable({
               key={tab.id}
               type="button"
               onClick={() => setActiveFilter(tab.id)}
-              className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

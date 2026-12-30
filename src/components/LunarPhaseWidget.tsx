@@ -510,11 +510,11 @@ export function LunarPhaseWidget({
 
       {isExpanded && (
         <div className="space-y-4">
-          <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
+          <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
             <button
               type="button"
               onClick={() => setActiveSubTab('significance')}
-              className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeSubTab === 'significance'
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -526,7 +526,7 @@ export function LunarPhaseWidget({
             <button
               type="button"
               onClick={() => setActiveSubTab('guidance')}
-              className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeSubTab === 'guidance'
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -539,7 +539,7 @@ export function LunarPhaseWidget({
               <button
                 type="button"
                 onClick={() => setActiveSubTab('chart_impact')}
-                className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   activeSubTab === 'chart_impact'
                     ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                     : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

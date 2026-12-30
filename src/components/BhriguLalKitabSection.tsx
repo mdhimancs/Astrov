@@ -31,7 +31,7 @@ export function BhriguLalKitabSection({
         </div>
 
         {!forcedView && (
-          <div className="flex items-end gap-1.5 border-b border-stone-300 text-[12.5px]">
+          <div className="flex items-end gap-1 border-b border-stone-300">
             {[
               { id: 'both', label: 'Both Treatises' },
               { id: 'bhrigu', label: 'Bhrigu Samhita' },
@@ -41,7 +41,7 @@ export function BhriguLalKitabSection({
                 key={tab.id}
                 type="button"
                 onClick={() => setInternalView(tab.id as any)}
-                className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   activeView === tab.id
                     ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                     : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

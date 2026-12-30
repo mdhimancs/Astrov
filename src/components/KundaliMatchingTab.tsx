@@ -3,6 +3,95 @@ import { VEDIC_RASIS, NAKSHATRAS } from '../data';
 import { UserProfile } from '../types';
 import { calculatePlanetaryPositions } from '../vedicMath';
 
+interface NakshatraAttributes {
+  gana: 'Deva' | 'Manushya' | 'Rakshasa';
+  nadi: 'Adi (Vata)' | 'Madhya (Pitta)' | 'Antya (Kapha)';
+  animal: string;
+  animalKey: string;
+}
+
+const NAKSHATRA_ATTRIBUTES: Record<string, NakshatraAttributes> = {
+  Ashwini: { gana: 'Deva', nadi: 'Adi (Vata)', animal: 'Ashva (Horse)', animalKey: 'horse' },
+  Bharani: { gana: 'Manushya', nadi: 'Madhya (Pitta)', animal: 'Gaja (Elephant)', animalKey: 'elephant' },
+  Krittika: { gana: 'Rakshasa', nadi: 'Antya (Kapha)', animal: 'Mesha (Ram/Sheep)', animalKey: 'sheep' },
+  Rohini: { gana: 'Manushya', nadi: 'Antya (Kapha)', animal: 'Sarpa (Serpent)', animalKey: 'serpent' },
+  Mrigashira: { gana: 'Deva', nadi: 'Madhya (Pitta)', animal: 'Sarpa (Serpent)', animalKey: 'serpent' },
+  Ardra: { gana: 'Manushya', nadi: 'Adi (Vata)', animal: 'Shvan (Dog)', animalKey: 'dog' },
+  Punarvasu: { gana: 'Deva', nadi: 'Adi (Vata)', animal: 'Marjara (Cat)', animalKey: 'cat' },
+  Pushya: { gana: 'Deva', nadi: 'Madhya (Pitta)', animal: 'Mesha (Ram/Sheep)', animalKey: 'sheep' },
+  Ashlesha: { gana: 'Rakshasa', nadi: 'Antya (Kapha)', animal: 'Marjara (Cat)', animalKey: 'cat' },
+  Magha: { gana: 'Rakshasa', nadi: 'Antya (Kapha)', animal: 'Mushaka (Rat)', animalKey: 'rat' },
+  'Purva Phalguni': { gana: 'Manushya', nadi: 'Madhya (Pitta)', animal: 'Mushaka (Rat)', animalKey: 'rat' },
+  'Uttara Phalguni': { gana: 'Manushya', nadi: 'Adi (Vata)', animal: 'Gau (Cow)', animalKey: 'cow' },
+  Hasta: { gana: 'Deva', nadi: 'Adi (Vata)', animal: 'Mahisha (Buffalo)', animalKey: 'buffalo' },
+  Chitra: { gana: 'Rakshasa', nadi: 'Madhya (Pitta)', animal: 'Vyaghra (Tiger)', animalKey: 'tiger' },
+  Swati: { gana: 'Deva', nadi: 'Antya (Kapha)', animal: 'Mahisha (Buffalo)', animalKey: 'buffalo' },
+  Vishakha: { gana: 'Rakshasa', nadi: 'Antya (Kapha)', animal: 'Vyaghra (Tiger)', animalKey: 'tiger' },
+  Anuradha: { gana: 'Deva', nadi: 'Madhya (Pitta)', animal: 'Mriga (Deer)', animalKey: 'deer' },
+  Jyeshtha: { gana: 'Rakshasa', nadi: 'Adi (Vata)', animal: 'Mriga (Deer)', animalKey: 'deer' },
+  Mula: { gana: 'Rakshasa', nadi: 'Adi (Vata)', animal: 'Shvan (Dog)', animalKey: 'dog' },
+  'Purva Ashadha': { gana: 'Manushya', nadi: 'Madhya (Pitta)', animal: 'Vanara (Monkey)', animalKey: 'monkey' },
+  'Uttara Ashadha': { gana: 'Manushya', nadi: 'Antya (Kapha)', animal: 'Nakula (Mongoose)', animalKey: 'mongoose' },
+  Shravana: { gana: 'Deva', nadi: 'Antya (Kapha)', animal: 'Vanara (Monkey)', animalKey: 'monkey' },
+  Dhanishta: { gana: 'Rakshasa', nadi: 'Madhya (Pitta)', animal: 'Simha (Lion)', animalKey: 'lion' },
+  Shatabhisha: { gana: 'Rakshasa', nadi: 'Adi (Vata)', animal: 'Ashva (Horse)', animalKey: 'horse' },
+  'Purva Bhadrapada': { gana: 'Manushya', nadi: 'Adi (Vata)', animal: 'Simha (Lion)', animalKey: 'lion' },
+  'Uttara Bhadrapada': { gana: 'Manushya', nadi: 'Madhya (Pitta)', animal: 'Gau (Cow)', animalKey: 'cow' },
+  Revati: { gana: 'Deva', nadi: 'Antya (Kapha)', animal: 'Gaja (Elephant)', animalKey: 'elephant' },
+};
+
+const RASI_VARNA_MAP: Record<string, { varna: string; rank: number }> = {
+  Karka: { varna: 'Brahmin (Water / Wisdom)', rank: 4 },
+  Vrischika: { varna: 'Brahmin (Water / Wisdom)', rank: 4 },
+  Meena: { varna: 'Brahmin (Water / Wisdom)', rank: 4 },
+  Mesha: { varna: 'Kshatriya (Fire / Leadership)', rank: 3 },
+  Simha: { varna: 'Kshatriya (Fire / Leadership)', rank: 3 },
+  Dhanu: { varna: 'Kshatriya (Fire / Leadership)', rank: 3 },
+  Vrishabha: { varna: 'Vaishya (Earth / Commerce)', rank: 2 },
+  Kanya: { varna: 'Vaishya (Earth / Commerce)', rank: 2 },
+  Makara: { varna: 'Vaishya (Earth / Commerce)', rank: 2 },
+  Mithuna: { varna: 'Shudra (Air / Enterprise & Skill)', rank: 1 },
+  Tula: { varna: 'Shudra (Air / Enterprise & Skill)', rank: 1 },
+  Kumbha: { varna: 'Shudra (Air / Enterprise & Skill)', rank: 1 },
+};
+
+const RASI_VASHYA_MAP: Record<string, { vashya: string; group: string }> = {
+  Mesha: { vashya: 'Chatushpada (Quadruped)', group: 'chatushpada' },
+  Vrishabha: { vashya: 'Chatushpada (Quadruped)', group: 'chatushpada' },
+  Mithuna: { vashya: 'Manava (Human / Biped)', group: 'manava' },
+  Karka: { vashya: 'Jalachara (Water-Dweller)', group: 'jalachara' },
+  Simha: { vashya: 'Vanachara (Wild / Forest Beast)', group: 'vanachara' },
+  Kanya: { vashya: 'Manava (Human / Biped)', group: 'manava' },
+  Tula: { vashya: 'Manava (Human / Biped)', group: 'manava' },
+  Vrischika: { vashya: 'Keeta (Insect / Scorpion)', group: 'keeta' },
+  Dhanu: { vashya: 'Manava / Chatushpada', group: 'manava' },
+  Makara: { vashya: 'Jalachara / Chatushpada', group: 'jalachara' },
+  Kumbha: { vashya: 'Manava (Human / Biped)', group: 'manava' },
+  Meena: { vashya: 'Jalachara (Water-Dweller)', group: 'jalachara' },
+};
+
+const TARA_NAMES = [
+  'Janma (Destiny / Vitality)',
+  'Sampat (Wealth & Abundance)',
+  'Vipat (Obstacle & Caution)',
+  'Kshema (Well-being & Prosperity)',
+  'Pratyak (Friction & Resistance)',
+  'Sadhana (Accomplishment & Success)',
+  'Naidhana (Vadha / Vulnerability)',
+  'Mitra (Friendship & Harmony)',
+  'Parama Mitra (Supreme Alliance)',
+];
+
+const ENEMY_YONI_PAIRS: [string, string][] = [
+  ['horse', 'buffalo'],
+  ['elephant', 'lion'],
+  ['sheep', 'monkey'],
+  ['serpent', 'mongoose'],
+  ['dog', 'deer'],
+  ['cat', 'rat'],
+  ['cow', 'tiger'],
+];
+
 interface KundaliMatchingTabProps {
   activeProfileId: string;
   profiles: UserProfile[];
@@ -92,35 +181,221 @@ export function KundaliMatchingTab({ activeProfileId, profiles }: KundaliMatchin
     const nak1Idx = NAKSHATRAS.findIndex((n) => n.name === person1.nakshatra);
     const nak2Idx = NAKSHATRAS.findIndex((n) => n.name === person2.nakshatra);
 
-    const getVarna = (rIdx: number) => {
-      const el = VEDIC_RASIS[rIdx]?.element;
-      if (el?.includes('Water')) return 4;
-      if (el?.includes('Fire')) return 3;
-      if (el?.includes('Earth')) return 2;
-      return 1;
+    const rasi1 = VEDIC_RASIS[rasi1Idx] || VEDIC_RASIS[0];
+    const rasi2 = VEDIC_RASIS[rasi2Idx] || VEDIC_RASIS[1];
+
+    const nak1Attr: NakshatraAttributes = NAKSHATRA_ATTRIBUTES[person1.nakshatra] || {
+      gana: 'Deva',
+      nadi: 'Adi (Vata)',
+      animal: 'Ashva (Horse)',
+      animalKey: 'horse',
     };
-    const varnaPoints = getVarna(rasi1Idx) >= getVarna(rasi2Idx) ? 1 : 0;
-    const vashyaPoints = rasi1Idx === rasi2Idx || Math.abs(rasi1Idx - rasi2Idx) === 4 ? 2 : 1;
-    const diffTara = ((nak2Idx - nak1Idx + 27) % 9) + 1;
-    const taraPoints = [3, 5, 7].includes(diffTara) ? 1.5 : 3;
-    const yoniPoints = 3;
+    const nak2Attr: NakshatraAttributes = NAKSHATRA_ATTRIBUTES[person2.nakshatra] || {
+      gana: 'Manushya',
+      nadi: 'Madhya (Pitta)',
+      animal: 'Gaja (Elephant)',
+      animalKey: 'elephant',
+    };
 
-    const lord1 = VEDIC_RASIS[rasi1Idx]?.lord;
-    const lord2 = VEDIC_RASIS[rasi2Idx]?.lord;
-    const maitriPoints = lord1 === lord2 ? 5 : [1, 5, 9].includes(((rasi2Idx - rasi1Idx + 12) % 12) + 1) ? 4 : 3;
+    const varna1 = RASI_VARNA_MAP[person1.rasi] || { varna: 'Kshatriya (Fire / Leadership)', rank: 3 };
+    const varna2 = RASI_VARNA_MAP[person2.rasi] || { varna: 'Brahmin (Water / Wisdom)', rank: 4 };
 
-    const gana1 = nak1Idx % 3 === 0 ? 'Deva' : nak1Idx % 3 === 1 ? 'Manushya' : 'Rakshasa';
-    const gana2 = nak2Idx % 3 === 0 ? 'Deva' : nak2Idx % 3 === 1 ? 'Manushya' : 'Rakshasa';
-    const ganaPoints = gana1 === gana2 ? 6 : gana1 === 'Rakshasa' && gana2 !== 'Rakshasa' ? 1 : 5;
+    const vashya1 = RASI_VASHYA_MAP[person1.rasi] || { vashya: 'Chatushpada (Quadruped)', group: 'chatushpada' };
+    const vashya2 = RASI_VASHYA_MAP[person2.rasi] || { vashya: 'Manava (Human / Biped)', group: 'manava' };
 
-    const dist = ((rasi2Idx - rasi1Idx + 12) % 12) + 1;
-    const isBhakootDosha = [2, 12, 6, 8].includes(dist);
-    const bhakootPoints = isBhakootDosha ? 0 : 7;
+    // 1. Varna (1 Point) - Spiritual ego & natural life orientation
+    const varnaPoints = varna1.rank >= varna2.rank ? 1 : 0;
+    const varnaFormula = `Boy Rank (${varna1.rank}) ${varna1.rank >= varna2.rank ? '≥' : '<'} Girl Rank (${varna2.rank}) → ${varnaPoints} pt`;
+    const varnaDesc =
+      varnaPoints === 1
+        ? 'Spiritual ego harmony & mutual deference. Boy matches or exceeds girl caste rank.'
+        : 'Spiritual ego friction; groom should respect bride’s intellectual insights with humility.';
 
-    const nadi1 = nak1Idx % 3;
-    const nadi2 = nak2Idx % 3;
+    // 2. Vashya (2 Points) - Mutual psychological magnetic pull and dominance
+    let vashyaPoints = 1;
+    if (vashya1.group === vashya2.group) {
+      vashyaPoints = 2;
+    } else if (
+      (vashya1.group === 'manava' && vashya2.group === 'chatushpada') ||
+      (vashya1.group === 'manava' && vashya2.group === 'jalachara')
+    ) {
+      vashyaPoints = 1.5;
+    } else if (vashya1.group === 'vanachara' || vashya2.group === 'vanachara') {
+      vashyaPoints = vashya1.group === vashya2.group ? 2 : 0;
+    } else if (vashya1.group === 'keeta' || vashya2.group === 'keeta') {
+      vashyaPoints = 0.5;
+    }
+    const vashyaFormula = `${vashya1.group} vs ${vashya2.group} alignment → ${vashyaPoints} pts`;
+    const vashyaDesc =
+      vashyaPoints >= 1.5
+        ? 'Natural mutual magnetism and psychological responsiveness.'
+        : 'Requires conscious patience in shared decisions and autonomy.';
+
+    // 3. Tara (3 Points) - Destiny resonance & birth star health vitality
+    const boyToGirlTara = ((nak2Idx - nak1Idx + 27) % 9) + 1;
+    const girlToBoyTara = ((nak1Idx - nak2Idx + 27) % 9) + 1;
+    const isAuspiciousTara = (t: number) => [2, 4, 6, 8, 9].includes(t);
+    const boyTaraOk = isAuspiciousTara(boyToGirlTara);
+    const girlTaraOk = isAuspiciousTara(girlToBoyTara);
+    let taraPoints = 0;
+    if (boyTaraOk && girlTaraOk) taraPoints = 3;
+    else if (boyTaraOk || girlTaraOk) taraPoints = 1.5;
+    else taraPoints = 0;
+
+    const boyTaraLabel = TARA_NAMES[boyToGirlTara - 1] || `${boyToGirlTara}th Tara`;
+    const girlTaraLabel = TARA_NAMES[girlToBoyTara - 1] || `${girlToBoyTara}th Tara`;
+    const taraFormula = `Boy→Girl: ${boyToGirlTara} (${boyTaraOk ? 'Auspicious' : 'Inauspicious'}) & Girl→Boy: ${girlToBoyTara} (${girlTaraOk ? 'Auspicious' : 'Inauspicious'})`;
+    const taraDesc =
+      taraPoints === 3
+        ? 'Mutual karmic longevity, health vitality, and enduring destiny fortune.'
+        : taraPoints === 1.5
+        ? 'Balanced destiny vitality; regular prayer supports longevity.'
+        : 'Vadha/Vipat tara tension present; Mahamrityunjaya chanting advised.';
+
+    // 4. Yoni (4 Points) - Instinctive biological and intimate harmony
+    const isEnemyYoni = ENEMY_YONI_PAIRS.some(
+      ([a, b]) =>
+        (a === nak1Attr.animalKey && b === nak2Attr.animalKey) ||
+        (b === nak1Attr.animalKey && a === nak2Attr.animalKey)
+    );
+    let yoniPoints = 2;
+    if (nak1Attr.animalKey === nak2Attr.animalKey) {
+      yoniPoints = 4;
+    } else if (isEnemyYoni) {
+      yoniPoints = 0;
+    } else {
+      yoniPoints = 2;
+    }
+    const yoniFormula = isEnemyYoni
+      ? `Hostile Yoni Pair (${nak1Attr.animalKey} ⚔ ${nak2Attr.animalKey}) → 0 pts`
+      : nak1Attr.animalKey === nak2Attr.animalKey
+      ? `Identical Yoni (${nak1Attr.animalKey}) → 4 pts`
+      : `Neutral Yoni (${nak1Attr.animalKey} ~ ${nak2Attr.animalKey}) → 2 pts`;
+    const yoniDesc =
+      yoniPoints === 4
+        ? 'Supreme biological chemistry, instinctual empathy, and marital bliss.'
+        : yoniPoints >= 2
+        ? 'Balanced natural harmony and physiological understanding.'
+        : 'Shatru Yoni (biological incompatibility); conscious warmth and understanding essential.';
+
+    // 5. Graha Maitri (5 Points) - Moon Sign Lord friendship & mental wavelength
+    const lord1 = rasi1.lord;
+    const lord2 = rasi2.lord;
+    const devaGroup = ['Surya', 'Chandra', 'Mangal', 'Guru'];
+    const asuraGroup = ['Budha', 'Shukra', 'Shani'];
+    let maitriPoints = 3;
+    let maitriType = 'Neutral (Sama)';
+    if (lord1 === lord2) {
+      maitriPoints = 5;
+      maitriType = 'Same Lord (Mitra)';
+    } else if (
+      (devaGroup.includes(lord1) && devaGroup.includes(lord2)) ||
+      (asuraGroup.includes(lord1) && asuraGroup.includes(lord2))
+    ) {
+      maitriPoints = 4;
+      maitriType = 'Natural Friends (Mitra)';
+    } else if (
+      (lord1 === 'Surya' && lord2 === 'Shani') ||
+      (lord1 === 'Shani' && lord2 === 'Surya') ||
+      (lord1 === 'Mangal' && lord2 === 'Budha') ||
+      (lord1 === 'Budha' && lord2 === 'Mangal')
+    ) {
+      maitriPoints = 0.5;
+      maitriType = 'Bitter Enemies (Shatru)';
+    } else if (
+      (lord1 === 'Surya' && lord2 === 'Budha') ||
+      (lord1 === 'Budha' && lord2 === 'Surya')
+    ) {
+      maitriPoints = 5;
+      maitriType = 'Budhaditya Alliance (Mitra)';
+    }
+    const maitriFormula = `${lord1} vs ${lord2} (${maitriType}) → ${maitriPoints} pts`;
+    const maitriDesc =
+      maitriPoints >= 4
+        ? 'Excellent mental resonance, mutual worldview, and joyful daily companionship.'
+        : maitriPoints >= 3
+        ? 'Cordial understanding with room for diverse perspectives.'
+        : 'Different thought processes; regular open communication helps bridge gaps.';
+
+    // 6. Gana (6 Points) - Temperament & innate nature
+    const gana1 = nak1Attr.gana;
+    const gana2 = nak2Attr.gana;
+    let ganaPoints = 6;
+    if (gana1 === gana2) {
+      ganaPoints = 6;
+    } else if ((gana1 === 'Deva' && gana2 === 'Manushya') || (gana1 === 'Manushya' && gana2 === 'Deva')) {
+      ganaPoints = 5;
+    } else if (gana1 === 'Deva' && gana2 === 'Rakshasa') {
+      ganaPoints = 1;
+    } else if (gana1 === 'Manushya' && gana2 === 'Rakshasa') {
+      ganaPoints = 0;
+    } else if (gana1 === 'Rakshasa' && gana2 === 'Deva') {
+      ganaPoints = 0;
+    } else if (gana1 === 'Rakshasa' && gana2 === 'Manushya') {
+      ganaPoints = 0;
+    }
+    const ganaFormula = `Boy ${gana1} vs Girl ${gana2} → ${ganaPoints} pts`;
+    const ganaDesc =
+      ganaPoints >= 5
+        ? 'Harmonious temperament, lifestyle rhythm, and complementary coping styles.'
+        : 'Temperamental contrast; groom and bride require gentle accommodation.';
+
+    // 7. Bhakoot (7 Points) - Moon sign distance & family happiness
+    const rasiDist = ((rasi2Idx - rasi1Idx + 12) % 12) + 1;
+    let isBhakootDosha = false;
+    let bhakootPoints = 7;
+    let bhakootName = `${rasiDist}/${(14 - rasiDist) % 12 || 12}`;
+    if (rasiDist === 1) {
+      bhakootName = '1/1 (Same Sign)';
+      bhakootPoints = 7;
+    } else if (rasiDist === 7) {
+      bhakootName = '1/7 (Samasaptaka - Mutual Aspect)';
+      bhakootPoints = 7;
+    } else if ([3, 11].includes(rasiDist)) {
+      bhakootName = '3/11 (Trine / Growth)';
+      bhakootPoints = 7;
+    } else if ([4, 10].includes(rasiDist)) {
+      bhakootName = '4/10 (Kendra)';
+      bhakootPoints = 7;
+    } else if ([5, 9].includes(rasiDist)) {
+      bhakootName = '5/9 (Navapanchama - Auspicious)';
+      bhakootPoints = 7;
+    } else if ([2, 12].includes(rasiDist)) {
+      bhakootName = '2/12 (Dwidwadasha - Financial / Travel)';
+      if (lord1 === lord2) {
+        bhakootPoints = 7;
+        bhakootName += ' (Dosha Cancelled by Same Lord)';
+      } else {
+        isBhakootDosha = true;
+        bhakootPoints = 0;
+      }
+    } else if ([6, 8].includes(rasiDist)) {
+      bhakootName = '6/8 (Shadashtaka - Health / Discord)';
+      if (lord1 === lord2) {
+        bhakootPoints = 7;
+        bhakootName += ' (Dosha Cancelled by Same Lord)';
+      } else {
+        isBhakootDosha = true;
+        bhakootPoints = 0;
+      }
+    }
+    const bhakootFormula = `Rasi Relative Distance: ${bhakootName} → ${bhakootPoints} pts`;
+    const bhakootDesc =
+      bhakootPoints === 7
+        ? 'Abundant domestic peace, wealth accumulation, and family longevity.'
+        : 'Bhakoot friction indicated; regular Shiva-Parvati worship brings harmony.';
+
+    // 8. Nadi (8 Points) - Physiological health, genetic compatibility & progeny
+    const nadi1 = nak1Attr.nadi;
+    const nadi2 = nak2Attr.nadi;
     const isNadiDosha = nadi1 === nadi2;
     const nadiPoints = isNadiDosha ? 0 : 8;
+    const nadiFormula = isNadiDosha
+      ? `Same Nadi (${nadi1}) → 0 pts (Nadi Dosha Active)`
+      : `Different Nadis (${nadi1} ≠ ${nadi2}) → 8 pts (Dosha Free)`;
+    const nadiDesc = !isNadiDosha
+      ? 'Immunity vitality, balanced tridosha equilibrium, and healthy progeny.'
+      : 'Nadi Dosha active (same metabolic constitution). Classical Parihar: gold/grain charity, Mahamrityunjaya japa.';
 
     const total =
       varnaPoints + vashyaPoints + taraPoints + yoniPoints + maitriPoints + ganaPoints + bhakootPoints + nadiPoints;
@@ -130,22 +405,86 @@ export function KundaliMatchingTab({ activeProfileId, profiles }: KundaliMatchin
       max: 36,
       verdict:
         total >= 28
-          ? 'Uttama (Excellent Match)'
+          ? 'Uttama (Excellent Match - High Harmony)'
           : total >= 18
-          ? 'Madhyama (Auspicious & Acceptable)'
-          : 'Adhama (Vulnerable — Remedies Advised)',
+          ? 'Madhyama (Auspicious & Acceptable Match)'
+          : 'Adhama (Vulnerable Match — Specific Vedic Parihars Advised)',
       isManglikMatch: person1.isManglik === person2.isManglik,
       isBhakootDosha,
       isNadiDosha,
       koots: [
-        { name: 'Varna', points: varnaPoints, max: 1, description: 'Spiritual ego and work-ethic alignment.' },
-        { name: 'Vashya', points: vashyaPoints, max: 2, description: 'Mutual attraction and emotional influence.' },
-        { name: 'Tara', points: taraPoints, max: 3, description: 'Birth-star health and destiny resonance.' },
-        { name: 'Yoni', points: yoniPoints, max: 4, description: 'Biological and intimate compatibility.' },
-        { name: 'Graha Maitri', points: maitriPoints, max: 5, description: 'Intellectual friendship via Moon sign lords.' },
-        { name: 'Gana', points: ganaPoints, max: 6, description: 'Deva, Manushya, and Rakshasa temperament harmony.' },
-        { name: 'Bhakoot', points: bhakootPoints, max: 7, description: 'Long-term emotional bond and family prosperity.' },
-        { name: 'Nadi', points: nadiPoints, max: 8, description: 'Genetic health and progeny vitality.' },
+        {
+          name: '1. Varna (Spiritual Ego)',
+          boyClass: varna1.varna,
+          girlClass: varna2.varna,
+          points: varnaPoints,
+          max: 1,
+          formula: varnaFormula,
+          description: varnaDesc,
+        },
+        {
+          name: '2. Vashya (Mutual Attraction)',
+          boyClass: vashya1.vashya,
+          girlClass: vashya2.vashya,
+          points: vashyaPoints,
+          max: 2,
+          formula: vashyaFormula,
+          description: vashyaDesc,
+        },
+        {
+          name: '3. Tara (Destiny & Health)',
+          boyClass: boyTaraLabel,
+          girlClass: girlTaraLabel,
+          points: taraPoints,
+          max: 3,
+          formula: taraFormula,
+          description: taraDesc,
+        },
+        {
+          name: '4. Yoni (Intimate Harmony)',
+          boyClass: nak1Attr.animal,
+          girlClass: nak2Attr.animal,
+          points: yoniPoints,
+          max: 4,
+          formula: yoniFormula,
+          description: yoniDesc,
+        },
+        {
+          name: '5. Graha Maitri (Lord Friendship)',
+          boyClass: `${lord1} (${person1.rasi})`,
+          girlClass: `${lord2} (${person2.rasi})`,
+          points: maitriPoints,
+          max: 5,
+          formula: maitriFormula,
+          description: maitriDesc,
+        },
+        {
+          name: '6. Gana (Temperament)',
+          boyClass: gana1,
+          girlClass: gana2,
+          points: ganaPoints,
+          max: 6,
+          formula: ganaFormula,
+          description: ganaDesc,
+        },
+        {
+          name: '7. Bhakoot (Emotional Bond)',
+          boyClass: `${person1.rasi} (Rasi ${rasi1Idx + 1})`,
+          girlClass: `${person2.rasi} (Rasi ${rasi2Idx + 1})`,
+          points: bhakootPoints,
+          max: 7,
+          formula: bhakootFormula,
+          description: bhakootDesc,
+        },
+        {
+          name: '8. Nadi (Progeny & Health)',
+          boyClass: nadi1,
+          girlClass: nadi2,
+          points: nadiPoints,
+          max: 8,
+          formula: nadiFormula,
+          description: nadiDesc,
+        },
       ],
     };
   };
@@ -349,18 +688,31 @@ export function KundaliMatchingTab({ activeProfileId, profiles }: KundaliMatchin
           <table className="w-full text-left text-[13px] border-collapse">
             <thead>
               <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
-                <th className="py-2 px-3">Koot</th>
-                <th className="py-2 px-3">Obtained</th>
-                <th className="py-2 px-3">Max</th>
-                <th className="py-2 px-3">Significance</th>
+                <th className="py-2.5 px-3">Guna / Koot</th>
+                <th className="py-2.5 px-3">Boy ({person1.name || 'Seeker'}) Classification</th>
+                <th className="py-2.5 px-3">Girl ({person2.name || 'Partner'}) Classification</th>
+                <th className="py-2.5 px-3 text-center">Obtained</th>
+                <th className="py-2.5 px-3 text-center">Max</th>
+                <th className="py-2.5 px-3">Calculation &amp; Vedic Rule</th>
+                <th className="py-2.5 px-3">Compatibility Analysis</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 bg-white">
               {results.koots.map((koot) => (
                 <tr key={koot.name} className="hover:bg-stone-50/70">
-                  <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">{koot.name}</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900 whitespace-nowrap">{koot.name}</td>
+                  <td className="py-2.5 px-3 font-medium text-stone-900 whitespace-nowrap bg-stone-50/30">
+                    <span className="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[12px] font-medium">
+                      {koot.boyClass}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3 font-medium text-stone-900 whitespace-nowrap bg-stone-50/30">
+                    <span className="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-900 border border-rose-200 text-[12px] font-medium">
+                      {koot.girlClass}
+                    </span>
+                  </td>
                   <td
-                    className={`py-2 px-3 font-mono font-bold whitespace-nowrap ${
+                    className={`py-2.5 px-3 font-mono font-bold text-center whitespace-nowrap ${
                       koot.points === koot.max
                         ? 'text-emerald-800'
                         : koot.points > 0
@@ -370,8 +722,9 @@ export function KundaliMatchingTab({ activeProfileId, profiles }: KundaliMatchin
                   >
                     {koot.points}
                   </td>
-                  <td className="py-2 px-3 font-mono text-stone-600 whitespace-nowrap">{koot.max}</td>
-                  <td className="py-2 px-3 text-stone-700">{koot.description}</td>
+                  <td className="py-2.5 px-3 font-mono text-center text-stone-600 whitespace-nowrap">{koot.max}</td>
+                  <td className="py-2.5 px-3 font-mono text-[12px] text-stone-700">{koot.formula}</td>
+                  <td className="py-2.5 px-3 text-stone-700 leading-snug">{koot.description}</td>
                 </tr>
               ))}
             </tbody>

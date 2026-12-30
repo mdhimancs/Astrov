@@ -165,7 +165,7 @@ export function ActiveYogasSection({
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-stone-200 pb-1.5 text-[11px]">
+      <div className="flex flex-wrap items-end gap-1 border-b border-stone-300">
         {[
           { id: 'ALL', label: `All Yogas (${yogas.length})` },
           { id: 'ACTIVE', label: `⚡ Active in Dasha (${activeCount})` },
@@ -185,10 +185,10 @@ export function ActiveYogasSection({
                 if (tab.id === 'ACTIVE') setFilterActiveOnly(true);
                 else setFilterActiveOnly(false);
               }}
-              className={`px-2 py-0.5 rounded font-bold transition-all cursor-pointer border ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] ring-1 ring-[#EAB1A8] shadow-3xs'
-                  : 'bg-white text-stone-600 border-stone-200 hover:border-[#EAB1A8] hover:bg-[#FFF5F3]'
+                  ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] font-bold'
+                  : 'bg-white text-stone-700 border-stone-300 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
               }`}
             >
               {tab.label}

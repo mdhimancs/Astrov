@@ -561,7 +561,7 @@ export function PanchangTab({
                     key={tab.id}
                     type="button"
                     onClick={() => setFestivalFilter(tab.id as any)}
-                    className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                         : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

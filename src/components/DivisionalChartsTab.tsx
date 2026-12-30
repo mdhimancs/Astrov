@@ -172,7 +172,7 @@ export function DivisionalChartsTab({
           </p>
         </div>
 
-        <div className="flex items-end gap-1.5 text-[12.5px]">
+        <div className="flex items-end gap-1">
           {[
             { id: 'varga', label: 'Varga Charts' },
             { id: 'jaimini', label: 'Jaimini' },
@@ -182,7 +182,7 @@ export function DivisionalChartsTab({
               key={tab.id}
               type="button"
               onClick={() => setSection(tab.id as 'varga' | 'jaimini' | 'ashtakavarga')}
-              className={`px-3.5 py-1.5 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                 section === tab.id
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -219,7 +219,7 @@ export function DivisionalChartsTab({
               </select>
             </div>
 
-            <div className="flex items-end gap-1 text-[12px]">
+            <div className="flex items-end gap-1">
               {[
                 { id: 'north', label: 'North' },
                 { id: 'south', label: 'South' },
@@ -229,7 +229,7 @@ export function DivisionalChartsTab({
                   key={opt.id}
                   type="button"
                   onClick={() => setChartLayout(opt.id as 'north' | 'south' | 'wheel')}
-                  className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
+                  className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     chartLayout === opt.id
                       ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                       : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { ProfileSelector } from './ProfileSelector';
 import { MonthWisePredictions } from './MonthWisePredictions';
-import { WeeklyPredictions } from './WeeklyPredictions';
 import { YearlyPredictions } from './YearlyPredictions';
 import { UnifiedPlanetaryImpactTable } from './UnifiedPlanetaryImpactTable';
 import { VedicReadingsObservations } from './VedicReadingsObservations';
@@ -21,7 +20,6 @@ import {
   checkSadeSati,
   calculateDetailedPlanetaryMovements,
   generateMonthWiseTransitPredictions,
-  generateWeeklyPredictions,
   calculateYearlyPredictions,
   generateCategorizedDosAndDonts,
   calculateUnifiedPlanetaryTable,
@@ -106,8 +104,8 @@ export function MonthWisePredictionsTab({
   });
   const [selectedYear, setSelectedYear] = useState<number>(() => new Date().getFullYear());
   const [readingScope, setReadingScope] = useState<
-    'weekly' | 'monthly' | 'yearly' | 'observations' | 'impacts'
-  >('weekly');
+    'monthly' | 'yearly' | 'observations' | 'impacts'
+  >('monthly');
 
   const [sadeSati, setSadeSati] = useState<{
     inSadeSati: boolean;
@@ -130,9 +128,6 @@ export function MonthWisePredictionsTab({
   const [dosAndDonts, setDosAndDonts] = useState<TransitDosAndDonts | null>(null);
   const [unifiedImpactRecords, setUnifiedImpactRecords] = useState<PlanetaryImpactRecord[]>([]);
 
-  const weeklyPredictions = useMemo(() => {
-    return generateWeeklyPredictions(selectedMonthKey, natalMoonRasi, natalLagnaRasi, sadeSati.inSadeSati);
-  }, [selectedMonthKey, natalMoonRasi, natalLagnaRasi, sadeSati.inSadeSati]);
 
   // Compute Transits & Month-wise Predictions
   const computeTransitsAndMonthly = useCallback((
@@ -248,9 +243,8 @@ export function MonthWisePredictionsTab({
       </div>
 
       {/* Folder-Style Tab Bar */}
-      <div className="flex flex-nowrap items-end gap-1 overflow-x-auto scrollbar-none border-b border-stone-300 text-[13px]">
+      <div className="flex flex-nowrap items-end gap-1 overflow-x-auto scrollbar-none border-b border-stone-300">
         {[
-          { id: 'weekly', title: 'Weekly Forecast' },
           { id: 'monthly', title: 'Monthly Reading' },
           { id: 'yearly', title: 'Yearly & Life-Path' },
           { id: 'observations', title: 'Observations' },
@@ -262,7 +256,7 @@ export function MonthWisePredictionsTab({
               key={card.id}
               type="button"
               onClick={() => setReadingScope(card.id as any)}
-              className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 isActive
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -274,14 +268,7 @@ export function MonthWisePredictionsTab({
         })}
       </div>
 
-      {/* CARD 0: WEEKLY PREDICTIONS COMPONENT */}
-      {readingScope === 'weekly' && (
-        <WeeklyPredictions
-          weeklyPredictions={weeklyPredictions}
-          userName={name}
-          selectedMonthKey={selectedMonthKey}
-        />
-      )}
+      {/* CARD 0: WEEKLY PREDICTIONS REMOVED */}
 
       {/* CARD 1: MONTH-WISE PREDICTIONS COMPONENT */}
       {readingScope === 'monthly' && (

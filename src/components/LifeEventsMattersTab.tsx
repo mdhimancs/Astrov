@@ -104,11 +104,11 @@ export function LifeEventsMattersTab({
 
       {/* Folder-Style View Switcher */}
       <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-300">
-        <div className="flex items-end gap-1.5 overflow-x-auto scrollbar-none">
+        <div className="flex items-end gap-1 overflow-x-auto scrollbar-none">
           <button
             type="button"
             onClick={() => setViewMode('north_indian_all')}
-            className={`px-3 py-1.5 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               viewMode === 'north_indian_all'
                 ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                 : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -120,7 +120,7 @@ export function LifeEventsMattersTab({
           <button
             type="button"
             onClick={() => setViewMode('event_probabilities')}
-            className={`px-3 py-1.5 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
               viewMode === 'event_probabilities'
                 ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                 : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'

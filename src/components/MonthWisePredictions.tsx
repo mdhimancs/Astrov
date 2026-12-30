@@ -63,7 +63,7 @@ export function MonthWisePredictions({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-stone-200">
         <div>
           <h3 className="font-vedic font-bold text-stone-900 text-[15px]">
-            {monthData.monthName} Transit Forecast — {userName}
+            {monthData.monthName} Transit Forecast
           </h3>
           <p className="text-[12.5px] text-stone-600">
             {'★'.repeat(monthData.overallRating)} · Favorable Days: <strong className="text-stone-900">{monthData.favorableDays}</strong> · Caution Days: <strong className="text-stone-900">{monthData.cautionDays}</strong>

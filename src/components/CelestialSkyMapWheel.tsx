@@ -292,11 +292,11 @@ export function CelestialSkyMapWheel({
         {/* Toolbar Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Wheel Mode Switcher */}
-          <div className="flex items-end gap-1 text-[11px]">
+          <div className="flex items-end gap-1">
             <button
               type="button"
               onClick={() => setWheelMode('live')}
-              className={`px-2.5 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap leading-none ${
+              className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                 wheelMode === 'live'
                   ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                   : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -309,7 +309,7 @@ export function CelestialSkyMapWheel({
                 <button
                   type="button"
                   onClick={() => setWheelMode('natal')}
-                  className={`px-2.5 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap leading-none ${
+                  className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     wheelMode === 'natal'
                       ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                       : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -320,7 +320,7 @@ export function CelestialSkyMapWheel({
                 <button
                   type="button"
                   onClick={() => setWheelMode('dual')}
-                  className={`px-2.5 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap leading-none ${
+                  className={`px-2.5 py-1 text-[12.5px] border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                     wheelMode === 'dual'
                       ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
                       : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
@@ -404,14 +404,14 @@ export function CelestialSkyMapWheel({
         </div>
       </div>
 
-      {/* Main Layout: Full-Width 360° Wheel + Selected Planet Details Below */}
-      <div className="space-y-4">
-        {/* SVG Wheel (+20% horizontally & vertically) */}
-        <div className="w-full flex flex-col items-center justify-center relative overflow-hidden py-1">
+      {/* Main Layout: 360° Wheel on Left + Selected Planet (Asc Lagna) Details on Right */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Side: SVG Wheel */}
+        <div className="lg:col-span-7 xl:col-span-8 w-full flex flex-col items-center lg:items-start justify-center lg:justify-start relative overflow-hidden py-1">
           <svg
             viewBox={`0 0 ${size} ${size}`}
             className={`w-full aspect-square select-none drop-shadow-md ${
-              isExpanded ? 'max-w-[1056px]' : 'max-w-[864px]'
+              isExpanded ? 'max-w-[960px]' : 'max-w-[780px]'
             }`}
           >
             <defs>
@@ -483,13 +483,15 @@ export function CelestialSkyMapWheel({
                       {/* Degree Number Label every 30° */}
                       {isMajor30 && (
                         (() => {
-                          const numPos = degToXY(deg + 1.2, rDegreeTicksOuter - 7);
+                          const tickRotAngle = deg > 90 && deg < 270 ? deg + 180 : deg;
+                          const numPos = degToXY(deg, rDegreeTicksOuter - 7);
                           return (
                             <text
                               x={numPos.x}
                               y={numPos.y}
+                              transform={`rotate(${tickRotAngle}, ${numPos.x}, ${numPos.y})`}
                               fill="#92400E"
-                              fontSize="10.5"
+                              fontSize="10"
                               fontWeight="bold"
                               fontFamily="monospace"
                               textAnchor="middle"
@@ -590,8 +592,10 @@ export function CelestialSkyMapWheel({
               const elemStyle = RASI_ELEMENT_STYLES[rasi.element] || RASI_ELEMENT_STYLES['Agni (Fire)'];
               const arcPath = describeArc(startAngle, endAngle, rRasiInner, rRasiOuter);
 
-              const namePos = degToXY(midAngle, (rRasiOuter + rRasiInner) / 2 + 3);
-              const degRangePos = degToXY(midAngle, rRasiInner + 9);
+              // Calculate tangential text rotation so labels remain upright & readable, identical to Nakshatras
+              const rotAngle = midAngle > 90 && midAngle < 270 ? midAngle + 180 : midAngle;
+              const centerPos = degToXY(midAngle, (rRasiOuter + rRasiInner) / 2);
+              const numPos = degToXY(startAngle + 3.8, rRasiOuter - 8);
 
               return (
                 <g
@@ -615,49 +619,61 @@ export function CelestialSkyMapWheel({
                     return <line x1={lStart.x} y1={lStart.y} x2={lEnd.x} y2={lEnd.y} stroke="#B45309" strokeWidth="2" opacity="0.85" />;
                   })()}
 
-                  {/* Vedic Rashi Sanskrit Name */}
+                  {/* Rasi Number Badge (Matching Nakshatra Number Badge) */}
+                  <circle cx={numPos.x} cy={numPos.y} r="7" fill="#FFF1EE" stroke="#D46B62" strokeWidth="0.9" />
                   <text
-                    x={namePos.x}
-                    y={namePos.y}
-                    fill={isLagna ? '#7A1C24' : elemStyle.text}
-                    fontSize="14.5"
-                    fontWeight="900"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    className="pointer-events-none select-none tracking-wide"
-                  >
-                    {rasi.sanskritName}
-                  </text>
-
-                  {/* Degree Span Label */}
-                  <text
-                    x={degRangePos.x}
-                    y={degRangePos.y}
-                    fill="#92400E"
-                    fontSize="9.5"
-                    fontFamily="monospace"
+                    x={numPos.x}
+                    y={numPos.y}
+                    fill="#7A1C24"
+                    fontSize="8.5"
                     fontWeight="bold"
                     textAnchor="middle"
                     dominantBaseline="central"
-                    className="pointer-events-none select-none opacity-85"
                   >
-                    {idx * 30}° - {(idx + 1) * 30}°
+                    {rasi.number}
                   </text>
 
-                  {/* Lagna / Ascendant Banner Badge */}
-                  {isLagna && (
-                    (() => {
-                      const badgePos = degToXY(midAngle, rRasiOuter - 9);
-                      return (
-                        <g transform={`translate(${badgePos.x}, ${badgePos.y})`}>
-                          <rect x="-20" y="-7.5" width="40" height="15" rx="3.5" fill="#C4554D" stroke="#FFF1EE" strokeWidth="1" />
-                          <text fill="#FFFFFF" fontSize="9.5" fontWeight="black" textAnchor="middle" dominantBaseline="central">
-                            LAGNA
-                          </text>
-                        </g>
-                      );
-                    })()
-                  )}
+                  {/* Group with Tangential Rotation: Rasi Name & Degree Span */}
+                  <g transform={`translate(${centerPos.x}, ${centerPos.y}) rotate(${rotAngle})`}>
+                    {/* Lagna / Ascendant Banner Badge */}
+                    {isLagna && (
+                      <g transform="translate(0, -20)">
+                        <rect x="-18" y="-6.5" width="36" height="13" rx="3" fill="#C4554D" stroke="#FFF1EE" strokeWidth="1" />
+                        <text fill="#FFFFFF" fontSize="8.5" fontWeight="black" textAnchor="middle" dominantBaseline="central">
+                          LAGNA
+                        </text>
+                      </g>
+                    )}
+
+                    {/* Vedic Rashi Sanskrit Name */}
+                    <text
+                      x={0}
+                      y={isLagna ? -4 : -5}
+                      fill={isLagna ? '#7A1C24' : elemStyle.text}
+                      fontSize="14"
+                      fontWeight="900"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="pointer-events-none select-none tracking-wide"
+                    >
+                      {rasi.sanskritName}
+                    </text>
+
+                    {/* Degree Span Label (Moving with Rashi tangentially) */}
+                    <text
+                      x={0}
+                      y={isLagna ? 11 : 10}
+                      fill="#92400E"
+                      fontSize="9.5"
+                      fontFamily="monospace"
+                      fontWeight="bold"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="pointer-events-none select-none opacity-85"
+                    >
+                      {idx * 30}° - {(idx + 1) * 30}°
+                    </text>
+                  </g>
                 </g>
               );
             })}
@@ -998,8 +1014,8 @@ export function CelestialSkyMapWheel({
 
         </div>
 
-        {/* Selected Planet Table */}
-        <div className="space-y-4">
+        {/* Right Side: Selected Planet (Asc Lagna) & Aspects */}
+        <div className="lg:col-span-5 xl:col-span-4 w-full space-y-3">
           {activeDetailPlanet ? (() => {
             const houseNum =
               activeDetailPlanet.house ||
@@ -1008,8 +1024,8 @@ export function CelestialSkyMapWheel({
             const rasiDir = getRasiDirection(activeDetailPlanet.rasiNumber);
 
             return (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                <div className={`${planetAspects.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'} overflow-x-auto rounded-xl border border-stone-200 bg-white`}>
+              <div className="space-y-3">
+                <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
                   <table className="w-full text-left text-[13px] border-collapse">
                     <thead>
                       <tr className="bg-stone-50 border-b border-stone-200">
@@ -1078,7 +1094,7 @@ export function CelestialSkyMapWheel({
                 </div>
 
                 {planetAspects.length > 0 && (
-                  <div className="lg:col-span-5 overflow-x-auto rounded-xl border border-stone-200 bg-white">
+                  <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
                     <table className="w-full text-left text-[13px] border-collapse">
                       <thead>
                         <tr className="bg-stone-50 border-b border-stone-200 text-stone-700 font-bold">

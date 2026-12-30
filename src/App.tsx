@@ -26,14 +26,6 @@ import {
 import { Menu, User } from 'lucide-react';
 import { FontSwitcher, FontOptionId, FontSizeOptionId } from './components/FontSwitcher';
 
-const TOP_NAV_SHORT_LABELS: Record<string, string> = {
-  charts: 'Charts',
-  predictive: 'Predictive & Transits',
-  remedies: 'Remedies & Upay',
-  ephemeris: 'Ephemeris',
-  guidance: 'Life Guidance',
-  tools: 'Tools',
-};
 
 export default function App() {
   const [activeTab, setActiveTabState] = useState(() =>
@@ -202,29 +194,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Zone 2: Horizontal Top Navigation Tabs */}
-            <nav className="hidden md:flex items-end gap-1 overflow-x-auto scrollbar-none">
-              {NAVIGATION_CATEGORIES.map((cat) => {
-                const isActive = activeCategoryId === cat.id;
-                return (
-                  <a
-                    key={cat.id}
-                    href={`#${cat.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleSelectCategory(cat.id);
-                    }}
-                    className={`text-[12.5px] whitespace-nowrap shrink-0 px-2.5 py-1 transition-colors border rounded-t-lg rounded-b-none ${
-                      isActive
-                        ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
-                        : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
-                    }`}
-                  >
-                    {TOP_NAV_SHORT_LABELS[cat.id] || cat.label}
-                  </a>
-                );
-              })}
-            </nav>
+
 
             {/* Zone 3: Font Switcher + Profile Action */}
             <div className="flex items-center gap-2 shrink-0">
