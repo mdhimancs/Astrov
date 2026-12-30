@@ -74,17 +74,17 @@ export function PlanetaryAspectsAndAlerts({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 my-3">
       {/* 1. SIGNIFICANT MUTUAL PLANETARY ASPECTS PANEL */}
-      <div className="bg-white rounded-xl border border-amber-200/90 p-3.5 shadow-3xs space-y-2.5">
-        <div className="flex items-center justify-between border-b border-amber-100 pb-2">
+      <div className="bg-white rounded-xl border border-[#F1BEB6] p-3.5 shadow-3xs space-y-2.5">
+        <div className="flex items-center justify-between border-b border-[#F5D0C9] pb-2">
           <div className="flex items-center space-x-2">
-            <span className="p-1 rounded bg-amber-100 text-amber-900 border border-amber-300">
+            <span className="p-1 rounded bg-[#FFE6E0] text-[#9E2A33] border border-[#EAB1A8]">
               <Activity className="w-4 h-4" />
             </span>
             <h4 className="font-vedic font-bold text-stone-950 text-[14px]">
               Significant Planetary Aspects (Yogas &amp; Mutual Influence)
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 text-[10.5px] font-bold border border-amber-300">
+          <span className="px-2 py-0.5 rounded bg-[#FFF1EE] text-[#7A1C24] text-[10.5px] font-bold border border-[#EAB1A8]">
             {aspects.length} Active Connections
           </span>
         </div>
@@ -94,15 +94,15 @@ export function PlanetaryAspectsAndAlerts({
             <p className="text-[12px] text-stone-500 text-center py-4">No close conjunctions, trines, or oppositions detected within orb.</p>
           ) : (
             aspects.map((asp, idx) => (
-              <div key={idx} className="flex items-center justify-between bg-[#FAF6EE] border border-amber-200/70 p-2 rounded-lg text-[12px]">
+              <div key={idx} className="flex items-center justify-between bg-[#FFF8F6] border border-[#F5D0C9] p-2 rounded-lg text-[12px]">
                 <div className="flex items-center space-x-2">
-                  <span className="font-bold text-amber-950">{asp.planetA}</span>
-                  <span className="text-amber-700 font-medium text-[11px]">↔</span>
-                  <span className="font-bold text-amber-950">{asp.planetB}</span>
+                  <span className="font-bold text-[#7A1C24]">{asp.planetA}</span>
+                  <span className="text-[#C4554D] font-medium text-[11px]">↔</span>
+                  <span className="font-bold text-[#7A1C24]">{asp.planetB}</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <span className={`px-2 py-0.5 rounded text-[10.5px] font-bold ${
-                    asp.aspectType === 'Conjunction' ? 'bg-amber-200 text-amber-950 border border-amber-400' :
+                    asp.aspectType === 'Conjunction' ? 'bg-[#FFE6E0] text-[#7A1C24] border border-[#DF8A7E]' :
                     asp.aspectType === 'Trine' ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' :
                     'bg-rose-100 text-rose-900 border border-rose-300'
                   }`}>
@@ -117,10 +117,10 @@ export function PlanetaryAspectsAndAlerts({
       </div>
 
       {/* 2. UPCOMING PLANETARY INGRESSES & STATIONS TOAST PANEL */}
-      <div className="bg-white rounded-xl border border-amber-200/90 p-3.5 shadow-3xs space-y-2.5">
-        <div className="flex items-center justify-between border-b border-amber-100 pb-2">
+      <div className="bg-white rounded-xl border border-[#F1BEB6] p-3.5 shadow-3xs space-y-2.5">
+        <div className="flex items-center justify-between border-b border-[#F5D0C9] pb-2">
           <div className="flex items-center space-x-2">
-            <span className="p-1 rounded bg-amber-100 text-amber-900 border border-amber-300">
+            <span className="p-1 rounded bg-[#FFE6E0] text-[#9E2A33] border border-[#EAB1A8]">
               <Bell className="w-4 h-4 animate-bounce" />
             </span>
             <h4 className="font-vedic font-bold text-stone-950 text-[14px]">
@@ -135,13 +135,13 @@ export function PlanetaryAspectsAndAlerts({
 
         <div className="space-y-2">
           {upcomingAlerts.map((alert) => (
-            <div key={alert.id} className="bg-gradient-to-r from-amber-50/90 to-[#FAF7F2] border border-amber-300/80 p-2.5 rounded-lg flex flex-col space-y-1">
+            <div key={alert.id} className="bg-gradient-to-r from-[#FFF1EE] to-[#FAF7F2] border border-[#EAB1A8] p-2.5 rounded-lg flex flex-col space-y-1">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-amber-950 text-[13px] flex items-center space-x-1.5">
-                  <Zap className="w-3.5 h-3.5 text-amber-600" />
+                <span className="font-bold text-[#7A1C24] text-[13px] flex items-center space-x-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#C4554D]" />
                   <span>{alert.title}</span>
                 </span>
-                <span className="text-[11px] font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded border border-amber-300">
+                <span className="text-[11px] font-bold text-[#7A1C24] bg-[#FFE6E0] px-2 py-0.5 rounded border border-[#DF8A7E]">
                   {alert.date}
                 </span>
               </div>

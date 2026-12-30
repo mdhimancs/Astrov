@@ -53,7 +53,7 @@ export const TransitNatalInteractionChart: React.FC<InteractionChartProps> = ({ 
       .attr('y', (d: InteractionPoint) => y(d.count))
       .attr('width', x.bandwidth())
       .attr('height', (d: InteractionPoint) => height - margin.bottom - y(d.count))
-      .attr('fill', '#d97706'); // amber-600
+      .attr('fill', '#D96B62');
 
     svg.append('g')
       .attr('transform', `translate(0,${height - margin.bottom})`)

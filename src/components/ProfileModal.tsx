@@ -115,11 +115,11 @@ export function ProfileModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-xl border border-amber-300 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto z-50 text-stone-900 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative bg-white rounded-xl border border-[#EAB1A8] shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto z-50 text-stone-900 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="p-3 border-b border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-[#FAF8F5] to-amber-50/70 flex items-center justify-between">
+        <div className="p-3 border-b border-[#F5D0C9] bg-gradient-to-r from-[#FFF1EE] via-[#FAF8F5] to-[#FFF1EE] flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="w-7 h-7 rounded-md bg-amber-600 text-white flex items-center justify-center font-bold shadow-2xs">
+            <div className="w-7 h-7 rounded-md bg-[#C4554D] text-white flex items-center justify-center font-bold shadow-2xs">
               <User className="w-4 h-4" />
             </div>
             <div>
@@ -155,7 +155,7 @@ export function ProfileModal({
               <button
                 type="button"
                 onClick={handleStartAdd}
-                className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[11.5px] font-bold flex items-center space-x-1 cursor-pointer transition-colors shadow-2xs"
+                className="px-2.5 py-1 rounded bg-[#C4554D] hover:bg-[#AA433C] text-white text-[11.5px] font-bold flex items-center space-x-1 cursor-pointer transition-colors shadow-2xs"
               >
                 <span>+ Add Profile</span>
               </button>
@@ -169,8 +169,8 @@ export function ProfileModal({
                     key={p.id}
                     className={`rounded-lg border p-2 flex items-center justify-between gap-2 transition-all ${
                       isActive
-                        ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300'
-                        : 'bg-[#FAF8F5] border-stone-200 hover:border-amber-300'
+                        ? 'bg-[#FFF1EE] border-[#DF8A7E] ring-1 ring-[#EAB1A8]'
+                        : 'bg-[#FAF8F5] border-stone-200 hover:border-[#EAB1A8]'
                     }`}
                   >
                     <div
@@ -185,7 +185,7 @@ export function ProfileModal({
                           {p.name}
                         </span>
                         {p.label && (
-                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                          <span className="px-1.5 py-0.2 rounded text-[9.5px] font-bold bg-[#FFE6E0] text-[#7A1C24] border border-[#F1BEB6]">
                             {p.label}
                           </span>
                         )}
@@ -240,7 +240,7 @@ export function ProfileModal({
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[13px] focus:outline-none focus:border-amber-600 focus:bg-white font-medium"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[13px] focus:outline-none focus:border-[#D46B62] focus:bg-white font-medium"
                   placeholder="e.g. Munish Sharma"
                 />
               </div>
@@ -253,7 +253,7 @@ export function ProfileModal({
                   type="text"
                   value={formLabel}
                   onChange={(e) => setFormLabel(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[13px] focus:outline-none focus:border-amber-600 focus:bg-white"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[13px] focus:outline-none focus:border-[#D46B62] focus:bg-white"
                   placeholder="e.g. Primary, Spouse, Child"
                 />
               </div>
@@ -267,7 +267,7 @@ export function ProfileModal({
                   required
                   value={formBirthDate}
                   onChange={(e) => setFormBirthDate(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-amber-600 focus:bg-white"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-[#D46B62] focus:bg-white"
                 />
               </div>
 
@@ -280,7 +280,7 @@ export function ProfileModal({
                   required
                   value={formBirthTime}
                   onChange={(e) => setFormBirthTime(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-amber-600 focus:bg-white"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-[#D46B62] focus:bg-white"
                 />
               </div>
             </div>
@@ -311,7 +311,7 @@ export function ProfileModal({
                 <select
                   value={formGender}
                   onChange={(e) => setFormGender(e.target.value as any)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-amber-600"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-[#D46B62]"
                 >
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
@@ -327,7 +327,7 @@ export function ProfileModal({
                   type="text"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-amber-600"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 text-[12.5px] focus:outline-none focus:border-[#D46B62]"
                   placeholder="e.g. Birth time verified"
                 />
               </div>
@@ -353,7 +353,7 @@ export function ProfileModal({
                 </button>
                 <button
                   type="submit"
-                  className="px-3.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white text-[12px] font-bold flex items-center space-x-1 shadow-2xs cursor-pointer"
+                  className="px-3.5 py-1 rounded bg-[#C4554D] hover:bg-[#AA433C] text-white text-[12px] font-bold flex items-center space-x-1 shadow-2xs cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Save Profile</span>

@@ -657,8 +657,9 @@ export function ShadbalaD3Chart({
             .attr('y', y(topVal) - 4)
             .attr('width', x.bandwidth() + 6)
             .attr('height', innerHeight - y(topVal) + 6)
-            .attr('fill', 'none')
-            .attr('stroke', '#92400E')
+            .attr('fill', '#FFE6E0')
+            .attr('fill-opacity', 0.35)
+            .attr('stroke', '#C4554D')
             .attr('stroke-width', 1.8)
             .attr('rx', 4)
             .attr('pointer-events', 'none');
@@ -683,7 +684,7 @@ export function ShadbalaD3Chart({
           .attr('text-anchor', 'middle')
           .attr('font-size', '9px')
           .attr('font-weight', '800')
-          .attr('fill', d.planet === selectedPlanetName ? '#92400E' : '#292524')
+          .attr('fill', d.planet === selectedPlanetName ? '#7A1C24' : '#292524')
           .text(`${d.totalRupas}R`);
 
         // Live Alignment Rupas Label
@@ -863,7 +864,7 @@ export function ShadbalaD3Chart({
       .selectAll('.tick text')
       .attr('font-size', '10px') // Smaller for clean fit
       .attr('font-weight', (d) => (d === selectedPlanetName ? '900' : '700'))
-      .attr('fill', (d) => (d === selectedPlanetName ? '#92400E' : '#1C1917'))
+      .attr('fill', (d) => (d === selectedPlanetName ? '#9E2A33' : '#1C1917'))
       .attr('dy', '0.7em')
       .style('cursor', 'pointer')
       .on('click', (_, d) => setSelectedPlanetName(d as GrahaName));
@@ -887,305 +888,115 @@ export function ShadbalaD3Chart({
   if (!selectedPlanetData) return null;
 
   return (
-    <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-2xs space-y-2.5">
-      {/* Header & Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
+    <div className="space-y-4">
+      {/* Minimal Header & Mode Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <div>
-          <div className="flex items-center space-x-1.5">
-            <BarChart3 className="w-4 h-4 text-amber-700" />
-            <h3 className="font-vedic font-bold text-stone-950 text-[15px] tracking-tight">
-              Shadbala (Six-Fold Planetary Strength) — D3.js Visualization
-            </h3>
-          </div>
-          <p className="text-[12px] text-stone-600">
-            Left bar: Parashari Birth Shadbala across all 9 Grahas. Adjacent right bar: Live Effective Strength modified by today&apos;s planetary alignment (Gochar).
-          </p>
+          <h3 className="font-vedic font-bold text-stone-900">
+            Shadbala (Birth vs. Current Transit)
+          </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          {[
-            { id: 'stacked', label: '6-Fold Breakdown (Virupas)' },
-            { id: 'ratio', label: 'Strength Ratio (%)' },
-          ].map((mode) => {
-            const isActive = chartMode === mode.id;
-            return (
-              <div
-                key={mode.id}
-                onClick={() => setChartMode(mode.id as any)}
-                className={`rounded-md px-2.5 py-1 text-[12px] font-vedic font-bold transition-all cursor-pointer border ${
-                  isActive
-                    ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 text-amber-950 shadow-2xs'
-                    : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                }`}
-              >
-                {mode.label}
-              </div>
-            );
-          })}
+        <div className="flex items-end gap-1 text-[12px]">
+          <button
+            type="button"
+            onClick={() => setChartMode('stacked')}
+            className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
+              chartMode === 'stacked'
+                ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+            }`}
+          >
+            Virupas
+          </button>
+          <button
+            type="button"
+            onClick={() => setChartMode('ratio')}
+            className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap ${
+              chartMode === 'ratio'
+                ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+            }`}
+          >
+            Ratio (%)
+          </button>
         </div>
       </div>
 
-      {/* Legend Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FAF8F5] px-2.5 py-1.5 rounded border border-stone-200/80 text-[11px]">
-        {chartMode === 'stacked' ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {SHADBALA_COMPONENT_KEYS.map((item) => (
-              <div key={item.key} className="flex items-center space-x-1">
-                <span
-                  className="w-2.5 h-2.5 rounded-xs inline-block"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span className="font-semibold text-stone-800">{item.label}</span>
-              </div>
-            ))}
-            <div className="flex items-center space-x-1">
-              <span className="w-3 border-t-2 border-dashed border-stone-900 inline-block" />
-              <span className="font-bold text-stone-900">Min Required</span>
-            </div>
-            <div className="flex items-center space-x-1.5 pl-1 border-l border-stone-300">
-              <span className="w-2.5 h-2.5 rounded-xs bg-teal-600 inline-block" />
-              <span className="font-bold text-teal-900">Current Alignment: Boosted</span>
-              <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block ml-1" />
-              <span className="font-bold text-sky-900">Balanced</span>
-              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block ml-1" />
-              <span className="font-bold text-rose-900">Strained</span>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center space-x-1">
-              <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block" />
-              <span className="font-semibold text-stone-800">Birth &ge;115%</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
-              <span className="font-semibold text-stone-800">Birth 100%–114%</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block" />
-              <span className="font-semibold text-stone-800">Birth &lt;100%</span>
-            </div>
-            <div className="flex items-center space-x-1.5 pl-2 border-l border-stone-300">
-              <span className="w-2.5 h-2.5 rounded-xs bg-teal-600 inline-block" />
-              <span className="font-bold text-teal-900">Live Bar: Transit Boosted</span>
-              <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block ml-1" />
-              <span className="font-bold text-sky-900">Balanced</span>
-              <span className="w-2.5 h-2.5 rounded-xs bg-rose-600 inline-block ml-1" />
-              <span className="font-bold text-rose-900">Strained</span>
-            </div>
-          </div>
-        )}
-
-        <span className="text-stone-600 font-semibold">
-          1 Rupa (R) = 60 Virupas
-        </span>
-      </div>
-
-      {/* D3 SVG Container */}
+      {/* D3 Chart */}
       <div ref={containerRef} className="w-full overflow-x-auto">
         <svg ref={svgRef} className="w-full h-[295px] select-none" />
       </div>
 
-      {/* Selected Planet 6-Fold Breakdown Dossier */}
-      <div className="bg-gradient-to-r from-amber-50/60 via-[#FAF8F5] to-white rounded-lg border border-amber-200/90 p-2.5 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/60 pb-1.5">
-          <div className="flex items-center space-x-2">
-            <span className="text-[18px] font-bold text-amber-800">
-              {selectedPlanetData.symbol}
-            </span>
-            <div>
-              <h4 className="font-vedic font-bold text-stone-950 text-[15px] leading-none">
-                {selectedPlanetData.planet} ({selectedPlanetData.englishName}) — Natal H{selectedPlanetData.house} ({selectedPlanetData.rasiName})
-              </h4>
-              <span className="text-[11px] font-semibold text-stone-600">
-                Birth Shadbala: <strong className="text-stone-950">{selectedPlanetData.totalVirupas}V ({selectedPlanetData.totalRupas}R)</strong> · Live Alignment: <strong className={selectedPlanetData.transitModifierVirupas > 4 ? 'text-teal-800' : selectedPlanetData.transitModifierVirupas < -4 ? 'text-rose-800' : 'text-sky-800'}>{selectedPlanetData.liveVirupas}V ({selectedPlanetData.liveRupas}R / {selectedPlanetData.transitModifierVirupas >= 0 ? `+${selectedPlanetData.transitModifierVirupas}V` : `${selectedPlanetData.transitModifierVirupas}V`})</strong> · Min Required: <strong className="text-stone-950">{selectedPlanetData.requiredVirupas}V ({selectedPlanetData.requiredRupas}R)</strong>
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center space-x-1.5 flex-wrap">
-            <span className="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-950 text-[11px] font-black">
-              Birth: {selectedPlanetData.strengthRatio}%
-            </span>
-            <span
-              className={`px-2 py-0.5 rounded text-[11px] font-black border ${
-                selectedPlanetData.transitModifierVirupas > 4
-                  ? 'bg-teal-50 text-teal-900 border-teal-300'
-                  : selectedPlanetData.transitModifierVirupas < -4
-                  ? 'bg-rose-50 text-rose-900 border-rose-300'
-                  : 'bg-sky-50 text-sky-900 border-sky-300'
-              }`}
-            >
-              Live: {selectedPlanetData.liveStrengthRatio}% ({selectedPlanetData.transitImpactLabel})
-            </span>
-          </div>
-        </div>
-
-        {/* 6 Bala Component Mini Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 text-[12px]">
-          {[
-            { label: '1. Sthana Bala', sub: 'Positional', val: selectedPlanetData.sthanaBala, color: 'text-amber-800' },
-            { label: '2. Dig Bala', sub: 'Directional', val: selectedPlanetData.digBala, color: 'text-sky-800' },
-            { label: '3. Kala Bala', sub: 'Temporal', val: selectedPlanetData.kalaBala, color: 'text-purple-800' },
-            { label: '4. Cheshta Bala', sub: 'Motional', val: selectedPlanetData.cheshtaBala, color: 'text-emerald-800' },
-            { label: '5. Naisargika', sub: 'Natural', val: selectedPlanetData.naisargikaBala, color: 'text-rose-800' },
-            { label: '6. Drik Bala', sub: 'Aspectual', val: selectedPlanetData.drikBala, color: 'text-indigo-800' },
-          ].map((b) => (
-            <div key={b.label} className="bg-white rounded border border-stone-200/90 px-2 py-1.5">
-              <span className={`text-[11px] font-black uppercase tracking-wider block ${b.color}`}>
-                {b.label}
-              </span>
-              <div className="text-[14px] font-vedic font-bold text-stone-950 mt-0.5">
-                {b.val} <span className="text-[11px] font-normal text-stone-500">Virupas</span>
-              </div>
-              <span className="text-[10px] text-stone-500 block">{b.sub} Strength</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="space-y-1">
-          <p className="text-[12.5px] text-stone-800 leading-snug">
-            <strong className="text-stone-950">Birth Shadbala Synthesis:</strong>{' '}
-            {selectedPlanetData.influenceSummary}
-          </p>
-          <div className="flex items-start space-x-1.5 bg-white rounded border border-stone-200/90 px-2.5 py-1.5">
-            <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0 mt-0.5" />
-            <p className="text-[12.5px] text-stone-800 leading-snug">
-              <strong className="text-teal-900">Current Planetary Alignment Effect:</strong>{' '}
-              {selectedPlanetData.transitEffectSummary}
-            </p>
-          </div>
-        </div>
-
-        {/* Targeted Suggestions to Improve Selected Planet's Shadbala Strength */}
-        <div className="bg-white rounded-md border border-amber-200/90 p-2.5 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-1 border-b border-stone-100 pb-1">
-            <div className="flex items-center space-x-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-              <h5 className="font-vedic font-bold text-stone-950 text-[14px]">
-                Suggestions to Improve {selectedPlanetData.planet} ({selectedPlanetData.englishName}) Shadbala Strength
-              </h5>
-            </div>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">
-              Power Day: {selectedPlanetData.improvement.weekday}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 text-[12px]">
-            <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-              <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 block">
-                1. Vedic Beej Mantra &amp; Stotra
-              </span>
-              <p className="text-stone-800 leading-snug">
-                {selectedPlanetData.improvement.beejMantra}
-              </p>
-            </div>
-
-            <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-              <span className="text-[11px] font-black uppercase tracking-wider text-emerald-900 block">
-                2. Lifestyle &amp; Karma Alignment
-              </span>
-              <p className="text-stone-800 leading-snug">
-                {selectedPlanetData.improvement.lifestyleAndKarma}
-              </p>
-            </div>
-
-            <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-              <span className="text-[11px] font-black uppercase tracking-wider text-purple-900 block">
-                3. Charitable Dana &amp; Upay
-              </span>
-              <p className="text-stone-800 leading-snug">
-                {selectedPlanetData.improvement.danaAndUpay}
-              </p>
-            </div>
-
-            <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-              <span className="text-[11px] font-black uppercase tracking-wider text-sky-900 block">
-                4. Weakest Bala &amp; Directional Boost
-              </span>
-              <p className="text-stone-800 leading-snug">
-                <strong>Focus ({selectedPlanetData.weakestBalaName.split(' ')[0]}):</strong>{' '}
-                {selectedPlanetData.weakestBalaTip}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ALL 9 PLANETS — SHADBALA STRENGTH IMPROVEMENT GUIDE (AT-A-GLANCE DECK) */}
-      <div className="space-y-2 pt-1 border-t border-stone-200/80">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-          <div className="flex items-center space-x-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-700" />
-            <h4 className="font-vedic font-bold text-stone-950 text-[14px] uppercase tracking-wider">
-              All 9 Planets — Shadbala Strength Improvement &amp; Remedial Guide
-            </h4>
-          </div>
-          <span className="text-[11px] text-stone-600 font-medium">
-            Click any planet card to highlight its 6-fold strength in the chart above
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {shadbalaData.map((item) => {
-            const isSelected = item.planet === selectedPlanetData.planet;
-            return (
-              <div
-                key={item.planet}
-                onClick={() => handleSelectPlanet(item.planet)}
-                className={`rounded-lg border p-2.5 transition-all cursor-pointer space-y-1.5 ${
-                  isSelected
-                    ? 'bg-amber-50/80 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                    : 'bg-[#FAF8F5]/70 hover:bg-white border-stone-200/90 hover:border-amber-300'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1.5 border-b border-stone-200/70 pb-1">
-                  <div className="flex items-center space-x-1.5">
-                    <span className="text-[15px] font-bold text-amber-800">{item.symbol}</span>
-                    <span className="font-vedic font-bold text-stone-950 text-[14px]">
-                      {item.planet} ({item.englishName})
-                    </span>
-                    <span className="text-[11px] font-bold text-stone-600">
-                      H{item.house}
-                    </span>
-                  </div>
-
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border ${
-                      item.strengthRatio >= 115
-                        ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                        : item.strengthRatio >= 100
-                        ? 'bg-amber-100 text-amber-900 border-amber-300'
-                        : 'bg-rose-100 text-rose-900 border-rose-300'
+      {/* Single Clean Summary Table for All 9 Planets */}
+      <div className="overflow-x-auto rounded-lg border border-stone-200">
+        <table className="w-full text-left border-collapse">
+          <thead className="bg-[#FAF8F5] border-b border-stone-200">
+            <tr>
+              <th className="px-3 py-2">Planet</th>
+              <th className="px-2 py-2 text-right">Sthana</th>
+              <th className="px-2 py-2 text-right">Dig</th>
+              <th className="px-2 py-2 text-right">Kala</th>
+              <th className="px-2 py-2 text-right">Cheshta</th>
+              <th className="px-2 py-2 text-right">Naisarg.</th>
+              <th className="px-2 py-2 text-right">Drik</th>
+              <th className="px-3 py-2 text-right">Birth</th>
+              <th className="px-3 py-2 text-right">Live</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100">
+            {shadbalaData.map((item) => {
+              const isSelected = item.planet === selectedPlanetData.planet;
+              return (
+                <tr
+                  key={item.planet}
+                  onClick={() => handleSelectPlanet(item.planet)}
+                  className={`cursor-pointer transition-colors ${
+                    isSelected ? 'bg-[#FFF1EE]' : 'hover:bg-[#FFF8F6]'
+                  }`}
+                >
+                  <td className="px-3 py-2 font-semibold text-stone-900 whitespace-nowrap">
+                    {item.symbol} {item.planet} (H{item.house})
+                  </td>
+                  <td className="px-2 py-2 text-right text-stone-700">{item.sthanaBala}</td>
+                  <td className="px-2 py-2 text-right text-stone-700">{item.digBala}</td>
+                  <td className="px-2 py-2 text-right text-stone-700">{item.kalaBala}</td>
+                  <td className="px-2 py-2 text-right text-stone-700">{item.cheshtaBala}</td>
+                  <td className="px-2 py-2 text-right text-stone-700">{item.naisargikaBala}</td>
+                  <td className="px-2 py-2 text-right text-stone-700">{item.drikBala}</td>
+                  <td className="px-3 py-2 text-right font-semibold text-stone-900 whitespace-nowrap">
+                    {item.totalRupas}R ({item.strengthRatio}%)
+                  </td>
+                  <td
+                    className={`px-3 py-2 text-right font-semibold whitespace-nowrap ${
+                      item.transitModifierVirupas > 4
+                        ? 'text-teal-800'
+                        : item.transitModifierVirupas < -4
+                        ? 'text-rose-800'
+                        : 'text-sky-800'
                     }`}
                   >
-                    {item.totalRupas}R ({item.strengthRatio}%)
-                  </span>
-                </div>
+                    {item.liveRupas}R ({item.liveStrengthRatio}%)
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-                <div className="space-y-1 text-[12px]">
-                  <p className="text-stone-800 leading-snug">
-                    <strong className="text-amber-900">Mantra ({item.improvement.weekday.split(' ')[0]}):</strong>{' '}
-                    {item.improvement.beejMantra}
-                  </p>
-                  <p className="text-stone-700 leading-snug">
-                    <strong className="text-emerald-900">Lifestyle &amp; Karma:</strong>{' '}
-                    {item.improvement.lifestyleAndKarma}
-                  </p>
-                  <p className="text-stone-700 leading-snug">
-                    <strong className="text-purple-900">Dana &amp; Upay:</strong>{' '}
-                    {item.improvement.danaAndUpay}
-                  </p>
-                  <p className="text-stone-600 leading-snug text-[11px] pt-0.5 border-t border-stone-200/60">
-                    <strong className="text-stone-900">Directional &amp; Color Boost:</strong>{' '}
-                    {item.improvement.colorAndMetal}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      {/* Plain Simple Details for Selected Planet (No Nested Mini-Cards) */}
+      <div className="space-y-1.5 pt-2 border-t border-stone-200 text-stone-800">
+        <p>
+          <strong>{selectedPlanetData.symbol} {selectedPlanetData.planet} ({selectedPlanetData.englishName}):</strong>{' '}
+          {selectedPlanetData.influenceSummary} {selectedPlanetData.transitEffectSummary}
+        </p>
+        <p>
+          <strong>Remedy ({selectedPlanetData.improvement.weekday.split(' ')[0]}):</strong>{' '}
+          {selectedPlanetData.improvement.beejMantra} · {selectedPlanetData.improvement.danaAndUpay}
+        </p>
       </div>
     </div>
   );
 }
+

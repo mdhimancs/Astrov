@@ -1,22 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  Sparkles,
-  Flame,
-  ShieldCheck,
-  AlertTriangle,
-  Gem,
-  BookOpen,
-  Sun,
-  HeartHandshake,
-  Compass,
-  CheckCircle2,
-  Loader2,
-  Layers,
-  Award,
-  Clock,
-  Activity,
-  Feather,
-} from 'lucide-react';
+import { Sparkles, Loader2 } from 'lucide-react';
 import {
   calculatePlanetaryPositions,
   calculateVimshottariDasha,
@@ -881,888 +864,527 @@ export function UpayRemediesTab({
     return ordered;
   }, [astroDiagnostics]);
 
+  const DECK_TABS: { id: 'kundali' | 'dasha' | 'gemstones' | 'lifestyle' | 'all'; label: string }[] = [
+    { id: 'kundali', label: 'Kundali Remedies' },
+    { id: 'dasha', label: 'Dasha & Antardasha' },
+    { id: 'gemstones', label: 'Gemstones & Rudraksha' },
+    { id: 'lifestyle', label: 'Lal Kitab & Lifestyle' },
+    { id: 'all', label: 'All Remedies' },
+  ];
+
+  const showKundali = selectedDeck === 'all' || selectedDeck === 'kundali' || selectedDeck === ('challenges' as any);
+  const showDasha = selectedDeck === 'all' || selectedDeck === 'dasha';
+  const showGemstones = selectedDeck === 'all' || selectedDeck === 'gemstones';
+  const showLifestyle = selectedDeck === 'all' || selectedDeck === 'lifestyle';
+
   return (
-    <div className="w-full space-y-2">
-      {/* TOP DIAGNOSTIC HEADER BANNER */}
-      <div className="bg-amber-50/60 border border-amber-200/90 rounded-lg px-2.5 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-3xs">
-        <div className="space-y-0.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="p-1 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold">
-              <Flame className="w-3.5 h-3.5 text-amber-800" />
-            </span>
-            <h1 className="text-[16px] font-vedic font-bold text-stone-950 leading-tight">
-              Vedic Upay &amp; Remedies (Planetary Harmonization)
-            </h1>
-            <span className="px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-950 text-[11px] font-bold">
-              Lagna: {astroDiagnostics.lagnaRasiObj.sanskritName} ({astroDiagnostics.lagnaLord})
-            </span>
-            <span className="px-2 py-0.5 rounded bg-white border border-sky-200 text-sky-950 text-[11px] font-bold">
-              Moon: {astroDiagnostics.moonRasiObj.sanskritName} • {astroDiagnostics.nakshatra}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-950 text-[11px] font-bold">
-              Active Dasha: {astroDiagnostics.mahaLord} – {astroDiagnostics.antarLord}
-            </span>
-          </div>
-          <p className="text-[12px] text-stone-600">
-            Personalized Mantras, Ratna (Gemstones), Rudraksha, Lifestyle Dinacharya &amp; Lal Kitab Upayas tailored to your natal chart challenges and active Dasha period
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-5 text-stone-800">
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
+        <div>
+          <h1 className="text-[18px] font-vedic font-bold text-stone-950">
+            Vedic Upay &amp; Remedies
+          </h1>
+          <p className="text-[13px] text-stone-600">
+            {astroDiagnostics.lagnaRasiObj.sanskritName} Lagna ({astroDiagnostics.lagnaLord}) · Moon in {astroDiagnostics.moonRasiObj.sanskritName} ({astroDiagnostics.nakshatra}) · Active Dasha: {astroDiagnostics.mahaLord} – {astroDiagnostics.antarLord}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleGenerateAiUpay}
             disabled={isLoadingAi}
-            className="inline-flex items-center space-x-1.5 bg-stone-900 hover:bg-stone-800 text-white text-[12px] font-semibold py-1 px-2.5 rounded transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white text-[12px] font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
           >
             {isLoadingAi ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                <span>Synthesizing Upay...</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFDCD5]" />
+                <span>Synthesizing...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FFDCD5]" />
                 <span>AI Upay Synthesis</span>
               </>
             )}
           </button>
 
           {onNavigateToDasha && (
-            <div
+            <button
+              type="button"
               onClick={onNavigateToDasha}
-              className="rounded px-2 py-1 text-[11px] font-vedic font-bold bg-white border border-purple-200 text-purple-900 hover:border-purple-400 cursor-pointer flex items-center gap-1"
+              className="text-[12px] font-semibold text-[#9E2A33] hover:text-[#7A1C24] underline cursor-pointer"
             >
-              <Layers className="w-3 h-3 text-purple-700" />
-              <span>Dasha</span>
-            </div>
+              View Dasha
+            </button>
+          )}
+          {onNavigateToBirthCharts && (
+            <button
+              type="button"
+              onClick={onNavigateToBirthCharts}
+              className="text-[12px] font-semibold text-stone-700 hover:text-stone-950 underline cursor-pointer"
+            >
+              Charts
+            </button>
           )}
         </div>
       </div>
 
-      {/* OPTIONAL AI PERSONALIZED UPAY SYNTHESIS PANEL */}
+      {/* FOLDER-STYLE DECK TABS */}
+      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto">
+        {DECK_TABS.map((tab) => {
+          const isActive =
+            selectedDeck === tab.id || (tab.id === 'kundali' && selectedDeck === ('challenges' as any));
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedDeck(tab.id)}
+              className={`px-3.5 py-2 text-[13px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+                isActive
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* OPTIONAL AI SYNTHESIS */}
       {aiError && (
-        <div className="text-[12px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-2.5 py-1">
-          {aiError}
-        </div>
+        <p className="text-[13px] text-[#9E2A33]">{aiError}</p>
       )}
 
       {aiUpayData && (
-        <div className="bg-gradient-to-r from-amber-50/90 via-[#FAF8F5] to-purple-50/80 rounded-lg border border-amber-300 p-2.5 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between border-b border-amber-200/70 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <Sparkles className="w-4 h-4 text-amber-700" />
-              <h2 className="font-vedic font-bold text-stone-950 text-[14px]">
-                {aiUpayData.headline}
-              </h2>
-            </div>
-            <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-black uppercase tracking-wider">
-              AI Jyotish Prescription
-            </span>
-          </div>
-          <p className="text-[13px] text-stone-800 leading-snug">
-            {aiUpayData.diagnosticSummary}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 text-[12px]">
-            <div className="bg-white/90 rounded border border-purple-200 p-2">
-              <strong className="text-purple-950 font-bold block mb-0.5">Mantra Sadhana</strong>
-              <p className="text-stone-700 leading-snug">{aiUpayData.mantraSadhana}</p>
-            </div>
-            <div className="bg-white/90 rounded border border-amber-200 p-2">
-              <strong className="text-amber-950 font-bold block mb-0.5">Gemstone Guidance</strong>
-              <p className="text-stone-700 leading-snug">{aiUpayData.gemstoneGuidance}</p>
-            </div>
-            <div className="bg-white/90 rounded border border-emerald-200 p-2">
-              <strong className="text-emerald-950 font-bold block mb-0.5">Lifestyle &amp; Karma</strong>
-              <p className="text-stone-700 leading-snug">{aiUpayData.lifestyleAndKarma}</p>
-            </div>
-            <div className="bg-white/90 rounded border border-rose-200 p-2">
-              <strong className="text-rose-950 font-bold block mb-0.5">Lal Kitab Special Upay</strong>
-              <p className="text-stone-700 leading-snug">{aiUpayData.lalKitabSpecialUpay}</p>
-            </div>
-          </div>
-        </div>
+        <section className="space-y-2 pb-4 border-b border-stone-200 text-[13.5px] leading-relaxed">
+          <h2 className="font-vedic font-bold text-stone-950 text-[15.5px]">
+            {aiUpayData.headline}
+          </h2>
+          <p className="text-stone-700">{aiUpayData.diagnosticSummary}</p>
+          <ul className="list-disc pl-5 space-y-1 text-stone-700">
+            <li><strong className="text-stone-900">Mantra Sadhana:</strong> {aiUpayData.mantraSadhana}</li>
+            <li><strong className="text-stone-900">Gemstone Guidance:</strong> {aiUpayData.gemstoneGuidance}</li>
+            <li><strong className="text-stone-900">Lifestyle &amp; Karma:</strong> {aiUpayData.lifestyleAndKarma}</li>
+            <li><strong className="text-stone-900">Lal Kitab Upay:</strong> {aiUpayData.lalKitabSpecialUpay}</li>
+          </ul>
+        </section>
       )}
 
-      {/* UPAY & REMEDIES — 5-CARD DECK SELECTOR (COMPACT HEIGHT -30%) */}
-      <div className="bg-white/85 backdrop-blur-sm rounded-lg border border-stone-200/90 px-2 py-1.5 shadow-3xs">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
-          {[
-            {
-              id: 'kundali',
-              title: '1. Janam Kundali Remedies',
-              hindi: 'जन्म कुण्डली उपाय',
-              desc: 'Dusthana, Weak Grahas & Dosha',
-              icon: AlertTriangle,
-            },
-            {
-              id: 'dasha',
-              title: '2. Dasha & Antardasha',
-              hindi: 'दशा-अन्तर्दशा उपाय',
-              desc: 'Active Period Pacification',
-              icon: Clock,
-            },
-            {
-              id: 'gemstones',
-              title: 'Gemstones & Rudraksha',
-              hindi: 'रत्न एवं रुद्राक्ष',
-              desc: 'Trikona Ratna & Mukhi Therapy',
-              icon: Gem,
-            },
-            {
-              id: 'lifestyle',
-              title: 'Lal Kitab & Lifestyle',
-              hindi: 'दिनचर्या एवं टोटके',
-              desc: 'Karma Upay & Daily Habits',
-              icon: Sun,
-            },
-            {
-              id: 'all',
-              title: 'All Remedies Master',
-              hindi: 'सम्पूर्ण उपाय संग्रह',
-              desc: 'Unified Vedic Prescription',
-              icon: Sparkles,
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            const isActive = selectedDeck === card.id || (card.id === 'kundali' && selectedDeck === ('challenges' as any));
-            return (
-              <div
-                key={card.id}
-                onClick={() => setSelectedDeck(card.id as any)}
-                className={`group relative rounded-lg px-2 py-1.5 transition-all duration-150 cursor-pointer border flex flex-col justify-center text-left select-none ${
-                  isActive
-                    ? 'bg-gradient-to-br from-amber-50 via-white to-orange-50/60 border-amber-400 ring-1 ring-amber-300 shadow-xs'
-                    : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-3xs'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <div className="flex items-center space-x-1.5 min-w-0">
-                    <Icon
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        isActive ? 'text-amber-700' : 'text-stone-400 group-hover:text-amber-600'
-                      }`}
-                    />
-                    <span
-                      className={`font-vedic font-bold text-[11.5px] leading-tight truncate ${
-                        isActive ? 'text-amber-950 font-black' : 'text-stone-900'
-                      }`}
-                    >
-                      {card.title}
-                    </span>
-                  </div>
-                  {isActive && <div className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0" />}
-                </div>
-                <div className="flex items-center space-x-1 text-[9.5px] text-stone-500 truncate mt-0.5">
-                  <span className={`font-semibold shrink-0 ${isActive ? 'text-amber-800' : 'text-stone-500'}`}>
-                    {card.hindi}
-                  </span>
-                  <span>•</span>
-                  <span className="truncate">{card.desc}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* 1. JANAM KUNDALI REMEDIES */}
+      {showKundali && (
+        <section className="space-y-4">
+          <h2 className="font-vedic font-bold text-stone-950 text-[16px]">
+            Janam Kundali Remedies &amp; Dosha Assessment
+          </h2>
 
-      {/* 2. CURRENT MAHADASHA & ANTARDASHA REMEDIAL PROTOCOL */}
-      {(selectedDeck === 'all' || selectedDeck === 'dasha') && (
-        <div className="bg-white rounded-lg border border-purple-200/90 p-2.5 shadow-3xs space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <Clock className="w-4 h-4 text-purple-700" />
-              <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                2. Dasha &amp; Antardasha Based Remedies ({astroDiagnostics.mahaLord} Mahadasha • {astroDiagnostics.antarLord} Antardasha)
-              </h2>
-            </div>
-            <span className="px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-950 text-[11px] font-bold">
-              Active Window: {astroDiagnostics.antarInfo.startMonthYear} – {astroDiagnostics.antarInfo.endMonthYear}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-            {/* Mahadasha Lord Remedy Card */}
-            <div className="bg-amber-50/40 rounded-lg border border-amber-200/90 p-2.5 space-y-2">
-              <div className="flex items-center justify-between border-b border-amber-200/70 pb-1.5">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                    Macro Mahadasha Lord ({astroDiagnostics.mahaInfo.startMonthYear} – {astroDiagnostics.mahaInfo.endMonthYear})
-                  </span>
-                  <h3 className="text-[15px] font-vedic font-bold text-stone-950">
-                    {mahaRemedy.sanskritTitle} — Natal H{astroDiagnostics.mahaPlanetPos?.house || 1} ({astroDiagnostics.mahaPlanetPos?.rasiName || 'Mesha'})
-                  </h3>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold">
-                  {mahaRemedy.rulingDay}
-                </span>
-              </div>
-
-              <div className="space-y-1.5 text-[12px]">
-                <div className="bg-white rounded border border-amber-200/80 p-2">
-                  <strong className="text-amber-950 block text-[11px] uppercase tracking-wider">
-                    1. Mahadasha Beej Mantra &amp; Stotra
-                  </strong>
-                  <p className="font-bold text-stone-900 mt-0.5">{mahaRemedy.beejMantra}</p>
-                  <p className="text-stone-600 mt-0.5">
-                    <strong>Stotra:</strong> {mahaRemedy.stotra} • <strong>Timing:</strong> {mahaRemedy.bestTime}
-                  </p>
-                </div>
-
-                <div className="bg-white rounded border border-stone-200/80 p-2">
-                  <strong className="text-stone-900 block text-[11px] uppercase tracking-wider">
-                    2. Mahadasha Lifestyle &amp; Karma Alignment
-                  </strong>
-                  <ul className="mt-0.5 space-y-0.5 text-stone-700">
-                    {mahaRemedy.lifestyleChanges.map((item, i) => (
-                      <li key={i} className="flex items-start space-x-1.5">
-                        <span className="text-amber-700 font-bold">•</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="bg-white rounded border border-emerald-200/80 p-2">
-                  <strong className="text-emerald-950 block text-[11px] uppercase tracking-wider">
-                    3. Prescribed Dana (Charity) &amp; Rudraksha
-                  </strong>
-                  <p className="text-stone-700 mt-0.5">{mahaRemedy.charityDana}</p>
-                  <p className="text-emerald-900 font-semibold mt-0.5">
-                    Rudraksha: {mahaRemedy.rudraksha} • Vastu Direction: {mahaRemedy.vastuDirection}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Antardasha Sub-Lord Remedy Card */}
-            <div className="bg-purple-50/40 rounded-lg border border-purple-200/90 p-2.5 space-y-2">
-              <div className="flex items-center justify-between border-b border-purple-200/70 pb-1.5">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-800 block">
-                    Active Antardasha Sub-Lord ({astroDiagnostics.antarInfo.startMonthYear} – {astroDiagnostics.antarInfo.endMonthYear})
-                  </span>
-                  <h3 className="text-[15px] font-vedic font-bold text-stone-950">
-                    {antarRemedy.sanskritTitle} — Natal H{astroDiagnostics.antarPlanetPos?.house || 1} ({astroDiagnostics.antarPlanetPos?.rasiName || 'Mesha'})
-                  </h3>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-950 border border-purple-300 text-[11px] font-bold">
-                  {antarRemedy.rulingDay}
-                </span>
-              </div>
-
-              <div className="space-y-1.5 text-[12px]">
-                <div className="bg-white rounded border border-purple-200/80 p-2">
-                  <strong className="text-purple-950 block text-[11px] uppercase tracking-wider">
-                    1. Sub-Period Beej Mantra &amp; Stotra
-                  </strong>
-                  <p className="font-bold text-stone-900 mt-0.5">{antarRemedy.beejMantra}</p>
-                  <p className="text-stone-600 mt-0.5">
-                    <strong>Stotra:</strong> {antarRemedy.stotra} • <strong>Timing:</strong> {antarRemedy.bestTime}
-                  </p>
-                </div>
-
-                <div className="bg-white rounded border border-stone-200/80 p-2">
-                  <strong className="text-stone-900 block text-[11px] uppercase tracking-wider">
-                    2. Sub-Period Lifestyle &amp; Daily Discipline
-                  </strong>
-                  <ul className="mt-0.5 space-y-0.5 text-stone-700">
-                    {antarRemedy.lifestyleChanges.map((item, i) => (
-                      <li key={i} className="flex items-start space-x-1.5">
-                        <span className="text-purple-700 font-bold">•</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="bg-white rounded border border-emerald-200/80 p-2">
-                  <strong className="text-emerald-950 block text-[11px] uppercase tracking-wider">
-                    3. Sub-Period Dana &amp; Lal Kitab Upay
-                  </strong>
-                  <p className="text-stone-700 mt-0.5">{antarRemedy.charityDana}</p>
-                  <p className="text-purple-900 font-semibold mt-0.5">
-                    Lal Kitab: {antarRemedy.lalKitabUpay}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 1. JANAM KUNDALI BASED REMEDIES (NATAL CHART REMEDIES) */}
-      {(selectedDeck === 'all' || selectedDeck === 'kundali' || selectedDeck === ('challenges' as any)) && (
-        <div className="bg-white rounded-lg border border-amber-300/90 p-2.5 shadow-3xs space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <AlertTriangle className="w-4 h-4 text-amber-700" />
-              <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                1. Janam Kundali Based Remedies (जन्म कुण्डली आधारित उपाय)
-              </h2>
-            </div>
-            <span className="text-[11px] font-semibold text-stone-600">
-              Lagna: {astroDiagnostics.lagnaRasiObj.sanskritName} • Diagnosed from Dusthana (H6/H8/H12), Low Shadbala &amp; Natal Doshas
-            </span>
-          </div>
-
-          {/* Natal Doshas Diagnostics Bar */}
-          <div className="bg-[#FAF8F5] rounded-lg border border-amber-200/80 p-2 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="font-vedic font-bold text-[12px] text-stone-900 flex items-center space-x-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
-                <span>Natal Dosha &amp; Affliction Diagnostic Assessment</span>
-              </span>
-              <span className="text-[10px] text-stone-500">Based on Planetary Houses &amp; Conjunctions</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 text-[11.5px]">
-              {/* Manglik / Kuja Dosha */}
-              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900">Manglik (Kuja) Dosha</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
-                      astroDiagnostics.doshas.manglik.isPresent
-                        ? astroDiagnostics.doshas.manglik.isCancelled
-                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                          : 'bg-rose-100 text-rose-900 border border-rose-300'
-                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    }`}
-                  >
+          {/* Natal Doshas Table */}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3 w-48">Natal Dosha / Yoga</th>
+                  <th className="py-2 px-3 w-36">Status</th>
+                  <th className="py-2 px-3">Assessment &amp; Prescribed Pacification</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200">
+                <tr>
+                  <td className="py-2 px-3 font-medium text-stone-900">Manglik (Kuja) Dosha</td>
+                  <td className="py-2 px-3 font-semibold text-stone-800">
                     {astroDiagnostics.doshas.manglik.isPresent
                       ? astroDiagnostics.doshas.manglik.isCancelled
                         ? 'Cancelled'
                         : `Active (H${astroDiagnostics.doshas.manglik.house})`
                       : 'Not Present'}
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-stone-600 leading-snug">
-                  {astroDiagnostics.doshas.manglik.isPresent
-                    ? `Mars in House ${astroDiagnostics.doshas.manglik.house} (${astroDiagnostics.doshas.manglik.rasiName}). Recite Hanuman Chalisa daily; offer vermilion and red lentils on Tuesdays.`
-                    : 'Mars is placed in non-Kuja houses. Marital harmony supported.'}
-                </p>
-              </div>
-
-              {/* Kaal Sarp Yoga */}
-              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900">Kaal Sarp Yoga</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
-                      astroDiagnostics.doshas.kaalSarp.isPresent
-                        ? 'bg-purple-100 text-purple-900 border border-purple-300'
-                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    }`}
-                  >
+                  </td>
+                  <td className="py-2 px-3 text-stone-700">
+                    {astroDiagnostics.doshas.manglik.isPresent
+                      ? `Mars in House ${astroDiagnostics.doshas.manglik.house} (${astroDiagnostics.doshas.manglik.rasiName}). Recite Hanuman Chalisa daily and offer red lentils on Tuesdays.`
+                      : 'Mars is placed in non-Kuja houses. Marital harmony supported.'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-medium text-stone-900">Kaal Sarp Yoga</td>
+                  <td className="py-2 px-3 font-semibold text-stone-800">
                     {astroDiagnostics.doshas.kaalSarp.isPresent ? 'Present' : 'Not Present'}
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-stone-600 leading-snug">
-                  {astroDiagnostics.doshas.kaalSarp.isPresent
-                    ? 'Planets hemmed between Rahu and Ketu. Perform Maha Mrityunjaya Japa and offer raw milk to Shiva Lingam on Mondays.'
-                    : 'Planets are freely distributed outside nodal axis. No Kaal Sarp constriction.'}
-                </p>
-              </div>
-
-              {/* Pitra Dosha */}
-              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900">Pitra Dosha</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
-                      astroDiagnostics.doshas.pitra.isPresent
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    }`}
-                  >
+                  </td>
+                  <td className="py-2 px-3 text-stone-700">
+                    {astroDiagnostics.doshas.kaalSarp.isPresent
+                      ? 'Planets hemmed between Rahu and Ketu. Perform Maha Mrityunjaya Japa and offer raw milk to Shiva Lingam on Mondays.'
+                      : 'Planets are freely distributed outside the nodal axis. No Kaal Sarp constriction.'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-medium text-stone-900">Pitra Dosha</td>
+                  <td className="py-2 px-3 font-semibold text-stone-800">
                     {astroDiagnostics.doshas.pitra.isPresent ? 'Indicated' : 'Clear'}
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-stone-600 leading-snug">
-                  {astroDiagnostics.doshas.pitra.isPresent
-                    ? 'Sun or 9th house influenced by Saturn/Nodes. Offer water to Peepal tree and perform Anna-Dana on Amavasya days.'
-                    : 'No severe nodal affliction on 9th/Sun. Ancestral blessings favorable.'}
-                </p>
-              </div>
-
-              {/* Kemadruma Yoga */}
-              <div className="bg-white rounded border border-stone-200/90 p-2 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900">Kemadruma Yoga</span>
-                  <span
-                    className={`px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase ${
-                      astroDiagnostics.doshas.kemadruma.isPresent
-                        ? 'bg-sky-100 text-sky-900 border border-sky-300'
-                        : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    }`}
-                  >
-                    {astroDiagnostics.doshas.kemadruma.isPresent ? 'Present' : 'Cancelled / None'}
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-stone-600 leading-snug">
-                  {astroDiagnostics.doshas.kemadruma.isPresent
-                    ? 'Moon has no supporting planets in 2nd/12th. Wear pure silver item or keep solid silver coin in wallet; worship Lord Shiva.'
-                    : 'Moon has planetary support on either side (Durudhara / Anapha).'}
-                </p>
-              </div>
-            </div>
+                  </td>
+                  <td className="py-2 px-3 text-stone-700">
+                    {astroDiagnostics.doshas.pitra.isPresent
+                      ? 'Sun or 9th house influenced by Saturn or Nodes. Offer water to a Peepal tree and perform Anna-Dana on Amavasya days.'
+                      : 'No severe nodal affliction on 9th house or Sun. Ancestral blessings favorable.'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-medium text-stone-900">Kemadruma Yoga</td>
+                  <td className="py-2 px-3 font-semibold text-stone-800">
+                    {astroDiagnostics.doshas.kemadruma.isPresent ? 'Present' : 'None / Cancelled'}
+                  </td>
+                  <td className="py-2 px-3 text-stone-700">
+                    {astroDiagnostics.doshas.kemadruma.isPresent
+                      ? 'Moon has no adjacent planets in 2nd/12th. Keep a pure silver piece with you and worship Lord Shiva.'
+                      : 'Moon has planetary support on an adjacent house.'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-            {astroDiagnostics.challenges.map((ch) => (
-              <div
-                key={ch.id}
-                className={`rounded-lg border p-2.5 space-y-2 flex flex-col justify-between ${
-                  ch.severity === 'High Priority'
-                    ? 'bg-amber-50/40 border-amber-300'
-                    : 'bg-[#FAF8F5] border-stone-200/90'
-                }`}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                        {ch.badge}
-                      </span>
-                      <h3 className="text-[14px] font-vedic font-bold text-stone-950 leading-snug">
-                        {ch.challengeTitle}
-                      </h3>
-                    </div>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border shrink-0 ${
-                        ch.severity === 'High Priority'
-                          ? 'bg-rose-100 text-rose-900 border-rose-300'
-                          : 'bg-amber-100 text-amber-950 border-amber-300'
-                      }`}
-                    >
-                      {ch.severity}
-                    </span>
-                  </div>
-
-                  <p className="text-[12px] text-stone-700 leading-snug">
-                    {ch.diagnosticReason}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1.5 border-t border-stone-200/80 text-[12px]">
-                  <div className="bg-white rounded border border-purple-200/80 p-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-purple-900 block">
-                      Prescribed Mantra ({ch.remedyMaster.rulingDay})
-                    </span>
-                    <p className="font-semibold text-stone-900 leading-snug mt-0.5">
-                      {ch.remedyMaster.beejMantra}
-                    </p>
-                    <span className="text-[11px] text-stone-600 block mt-0.5">
-                      Stotra: {ch.remedyMaster.stotra}
-                    </span>
-                  </div>
-
-                  <div className="bg-white rounded border border-emerald-200/80 p-1.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-900 block">
-                      Actionable Upay &amp; Lifestyle Fix
-                    </span>
-                    <p className="text-stone-800 leading-snug mt-0.5">
-                      {ch.specificAction}
-                    </p>
-                    <span className="text-[11px] text-emerald-900 font-medium block mt-0.5">
-                      Lal Kitab: {ch.remedyMaster.lalKitabUpay}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 3. RATNA-SHASTRA (GEMSTONES) & RUDRAKSHA PRESCRIPTION */}
-      {(selectedDeck === 'all' || selectedDeck === 'gemstones') && (
-        <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <Gem className="w-4 h-4 text-amber-700" />
-              <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Ratna-Shastra (Vedic Gemstones) &amp; Mukhi Rudraksha — {astroDiagnostics.lagnaRasiObj.sanskritName} Lagna
-              </h2>
-            </div>
-            <span className="text-[11px] font-semibold text-stone-600">
-              Classical Trikona Ratna Selection (1st, 5th &amp; 9th House Lords) + Dasha Suitability
-            </span>
-          </div>
-
-          {/* 3 Benefic Trikona Stones */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
-            {[
-              {
-                stoneRole: '1. Life Stone (Lagna Ratna — 1st House)',
-                rasiLabel: `${astroDiagnostics.lagnaRasiObj.sanskritName} Lagna`,
-                lord: astroDiagnostics.lagnaLord,
-                purpose: 'Physical immunity, self-confidence, longevity, and overall life protection.',
-                master: GRAHA_REMEDY_MASTER[astroDiagnostics.lagnaLord],
-              },
-              {
-                stoneRole: '2. Intelligence & Purva-Punya Stone (5th House)',
-                rasiLabel: `5th House (${astroDiagnostics.house5RasiName})`,
-                lord: astroDiagnostics.fifthLord,
-                purpose: 'Sharp intellect, mantra siddhi, children, financial wisdom, and creative merit.',
-                master: GRAHA_REMEDY_MASTER[astroDiagnostics.fifthLord],
-              },
-              {
-                stoneRole: '3. Bhagya / Fortune Stone (9th House)',
-                rasiLabel: `9th House (${astroDiagnostics.house9RasiName})`,
-                lord: astroDiagnostics.ninthLord,
-                purpose: 'Divine grace (Bhagyodaya), wealth expansion, higher dharma, and career elevation.',
-                master: GRAHA_REMEDY_MASTER[astroDiagnostics.ninthLord],
-              },
-            ].map((item) => (
-              <div
-                key={item.stoneRole}
-                className="bg-[#FAF8F5] rounded-lg border border-amber-200/90 p-2.5 space-y-1.5 flex flex-col justify-between"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-900">
-                      {item.stoneRole}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-bold">
-                      Lord: {item.lord}
-                    </span>
-                  </div>
-                  <h3 className="text-[15px] font-vedic font-bold text-stone-950">
-                    {item.master.primaryGemstone}
-                  </h3>
-                  <p className="text-[12px] text-stone-700 leading-snug">
-                    {item.purpose}
-                  </p>
-                </div>
-
-                <div className="bg-white rounded border border-stone-200/80 p-2 text-[11px] space-y-0.5">
-                  <div>
-                    <strong className="text-emerald-900">Lesser Costlier Alternative (Uparatna):</strong>{' '}
-                    <span className="text-stone-800 font-semibold">{item.master.substituteGem}</span>
-                  </div>
-                  <div>
-                    <strong className="text-stone-900">Weight &amp; Metal:</strong>{' '}
-                    <span className="text-amber-950 font-semibold">
-                      {item.master.gemWeight} in {item.master.gemMetal}
-                    </span>
-                  </div>
-                  <div>
-                    <strong className="text-stone-900">Finger &amp; Day:</strong>{' '}
-                    <span className="text-stone-700">
-                      {item.master.gemFinger} on {item.master.rulingDay} morning
-                    </span>
-                  </div>
-                  <div>
-                    <strong className="text-purple-900">Sacred Rudraksha:</strong>{' '}
-                    <span className="text-purple-950 font-semibold">{item.master.rudraksha}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* 4-GOAL GEMSTONE RECOMMENDATIONS (JOB/BUSINESS, FAMILY HARMONY, EDUCATION, WEALTH) */}
-          <div className="border-t border-stone-200/90 pt-3 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h3 className="font-vedic font-bold text-stone-950 text-[14.5px] flex items-center space-x-1.5">
-                  <Sparkles className="w-4 h-4 text-teal-700 shrink-0" />
-                  <span>
-                    Goal-Focused Gemstone Guide — Job/Business Heights, Family Harmony, Education &amp; Wealth
-                  </span>
-                </h3>
-                <p className="text-[11.5px] text-stone-600 mt-0.5">
-                  Tailored to your {astroDiagnostics.lagnaRasiObj.sanskritName} Lagna house lords—click any goal card below to filter matching gemstones and lesser costlier alternatives.
-                </p>
-              </div>
-            </div>
-
-            {/* 4 Life-Goal Advisory Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              {[
-                {
-                  id: 'job-business' as GemstoneGoalId,
-                  title: 'Heights in Job & Business',
-                  bhavaNote: `H10 (${astroDiagnostics.tenthLord}) & H11 (${astroDiagnostics.eleventhLord})`,
-                  topPrimary: `${GRAHA_REMEDY_MASTER[astroDiagnostics.tenthLord].primaryGemstone} / Emerald`,
-                  budgetPick: `${GRAHA_REMEDY_MASTER[astroDiagnostics.tenthLord].substituteGem} · Peridot · Citrine`,
-                  guidance: astroDiagnostics.trishadayaDusthanaLords.includes(astroDiagnostics.tenthLord)
-                    ? `${astroDiagnostics.tenthLord} also rules a Dusthana; prefer budget Uparatna (Peridot/Citrine/Amethyst) safely.`
-                    : `Strengthens ${astroDiagnostics.tenthLord} (career) & Budha (trade/negotiation) for breakthroughs.`,
-                },
-                {
-                  id: 'family-harmony' as GemstoneGoalId,
-                  title: 'Family Harmony & Peace',
-                  bhavaNote: `H2 (${astroDiagnostics.secondLord}), H4 (${astroDiagnostics.fourthLord}) & H7 (${astroDiagnostics.seventhLord})`,
-                  topPrimary: 'Australian Opal / Natural Diamond / Pearl',
-                  budgetPick: 'White Moonstone · Rose Quartz · White Zircon',
-                  guidance:
-                    'Calms domestic friction, elevates mutual affection with spouse/parents, and nurtures a warm home aura.',
-                },
-                {
-                  id: 'good-education' as GemstoneGoalId,
-                  title: 'Good Education & Memory',
-                  bhavaNote: `H4 (${astroDiagnostics.fourthLord}) & H5 (${astroDiagnostics.fifthLord})`,
-                  topPrimary: `${GRAHA_REMEDY_MASTER[astroDiagnostics.fifthLord].primaryGemstone} / Emerald / Yellow Sapphire`,
-                  budgetPick: 'Peridot · Green Fluorite · Sunela Citrine · Green Onyx',
-                  guidance: `Sharpens concentration, analytical recall, and exam/degree success ruled by ${astroDiagnostics.fifthLord} & Budha.`,
-                },
-                {
-                  id: 'good-wealth' as GemstoneGoalId,
-                  title: 'Good Wealth & Cashflow',
-                  bhavaNote: `H2 (${astroDiagnostics.secondLord}), H9 (${astroDiagnostics.ninthLord}) & H11 (${astroDiagnostics.eleventhLord})`,
-                  topPrimary: 'Yellow Sapphire (Pukhraj) / Diamond / Emerald',
-                  budgetPick: 'Natural Citrine (Sunela) · Pyrite · White Zircon · Green Aventurine',
-                  guidance: `Expands savings, business revenue, and long-term fortune governed by Guru, Shukra & ${astroDiagnostics.eleventhLord}.`,
-                },
-              ].map((goal) => {
-                const isSelected = gemFilter === goal.id;
-                return (
-                  <div
-                    key={goal.id}
-                    onClick={() => setGemFilter(isSelected ? 'all' : goal.id)}
-                    className={`rounded-lg border p-2.5 cursor-pointer transition-all flex flex-col justify-between space-y-1.5 ${
-                      isSelected
-                        ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                        : 'bg-[#FAF8F5] border-stone-200 hover:border-amber-300'
-                    }`}
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-vedic font-bold text-stone-950 text-[13px]">
-                          {goal.title}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-bold text-amber-900 block">
-                        {goal.bhavaNote}
-                      </span>
-                      <p className="text-[11px] text-stone-700 leading-snug">
-                        {goal.guidance}
-                      </p>
-                    </div>
-
-                    <div className="bg-white rounded border border-stone-200/80 p-1.5 text-[10.5px] space-y-0.5">
-                      <div>
-                        <strong className="text-stone-900">Top Stones:</strong>{' '}
-                        <span className="text-stone-800">{goal.topPrimary}</span>
-                      </div>
-                      <div>
-                        <strong className="text-emerald-900">Lesser Costlier:</strong>{' '}
-                        <span className="text-emerald-950 font-semibold">{goal.budgetPick}</span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-              <span className="text-[12px] font-bold text-stone-800">
-                Optional &amp; Goal-Matched Gemstones with Lesser Costlier Alternatives (Uparatnas):
-              </span>
-
-              <div className="flex items-center gap-1 shrink-0 flex-wrap">
-                {[
-                  { id: 'all', label: 'All Stones' },
-                  { id: 'job-business', label: 'Job & Business' },
-                  { id: 'family-harmony', label: 'Family Harmony' },
-                  { id: 'good-education', label: 'Good Education' },
-                  { id: 'good-wealth', label: 'Good Wealth' },
-                  { id: 'chart-safe', label: 'Safe for My Lagna' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setGemFilter(opt.id as any)}
-                    className={`px-2 py-1 rounded text-[11px] font-bold border transition-colors cursor-pointer ${
-                      gemFilter === opt.id
-                        ? 'bg-amber-600 text-white border-amber-700 shadow-2xs'
-                        : 'bg-white text-stone-700 border-stone-200 hover:border-amber-300'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {BENEFICIAL_OPTIONAL_GEMSTONES.filter((gem) => {
-                const isDusthana =
-                  gem.rulingPlanet !== 'Universal' &&
-                  astroDiagnostics.trishadayaDusthanaLords.includes(gem.rulingPlanet);
-                if (gemFilter === 'chart-safe') return !isDusthana || !!gem.isUniversalSafe;
-                if (
-                  gemFilter === 'job-business' ||
-                  gemFilter === 'family-harmony' ||
-                  gemFilter === 'good-education' ||
-                  gemFilter === 'good-wealth'
-                ) {
-                  return gem.goals.includes(gemFilter);
-                }
-                return true;
-              }).map((gem) => {
-                const isTrikonaLord =
-                  gem.rulingPlanet !== 'Universal' &&
-                  [astroDiagnostics.lagnaLord, astroDiagnostics.fifthLord, astroDiagnostics.ninthLord].includes(
-                    gem.rulingPlanet
-                  );
-                const isDusthanaLord =
-                  gem.rulingPlanet !== 'Universal' &&
-                  astroDiagnostics.trishadayaDusthanaLords.includes(gem.rulingPlanet);
-
-                const compatibilityLabel =
-                  gem.rulingPlanet === 'Universal'
-                    ? 'Universally Safe Amplifier'
-                    : isTrikonaLord
-                    ? `Trikona Benefic (${gem.rulingPlanet})`
-                    : isDusthanaLord
-                    ? `Use Gentle Uparatna Only (${gem.rulingPlanet} H6/8/12)`
-                    : `Beneficial Optional (${gem.rulingPlanet})`;
-
-                const compatibilityBadgeClass =
-                  gem.rulingPlanet === 'Universal' || isTrikonaLord
-                    ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                    : isDusthanaLord
-                    ? 'bg-amber-50 text-amber-900 border-amber-300'
-                    : 'bg-sky-50 text-sky-900 border-sky-300';
-
-                return (
-                  <div
-                    key={gem.id}
-                    className="bg-[#FAF8F5] rounded-lg border border-stone-200 p-2.5 flex flex-col justify-between space-y-2"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <div>
-                          <h4 className="font-vedic font-bold text-stone-950 text-[14px]">
-                            {gem.gemName}
-                          </h4>
-                          <span className="text-[10.5px] font-semibold text-amber-900">
-                            {gem.sanskritName} · {gem.benefitArea}
-                          </span>
-                        </div>
-                        <span
-                          className={`px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${compatibilityBadgeClass}`}
-                        >
-                          {compatibilityLabel}
-                        </span>
-                      </div>
-
-                      <p className="text-[11.5px] text-stone-700 leading-snug">
-                        {gem.whyBeneficial}
-                      </p>
-                    </div>
-
-                    <div className="bg-white rounded border border-emerald-200/90 p-2 space-y-1 text-[11px]">
-                      <div className="flex items-center justify-between gap-2 text-stone-600 border-b border-stone-100 pb-1">
-                        <span>
-                          <strong className="text-stone-900">Primary Cost Tier:</strong> {gem.primaryCostTier}
-                        </span>
-                      </div>
-
-                      <div>
-                        <strong className="text-emerald-900 block">
-                          Lesser Costlier Alternatives (Effective Budget Uparatnas):
-                        </strong>
-                        <div className="text-stone-900 font-semibold mt-0.5">
-                          {gem.lesserCostAlternatives.join(' · ')}
-                        </div>
-                        <span className="text-[10.5px] text-emerald-800 block mt-0.5">
-                          Savings &amp; Effect: {gem.savingsNote}
-                        </span>
-                      </div>
-
-                      <div className="pt-1 border-t border-stone-100 text-stone-700">
-                        <strong className="text-stone-900">Recommended Wearing:</strong>{' '}
-                        {gem.alternativeHowToWear}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Gemstones to Avoid Warning Bar */}
-          <div className="bg-rose-50/60 border border-rose-200 rounded-md p-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px]">
-            <div>
-              <strong className="text-rose-950 font-bold uppercase tracking-wider text-[11px] block">
-                Ratna-Shastra Safety Rule — Gemstones to Avoid for {astroDiagnostics.lagnaRasiObj.sanskritName} Lagna
-              </strong>
-              <p className="text-stone-700 leading-snug mt-0.5">
-                Avoid wearing primary gemstones of Dusthana (6th, 8th, 12th) lords (
-                <strong className="text-rose-900">
-                  {astroDiagnostics.trishadayaDusthanaLords
-                    .map((g) => `${g} — ${GRAHA_REMEDY_MASTER[g].primaryGemstone}`)
-                    .join('; ')}
-                </strong>
-                ). Pacify those planets strictly through Mantra Japa, Rudraksha, and charitable Dana instead.
-              </p>
-            </div>
-            <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-black uppercase tracking-wider shrink-0">
-              Use Mantra &amp; Dana Only
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 4. VEDIC MANTRAS & STOTRAS TABLE */}
-      {(selectedDeck === 'all' || selectedDeck === 'mantras') && (
-        <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <BookOpen className="w-4 h-4 text-purple-700" />
-              <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Prescribed Vedic Beej Mantras, Gayatri &amp; Stotra Sadhana
-              </h2>
-            </div>
-            <span className="text-[11px] font-semibold text-stone-600">
-              Chant using a 108-bead Rudraksha or Sphatik Mala facing East/North-East
-            </span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[12px]">
+          {/* Chart Challenges Table */}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="border-b border-stone-200 bg-[#FAF8F5] text-stone-700 text-[11px] uppercase tracking-wider">
-                  <th className="py-1.5 px-2 font-black">Planet &amp; Priority</th>
-                  <th className="py-1.5 px-2 font-black">Tantric / Vedic Beej Mantra</th>
-                  <th className="py-1.5 px-2 font-black">Prescribed Stotra &amp; Deity</th>
-                  <th className="py-1.5 px-2 font-black">Japa &amp; Muhurta</th>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Planetary Focus &amp; Priority</th>
+                  <th className="py-2 px-3">Chart Reason</th>
+                  <th className="py-2 px-3">Mantra, Upay &amp; Lal Kitab Fix</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-200/70">
+              <tbody className="divide-y divide-stone-200">
+                {astroDiagnostics.challenges.map((ch) => (
+                  <tr key={ch.id} className="align-top">
+                    <td className="py-2.5 px-3 min-w-[200px]">
+                      <div className="font-semibold text-stone-950">{ch.challengeTitle}</div>
+                      <div className="text-[12px] text-[#9E2A33] mt-0.5">
+                        {ch.badge} · {ch.severity}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-stone-700">{ch.diagnosticReason}</td>
+                    <td className="py-2.5 px-3 text-stone-700 space-y-1">
+                      <div>
+                        <strong className="text-stone-900">Action:</strong> {ch.specificAction}
+                      </div>
+                      <div>
+                        <strong className="text-stone-900">Mantra ({ch.remedyMaster.rulingDay}):</strong>{' '}
+                        {ch.remedyMaster.beejMantra}
+                      </div>
+                      <div>
+                        <strong className="text-stone-900">Lal Kitab:</strong> {ch.remedyMaster.lalKitabUpay}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* 2. DASHA & ANTARDASHA REMEDIES */}
+      {showDasha && (
+        <section className="space-y-4 pt-2 border-t border-stone-200 first:border-t-0 first:pt-0">
+          <div>
+            <h2 className="font-vedic font-bold text-stone-950 text-[16px]">
+              Dasha &amp; Antardasha Remedies ({astroDiagnostics.mahaLord} – {astroDiagnostics.antarLord})
+            </h2>
+            <p className="text-[13px] text-stone-600">
+              Active Window: {astroDiagnostics.antarInfo.startMonthYear} – {astroDiagnostics.antarInfo.endMonthYear}
+            </p>
+          </div>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Active Period &amp; Planet</th>
+                  <th className="py-2 px-3">Beej Mantra, Stotra &amp; Timing</th>
+                  <th className="py-2 px-3">Dana, Rudraksha &amp; Lifestyle</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200 align-top">
+                {[
+                  {
+                    role: `Mahadasha (${astroDiagnostics.mahaInfo.startMonthYear} – ${astroDiagnostics.mahaInfo.endMonthYear})`,
+                    pos: astroDiagnostics.mahaPlanetPos,
+                    remedy: mahaRemedy,
+                  },
+                  {
+                    role: `Antardasha (${astroDiagnostics.antarInfo.startMonthYear} – ${astroDiagnostics.antarInfo.endMonthYear})`,
+                    pos: astroDiagnostics.antarPlanetPos,
+                    remedy: antarRemedy,
+                  },
+                ].map((row) => (
+                  <tr key={row.role}>
+                    <td className="py-2.5 px-3 min-w-[200px]">
+                      <div className="font-semibold text-stone-950">
+                        {row.remedy.sanskritTitle}
+                      </div>
+                      <div className="text-[12px] text-stone-600 mt-0.5">{row.role}</div>
+                      <div className="text-[12px] text-[#9E2A33] mt-0.5">
+                        Natal H{row.pos?.house || 1} ({row.pos?.rasiName || 'Mesha'}) · {row.remedy.rulingDay}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-stone-700 space-y-1">
+                      <div className="font-medium text-stone-900">{row.remedy.beejMantra}</div>
+                      <div>
+                        <strong className="text-stone-900">Stotra:</strong> {row.remedy.stotra}
+                      </div>
+                      <div>
+                        <strong className="text-stone-900">Best Time:</strong> {row.remedy.bestTime}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-stone-700 space-y-1">
+                      <div>
+                        <strong className="text-stone-900">Charity Dana:</strong> {row.remedy.charityDana}
+                      </div>
+                      <div>
+                        <strong className="text-stone-900">Rudraksha &amp; Vastu:</strong> {row.remedy.rudraksha} · {row.remedy.vastuDirection}
+                      </div>
+                      <div>
+                        <strong className="text-stone-900">Lal Kitab:</strong> {row.remedy.lalKitabUpay}
+                      </div>
+                      <ul className="list-disc pl-4 space-y-0.5 pt-1 text-[12.5px]">
+                        {row.remedy.lifestyleChanges.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* 3. GEMSTONES & RUDRAKSHA */}
+      {showGemstones && (
+        <section className="space-y-4 pt-2 border-t border-stone-200 first:border-t-0 first:pt-0">
+          <div>
+            <h2 className="font-vedic font-bold text-stone-950 text-[16px]">
+              Ratna-Shastra (Gemstones) &amp; Rudraksha — {astroDiagnostics.lagnaRasiObj.sanskritName} Lagna
+            </h2>
+            <p className="text-[13px] text-stone-600">
+              Primary Trikona gemstones (1st, 5th &amp; 9th lords) and budget-friendly Uparatna alternatives.
+            </p>
+          </div>
+
+          {/* Trikona Stones Table */}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Role &amp; Ruling Lord</th>
+                  <th className="py-2 px-3">Primary Gemstone &amp; Purpose</th>
+                  <th className="py-2 px-3">Budget Alternative &amp; Rudraksha</th>
+                  <th className="py-2 px-3">Weight, Metal &amp; Timing</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200 align-top">
+                {[
+                  {
+                    role: 'Life Stone (1st House)',
+                    rasiLabel: `${astroDiagnostics.lagnaRasiObj.sanskritName} Lagna`,
+                    lord: astroDiagnostics.lagnaLord,
+                    purpose: 'Immunity, confidence, longevity, and general protection.',
+                    master: GRAHA_REMEDY_MASTER[astroDiagnostics.lagnaLord],
+                  },
+                  {
+                    role: 'Intellect & Punya Stone (5th House)',
+                    rasiLabel: astroDiagnostics.house5RasiName,
+                    lord: astroDiagnostics.fifthLord,
+                    purpose: 'Clarity, memory, education, and creative wisdom.',
+                    master: GRAHA_REMEDY_MASTER[astroDiagnostics.fifthLord],
+                  },
+                  {
+                    role: 'Fortune Stone (9th House)',
+                    rasiLabel: astroDiagnostics.house9RasiName,
+                    lord: astroDiagnostics.ninthLord,
+                    purpose: 'Fortune, dharma, mentors, and steady prosperity.',
+                    master: GRAHA_REMEDY_MASTER[astroDiagnostics.ninthLord],
+                  },
+                ].map((item) => (
+                  <tr key={item.role}>
+                    <td className="py-2.5 px-3">
+                      <div className="font-semibold text-stone-950">{item.role}</div>
+                      <div className="text-[12px] text-stone-600">
+                        {item.rasiLabel} · Lord: {item.lord}
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <div className="font-semibold text-stone-900">{item.master.primaryGemstone}</div>
+                      <div className="text-[12.5px] text-stone-600 mt-0.5">{item.purpose}</div>
+                    </td>
+                    <td className="py-2.5 px-3 text-stone-700">
+                      <div><strong className="text-stone-900">Uparatna:</strong> {item.master.substituteGem}</div>
+                      <div className="mt-0.5"><strong className="text-stone-900">Rudraksha:</strong> {item.master.rudraksha}</div>
+                    </td>
+                    <td className="py-2.5 px-3 text-stone-700">
+                      <div>{item.master.gemWeight} in {item.master.gemMetal}</div>
+                      <div className="text-[12px] text-stone-600 mt-0.5">
+                        {item.master.gemFinger} · {item.master.rulingDay} morning
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Goal Filter Bar */}
+          <div className="space-y-3 pt-2">
+            <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+              Goal-Focused Gemstones &amp; Budget Alternatives
+            </h3>
+            <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none text-[12.5px]">
+              {[
+                { id: 'all', label: 'All Stones' },
+                { id: 'job-business', label: 'Job & Business' },
+                { id: 'family-harmony', label: 'Family Harmony' },
+                { id: 'good-education', label: 'Good Education' },
+                { id: 'good-wealth', label: 'Good Wealth' },
+                { id: 'chart-safe', label: 'Safe for My Lagna' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setGemFilter(opt.id as any)}
+                  className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    gemFilter === opt.id
+                      ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] font-bold'
+                      : 'bg-white text-stone-700 border-stone-300 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                    <th className="py-2 px-3">Gemstone &amp; Focus</th>
+                    <th className="py-2 px-3">Lagna Compatibility</th>
+                    <th className="py-2 px-3">Benefit &amp; Lower-Cost Alternatives</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-200 align-top">
+                  {BENEFICIAL_OPTIONAL_GEMSTONES.filter((gem) => {
+                    const isDusthana =
+                      gem.rulingPlanet !== 'Universal' &&
+                      astroDiagnostics.trishadayaDusthanaLords.includes(gem.rulingPlanet);
+                    if (gemFilter === 'chart-safe') return !isDusthana || !!gem.isUniversalSafe;
+                    if (
+                      gemFilter === 'job-business' ||
+                      gemFilter === 'family-harmony' ||
+                      gemFilter === 'good-education' ||
+                      gemFilter === 'good-wealth'
+                    ) {
+                      return gem.goals.includes(gemFilter);
+                    }
+                    return true;
+                  }).map((gem) => {
+                    const isTrikonaLord =
+                      gem.rulingPlanet !== 'Universal' &&
+                      [astroDiagnostics.lagnaLord, astroDiagnostics.fifthLord, astroDiagnostics.ninthLord].includes(
+                        gem.rulingPlanet
+                      );
+                    const isDusthanaLord =
+                      gem.rulingPlanet !== 'Universal' &&
+                      astroDiagnostics.trishadayaDusthanaLords.includes(gem.rulingPlanet);
+
+                    const compatibilityLabel =
+                      gem.rulingPlanet === 'Universal'
+                        ? 'Universally Safe'
+                        : isTrikonaLord
+                        ? `Trikona Benefic (${gem.rulingPlanet})`
+                        : isDusthanaLord
+                        ? `Gentle Uparatna Only (${gem.rulingPlanet} H6/8/12)`
+                        : `Beneficial Optional (${gem.rulingPlanet})`;
+
+                    return (
+                      <tr key={gem.id}>
+                        <td className="py-2.5 px-3 min-w-[200px]">
+                          <div className="font-semibold text-stone-950">{gem.gemName}</div>
+                          <div className="text-[12px] text-stone-600">{gem.benefitArea}</div>
+                          <div className="text-[11.5px] text-stone-500 mt-0.5">{gem.primaryCostTier}</div>
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap font-medium text-stone-800">
+                          {compatibilityLabel}
+                        </td>
+                        <td className="py-2.5 px-3 text-stone-700 space-y-1">
+                          <div>{gem.whyBeneficial}</div>
+                          <div>
+                            <strong className="text-stone-900">Budget Alternatives:</strong>{' '}
+                            {gem.lesserCostAlternatives.join(', ')} — {gem.savingsNote}
+                          </div>
+                          <div className="text-[12px] text-stone-600">
+                            <strong className="text-stone-900">Wearing:</strong> {gem.alternativeHowToWear}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Safety Rule Note */}
+          <p className="text-[13px] text-stone-700 leading-relaxed pt-1">
+            <strong className="text-rose-900">Gemstone Caution ({astroDiagnostics.lagnaRasiObj.sanskritName} Lagna):</strong>{' '}
+            Avoid wearing primary gemstones of Dusthana (6th, 8th, 12th) lords (
+            {astroDiagnostics.trishadayaDusthanaLords
+              .map((g) => `${g} – ${GRAHA_REMEDY_MASTER[g].primaryGemstone}`)
+              .join('; ')}
+            ). Pacify these planets via Mantra Japa, Rudraksha, and charitable Dana instead.
+          </p>
+        </section>
+      )}
+
+      {/* 4. BEEJ MANTRAS & STOTRAS TABLE (Visible in All Remedies) */}
+      {selectedDeck === 'all' && (
+        <section className="space-y-3 pt-2 border-t border-stone-200">
+          <h2 className="font-vedic font-bold text-stone-950 text-[16px]">
+            Vedic Beej Mantras &amp; Stotra Schedule
+          </h2>
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Planet &amp; Role</th>
+                  <th className="py-2 px-3">Beej Mantra &amp; Gayatri</th>
+                  <th className="py-2 px-3">Stotra &amp; Deity</th>
+                  <th className="py-2 px-3">Japa &amp; Best Time</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200 align-top">
                 {priorityPlanets.map((item) => {
                   const m = GRAHA_REMEDY_MASTER[item.planet];
                   return (
-                    <tr key={item.planet} className="hover:bg-amber-50/30">
-                      <td className="py-2 px-2 align-top">
-                        <div className="font-vedic font-bold text-stone-950 text-[13px]">
+                    <tr key={item.planet}>
+                      <td className="py-2 px-3">
+                        <div className="font-semibold text-stone-950">
                           {m.planet} ({m.englishName})
                         </div>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">
-                          {item.roleBadge}
-                        </span>
+                        <div className="text-[12px] text-[#9E2A33]">{item.roleBadge}</div>
                       </td>
-                      <td className="py-2 px-2 align-top">
-                        <div className="font-bold text-stone-900">{m.beejMantra}</div>
-                        <div className="text-[11px] text-stone-600 mt-0.5">
-                          <strong>Gayatri:</strong> {m.gayatriMantra}
-                        </div>
+                      <td className="py-2 px-3">
+                        <div className="font-medium text-stone-900">{m.beejMantra}</div>
+                        <div className="text-[12px] text-stone-600 mt-0.5">{m.gayatriMantra}</div>
                       </td>
-                      <td className="py-2 px-2 align-top">
-                        <div className="font-semibold text-purple-950">{m.stotra}</div>
-                        <div className="text-[11px] text-stone-600 mt-0.5">
-                          <strong>Deity:</strong> {m.deity}
-                        </div>
+                      <td className="py-2 px-3">
+                        <div className="text-stone-900">{m.stotra}</div>
+                        <div className="text-[12px] text-stone-600 mt-0.5">{m.deity}</div>
                       </td>
-                      <td className="py-2 px-2 align-top">
-                        <div className="font-semibold text-stone-900">{m.japaCount}</div>
-                        <div className="text-[11px] text-amber-900 font-medium mt-0.5">
-                          {m.rulingDay} • {m.bestTime}
+                      <td className="py-2 px-3">
+                        <div className="text-stone-900">{m.japaCount}</div>
+                        <div className="text-[12px] text-stone-600 mt-0.5">
+                          {m.rulingDay} · {m.bestTime}
                         </div>
                       </td>
                     </tr>
@@ -1771,132 +1393,121 @@ export function UpayRemediesTab({
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 5. ACTIONABLE LIFESTYLE CHANGES (DINACHARYA), DANA & LAL KITAB UPAYAS */}
-      {(selectedDeck === 'all' || selectedDeck === 'lifestyle') && (
-        <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
-            <div className="flex items-center space-x-1.5">
-              <Sun className="w-4 h-4 text-amber-700" />
-              <h2 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Actionable Lifestyle Changes (Dinacharya), Charitable Dana &amp; Lal Kitab Upayas
-              </h2>
-            </div>
-            <span className="text-[11px] font-semibold text-stone-600">
-              Practical behavioral Karma Yoga &amp; Vastu adjustments
-            </span>
+      {/* 5. LIFESTYLE, DANA & LAL KITAB UPAYAS */}
+      {showLifestyle && (
+        <section className="space-y-4 pt-2 border-t border-stone-200 first:border-t-0 first:pt-0">
+          <h2 className="font-vedic font-bold text-stone-950 text-[16px]">
+            Lifestyle Changes (Dinacharya), Dana &amp; Lal Kitab Upayas
+          </h2>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[13px]">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3 w-44">Priority Planet</th>
+                  <th className="py-2 px-3">Daily Lifestyle Habits</th>
+                  <th className="py-2 px-3">Weekly Dana &amp; Lal Kitab Upay</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200 align-top">
+                {priorityPlanets.slice(0, 3).map((item) => {
+                  const m = GRAHA_REMEDY_MASTER[item.planet];
+                  return (
+                    <tr key={`lifestyle-${item.planet}`}>
+                      <td className="py-2.5 px-3">
+                        <div className="font-semibold text-stone-950">
+                          {m.planet} ({m.englishName})
+                        </div>
+                        <div className="text-[12px] text-stone-600 mt-0.5">{m.rulingDay}</div>
+                      </td>
+                      <td className="py-2.5 px-3 text-stone-700">
+                        <ul className="list-disc pl-4 space-y-1">
+                          {m.lifestyleChanges.map((lc, idx) => (
+                            <li key={idx}>{lc}</li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td className="py-2.5 px-3 text-stone-700 space-y-1">
+                        <div>
+                          <strong className="text-stone-900">Dana:</strong> {m.charityDana}
+                        </div>
+                        <div>
+                          <strong className="text-stone-900">Lal Kitab:</strong> {m.lalKitabUpay}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[12px]">
-            {priorityPlanets.slice(0, 3).map((item) => {
-              const m = GRAHA_REMEDY_MASTER[item.planet];
-              return (
-                <div
-                  key={`lifestyle-${item.planet}`}
-                  className="bg-[#FAF8F5] rounded-lg border border-stone-200/90 p-2.5 space-y-1.5 flex flex-col justify-between"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-vedic font-bold text-stone-950 text-[14px]">
-                        {m.planet} ({m.englishName}) Habits
-                      </span>
-                      <span className="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-[10px] font-bold text-amber-900">
-                        {m.rulingDay}
-                      </span>
-                    </div>
-                    <ul className="space-y-1 text-stone-700">
-                      {m.lifestyleChanges.map((lc, idx) => (
-                        <li key={idx} className="flex items-start space-x-1.5">
-                          <span className="text-emerald-700 font-bold shrink-0">✓</span>
-                          <span className="leading-snug">{lc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-1.5 border-t border-stone-200/80 space-y-1">
-                    <div className="bg-white rounded border border-amber-200/70 p-1.5">
-                      <strong className="text-amber-950 block text-[10px] uppercase tracking-wider">
-                        Weekly Dana (Charity)
-                      </strong>
-                      <p className="text-stone-700 leading-snug mt-0.5">{m.charityDana}</p>
-                    </div>
-                    <div className="bg-white rounded border border-purple-200/70 p-1.5">
-                      <strong className="text-purple-950 block text-[10px] uppercase tracking-wider">
-                        Lal Kitab &amp; Vastu Remedy
-                      </strong>
-                      <p className="text-stone-700 leading-snug mt-0.5">{m.lalKitabUpay}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Interactive Daily / Weekly Sadhana Checklist */}
-          <div className="bg-emerald-50/40 rounded-lg border border-emerald-200/80 p-2.5 space-y-1.5">
+          {/* Daily & Weekly Sadhana Checklist */}
+          <div className="space-y-2 pt-1">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                <span>Daily &amp; Weekly Personalized Upay Sadhana Tracker</span>
-              </span>
-              <span className="text-[11px] font-bold text-emerald-800">
+              <h3 className="font-vedic font-bold text-stone-950 text-[14.5px]">
+                Daily &amp; Weekly Sadhana Checklist
+              </h3>
+              <span className="text-[12px] font-semibold text-stone-600">
                 {Object.values(checkedItems).filter(Boolean).length} / 4 Completed
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
-              {[
-                {
-                  key: 'morningMantra',
-                  title: `Morning ${astroDiagnostics.mahaLord} Mantra (108x)`,
-                  sub: mahaRemedy.bestTime,
-                },
-                {
-                  key: 'dashaRemedy',
-                  title: `${astroDiagnostics.antarLord} Sub-Period Stotra`,
-                  sub: antarRemedy.stotra,
-                },
-                {
-                  key: 'lifestyleSadhana',
-                  title: 'Surya Arghya & Dinacharya',
-                  sub: 'Copper vessel water + evening Pranayama',
-                },
-                {
-                  key: 'weeklyDana',
-                  title: `${mahaRemedy.rulingDay} Seva & Dana`,
-                  sub: mahaRemedy.charityDana,
-                },
-              ].map((task) => {
-                const isDone = !!checkedItems[task.key];
-                return (
-                  <div
-                    key={task.key}
-                    onClick={() => toggleCheck(task.key)}
-                    className={`rounded border p-2 cursor-pointer transition-all flex items-start space-x-2 ${
-                      isDone
-                        ? 'bg-emerald-100/70 border-emerald-400 text-emerald-950'
-                        : 'bg-white border-stone-200/90 text-stone-800 hover:border-emerald-300'
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isDone}
-                      onChange={() => {}}
-                      className="mt-0.5 accent-emerald-700 cursor-pointer"
-                    />
-                    <div className="text-[11px] leading-snug">
-                      <div className="font-bold">{task.title}</div>
-                      <div className="text-stone-600 line-clamp-1">{task.sub}</div>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left border-collapse text-[13px]">
+                <tbody className="divide-y divide-stone-200">
+                  {[
+                    {
+                      key: 'morningMantra',
+                      title: `Morning ${astroDiagnostics.mahaLord} Mantra (108x)`,
+                      sub: mahaRemedy.bestTime,
+                    },
+                    {
+                      key: 'dashaRemedy',
+                      title: `${astroDiagnostics.antarLord} Sub-Period Stotra`,
+                      sub: antarRemedy.stotra,
+                    },
+                    {
+                      key: 'lifestyleSadhana',
+                      title: 'Surya Arghya & Dinacharya',
+                      sub: 'Copper vessel water at sunrise and evening Pranayama',
+                    },
+                    {
+                      key: 'weeklyDana',
+                      title: `${mahaRemedy.rulingDay} Seva & Dana`,
+                      sub: mahaRemedy.charityDana,
+                    },
+                  ].map((task) => {
+                    const isDone = !!checkedItems[task.key];
+                    return (
+                      <tr
+                        key={task.key}
+                        onClick={() => toggleCheck(task.key)}
+                        className={`cursor-pointer transition-colors ${
+                          isDone ? 'bg-[#FFF1EE]' : 'hover:bg-[#FFF8F6]'
+                        }`}
+                      >
+                        <td className="py-2 px-3 w-10">
+                          <input
+                            type="checkbox"
+                            checked={isDone}
+                            onChange={() => {}}
+                            className="accent-[#C4554D] cursor-pointer"
+                          />
+                        </td>
+                        <td className="py-2 px-3 font-medium text-stone-900">{task.title}</td>
+                        <td className="py-2 px-3 text-stone-600">{task.sub}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

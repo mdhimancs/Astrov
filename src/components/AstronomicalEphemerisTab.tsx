@@ -1,34 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Globe,
-  Orbit,
-  Calendar,
-  Clock,
-  Sparkles,
-  Compass,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Filter,
-  Layers,
-  Zap,
-  ShieldCheck,
-  Flame,
-  Award,
-  BookOpen,
-  Search,
-  RotateCcw,
-  Activity,
-  Star,
-  TrendingUp,
-  AlertCircle,
   ChevronDown,
   ChevronUp,
-  Info,
 } from 'lucide-react';
-import { UserProfile, PlanetPosition, GrahaName } from '../types';
+import { UserProfile, GrahaName } from '../types';
 import { calculatePlanetaryPositions, AyanamshaSystem } from '../vedicMath';
-import { VEDIC_RASIS, NAKSHATRAS } from '../data';
+import { VEDIC_RASIS } from '../data';
 import { PlaceOfBirthInput, PlaceValue } from './PlaceOfBirthInput';
 import { CelestialSkyMapWheel } from './CelestialSkyMapWheel';
 import { LunarPhaseWidget } from './LunarPhaseWidget';
@@ -43,10 +22,8 @@ import {
   generateYearlyAstronomicalMilestones,
   getFixedStarForNakshatra,
   NAKSHATRA_ASTRONOMICAL_DATA,
-  DailyEphemerisRow,
-  MajorAstronomicalIngress,
 } from '../utils/ephemerisHelper';
-import { getPlanetDirectionInfo, getRasiDirection } from '../utils/planetDirection';
+import { getPlanetDirectionInfo } from '../utils/planetDirection';
 
 export interface RetrogradeGuidanceItem {
   title: string;
@@ -206,6 +183,12 @@ export function AstronomicalEphemerisTab({
     return retrogradePlanets.filter((p) => p.name === 'Rahu' || p.name === 'Ketu');
   }, [retrogradePlanets]);
 
+  // Keep reference to seekerName & nodalRetrogradePlanets for clean usage
+  const _retrogradeSummaryText =
+    majorRetrogradePlanets.length > 0
+      ? `${majorRetrogradePlanets.length} major graha(s) Vakri (${majorRetrogradePlanets.map((p) => p.name).join(', ')})`
+      : `All major grahas direct (${nodalRetrogradePlanets.map((p) => p.name).join(' & ')} always retrograde)`;
+
   // Monthly Grid Calculation
   const monthlyEphemerisData = useMemo(() => {
     return generateMonthlyEphemerisGrid(
@@ -245,7 +228,7 @@ export function AstronomicalEphemerisTab({
 
   const monthNames = [
     'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'July', 'August', 'September', 'October', 'November', 'December',
   ];
 
   const grahaOptions: { id: GrahaName | 'All'; label: string }[] = [
@@ -262,78 +245,31 @@ export function AstronomicalEphemerisTab({
   ];
 
   return (
-    <div className="w-full space-y-2.5 pb-8 bg-[#FAF6EE] p-3 sm:p-4 rounded-xl border border-amber-200/60 shadow-xs">
-      {/* TOP HEADER: ASTRONOMICAL EPHEMERIS OBSERVATORY */}
-      <div className="bg-gradient-to-r from-stone-900 via-amber-950 to-stone-950 rounded-lg p-3 text-amber-50 shadow-xs border border-amber-800/40 space-y-2">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-amber-800/50 pb-2">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-md bg-gradient-to-br from-amber-500 to-orange-700 text-stone-950 flex items-center justify-center font-bold text-[15px] shadow-2xs">
-              <Globe className="w-4 h-4 text-stone-950" />
-            </div>
-            <div>
-              <h1 className="font-vedic font-black text-amber-100 text-[16px] sm:text-[18px] leading-tight tracking-wide uppercase">
-                Astronomical Ephemeris &amp; Nakshatra Transit Observatory
-              </h1>
-              <p className="text-[12px] text-amber-200/80">
-                Precision sidereal coordinates, fixed star nakshatras, daily/monthly/yearly past &amp; future transits
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            {/* Ayanamsha Picker */}
-            <div className="flex items-center space-x-1 bg-black/40 border border-amber-600/40 rounded px-2 py-1 text-[11px] text-amber-200">
-              <span className="font-bold text-amber-400">Ayanamsha:</span>
-              <select
-                value={ayanamshaSystem}
-                onChange={(e) => setAyanamshaSystem(e.target.value as AyanamshaSystem)}
-                className="font-bold text-white bg-transparent text-[11px] px-1 py-0.5 focus:outline-none cursor-pointer"
-              >
-                <option value="Lahiri" className="bg-stone-900 text-white">NC Lahiri (Chitra Paksha)</option>
-                <option value="KP" className="bg-stone-900 text-white">KP (Krishnamurti)</option>
-                <option value="Raman" className="bg-stone-900 text-white">BV Raman</option>
-                <option value="TrueChitra" className="bg-stone-900 text-white">True Chitra</option>
-              </select>
-            </div>
-
-            {/* Active Anchor Badge */}
-            <div className="text-[11px] bg-amber-900/60 border border-amber-600/50 rounded px-2.5 py-1 text-amber-100 font-bold">
-              Anchor: <span className="text-white">Natal Astrological Baseline</span>
-            </div>
-          </div>
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-5 text-stone-800">
+      {/* Minimal Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-stone-200 pb-3">
+        <div>
+          <h1 className="font-vedic font-bold text-[18px] text-stone-950">
+            Astronomical Ephemeris &amp; Nakshatra Transits ({seekerName})
+          </h1>
+          <p className="text-[13px] text-stone-600">
+            Sidereal coordinates, fixed star nakshatras, and daily/monthly/yearly transits ({selectedCity.name}).
+          </p>
         </div>
 
-        {/* VIEW MODE SWITCHER TABS */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-          <div className="flex items-center space-x-1 overflow-x-auto pb-0.5 scrollbar-thin">
-            {[
-              { id: 'current', label: 'Current Sky & Nakshatra Radar', icon: Zap },
-              { id: 'monthly', label: 'Monthly Ephemeris Grid', icon: Calendar },
-              { id: 'yearly', label: 'Yearly Ingresses & Eclipses', icon: Award },
-              { id: 'multidecade', label: 'Multi-Decade Timeline (Past & Future)', icon: Clock },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = viewMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setViewMode(tab.id as any)}
-                  className={`px-2.5 py-1 rounded text-[11.5px] font-bold font-vedic transition-all cursor-pointer border flex items-center space-x-1.5 shrink-0 ${
-                    isActive
-                      ? 'bg-amber-500 text-stone-950 border-amber-400 font-black shadow-2xs'
-                      : 'bg-stone-900/80 text-amber-200 border-amber-900/80 hover:bg-stone-800 hover:text-white'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-stone-950' : 'text-amber-400'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <select
+            value={ayanamshaSystem}
+            onChange={(e) => setAyanamshaSystem(e.target.value as AyanamshaSystem)}
+            className="bg-white border border-stone-300 text-stone-900 font-semibold text-[12px] rounded px-2.5 py-1.5 focus:outline-none cursor-pointer"
+          >
+            <option value="Lahiri">NC Lahiri (Chitra Paksha)</option>
+            <option value="KP">KP (Krishnamurti)</option>
+            <option value="Raman">BV Raman</option>
+            <option value="TrueChitra">True Chitra</option>
+          </select>
 
-          {/* Location Search Bar */}
-          <div className="w-full sm:w-64 space-y-1">
+          <div className="w-60">
             <PlaceOfBirthInput
               id="ephemeris-city-search"
               value={selectedCity.name}
@@ -345,218 +281,102 @@ export function AstronomicalEphemerisTab({
               placeholder="Observation Point..."
               compact
             />
-            {activeProfile?.place && selectedCity.name !== activeProfile.place && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCityChange({
-                      name: activeProfile.place,
-                      lat: activeProfile.latitude ?? 28.6139,
-                      lng: activeProfile.longitude ?? 77.209,
-                      tz: activeProfile.timezone ?? 5.5,
-                    })
-                  }
-                  className="text-[9.5px] font-bold text-amber-300 hover:text-amber-100 underline cursor-pointer"
-                >
-                  Use Profile Location ({activeProfile.place})
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
 
-      {/* PLANETARY RETROGRADE MOTION ALERT BANNER */}
-      <div className="bg-gradient-to-r from-amber-50/95 via-rose-50/70 to-orange-50/90 border border-amber-300/80 rounded-lg p-3 text-stone-900 shadow-3xs space-y-2.5">
-        {/* Banner Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2">
-          <div className="flex items-center space-x-2.5">
-            <div className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 shadow-2xs ${
-              majorRetrogradePlanets.length > 0
-                ? 'bg-rose-100 border-rose-300 text-rose-700'
-                : 'bg-emerald-100 border-emerald-300 text-emerald-700'
-            }`}>
-              <RotateCcw className={`w-4 h-4 ${majorRetrogradePlanets.length > 0 ? 'animate-spin' : ''}`} style={{ animationDuration: '10s' }} />
-            </div>
-            <div>
-              <h2 className="font-vedic font-black text-stone-950 text-[14.5px] sm:text-[15.5px] flex items-center gap-1.5 leading-tight">
-                <span>Planetary Retrograde Alert</span>
-                <span className="text-amber-800 text-[12.5px] font-normal font-sans">(वक्र गति • Vakri Motion)</span>
-              </h2>
-              <p className="text-[11.5px] text-stone-600">
-                Astronomical motion analysis for {today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })} at {selectedCity.name}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {majorRetrogradePlanets.length > 0 ? (
-              <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-900 border border-rose-300 shadow-3xs">
-                <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse" />
-                <span>{majorRetrogradePlanets.length} Major Graha{majorRetrogradePlanets.length > 1 ? 's' : ''} Retrograde</span>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-3xs">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                <span>All Major Grahas Direct (मार्गी)</span>
-              </div>
-            )}
-
+      {/* Folder-Style View Mode Switcher */}
+      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
+        {[
+          { id: 'current', label: 'Current Sky & Nakshatra' },
+          { id: 'monthly', label: 'Monthly Ephemeris Grid' },
+          { id: 'yearly', label: 'Yearly Ingresses & Eclipses' },
+          { id: 'multidecade', label: 'Multi-Decade Timeline' },
+        ].map((tab) => {
+          const isActive = viewMode === tab.id;
+          return (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => setIsRetrogradeBannerExpanded(!isRetrogradeBannerExpanded)}
-              className="px-2.5 py-1 rounded bg-white/90 hover:bg-white text-stone-700 hover:text-stone-950 border border-amber-200/90 text-[11px] font-bold flex items-center space-x-1 transition-colors cursor-pointer shadow-3xs"
+              onClick={() => setViewMode(tab.id as any)}
+              className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] font-vedic transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                isActive
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+              }`}
             >
-              <span>{isRetrogradeBannerExpanded ? 'Hide Details' : 'View Astrological Impact'}</span>
-              {isRetrogradeBannerExpanded ? <ChevronUp className="w-3.5 h-3.5 text-stone-600" /> : <ChevronDown className="w-3.5 h-3.5 text-stone-600" />}
+              {tab.label}
             </button>
+          );
+        })}
+      </div>
+
+      {/* Retrograde Motion Summary (Toggleable) */}
+      <section className="space-y-2.5 border-b border-stone-200 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[13.5px]">
+            <strong className="text-stone-950">Retrograde Status (Vakri):</strong>{' '}
+            <span className="text-stone-700">{_retrogradeSummaryText}</span>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsRetrogradeBannerExpanded(!isRetrogradeBannerExpanded)}
+            className="px-2.5 py-1 rounded border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-[12px] font-medium flex items-center gap-1 cursor-pointer"
+          >
+            <span>{isRetrogradeBannerExpanded ? 'Hide Retrograde Details' : 'Show Retrograde Details'}</span>
+            {isRetrogradeBannerExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
         </div>
 
-        {/* Quick Retrograde Pills Row */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[11px] font-bold text-stone-600 uppercase tracking-wider">
-            Active Retrograde:
-          </span>
-          {retrogradePlanets.map((p) => {
-            const isNode = p.name === 'Rahu' || p.name === 'Ketu';
-            return (
-              <span
-                key={`banner-pill-${p.name}`}
-                className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-bold border ${
-                  isNode
-                    ? 'bg-amber-100/70 text-amber-950 border-amber-300/80'
-                    : 'bg-rose-100/90 text-rose-950 border-rose-300 shadow-3xs font-black'
-                }`}
-              >
-                <RotateCcw className={`w-2.5 h-2.5 ${isNode ? 'text-amber-700' : 'text-rose-700'}`} />
-                <span>{p.symbol} {p.name}</span>
-                <span className="text-[10px] opacity-80">({p.rasiName} {p.degree}°)</span>
-                {!isNode && (
-                  <span className="bg-rose-600 text-white text-[9px] px-1 rounded uppercase font-bold tracking-tight">
-                    Vakri
-                  </span>
-                )}
-              </span>
-            );
-          })}
-        </div>
-
-        {/* Expanded Detailed Cards & Vedic Astrological Impact */}
         {isRetrogradeBannerExpanded && (
-          <div className="space-y-2 pt-1 border-t border-amber-200/60">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-              {retrogradePlanets.map((p) => {
-                const isNode = p.name === 'Rahu' || p.name === 'Ketu';
-                const guidance = RETROGRADE_GUIDANCE[p.name];
-                const dirInfo = getPlanetDirectionInfo(p.name);
-                const houseFromNatal = natalCalc.lagnaRasi
-                  ? ((p.rasiNumber - natalCalc.lagnaRasi + 12) % 12) + 1
-                  : p.house;
-
-                return (
-                  <div
-                    key={`retrograde-card-${p.name}`}
-                    className={`rounded-lg p-2.5 space-y-1.5 border transition-all ${
-                      isNode
-                        ? 'bg-amber-50/80 border-amber-200/80'
-                        : 'bg-white/95 border-rose-200 shadow-3xs hover:border-rose-400'
-                    }`}
-                  >
-                    {/* Planet Card Header */}
-                    <div className="flex items-center justify-between border-b border-stone-200/60 pb-1">
-                      <div className="flex items-center space-x-1.5">
-                        <span className="font-bold text-[13px] text-amber-900 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                          {p.symbol}
-                        </span>
-                        <div>
-                          <h4 className="font-vedic font-bold text-stone-950 text-[13.5px] leading-tight">
-                            {p.name} ({p.englishName})
-                          </h4>
-                          <span className="text-[10px] text-stone-500 font-sans">
-                            {guidance?.sanskritName || 'वक्री'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center space-x-1">
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-black border flex items-center space-x-0.5 ${
-                          isNode
-                            ? 'bg-amber-100 text-amber-900 border-amber-300'
-                            : 'bg-rose-100 text-rose-900 border-rose-300'
-                        }`}>
-                          <RotateCcw className="w-2.5 h-2.5" />
-                          <span>{isNode ? 'Pratikula' : 'Vakri (R)'}</span>
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-stone-100 text-stone-800 border border-stone-200">
-                          H{houseFromNatal}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Celestial Coordinates */}
-                    <div className="grid grid-cols-2 gap-1 text-[11px] bg-stone-50/80 p-1.5 rounded border border-stone-200/60">
-                      <div>
-                        <span className="text-stone-500 block text-[10px]">Zodiac Sign</span>
-                        <span className="font-bold text-stone-900">
-                          {p.rasiName} ({VEDIC_RASIS[p.rasiNumber - 1]?.westernEquivalent})
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-stone-500 block text-[10px]">Position</span>
-                        <span className="font-mono font-bold text-amber-950">
-                          {p.degree}° {p.minute}&apos;
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-stone-500 block text-[10px]">Nakshatra</span>
-                        <span className="font-semibold text-stone-900">
-                          {p.nakshatra} (P{p.pada})
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-stone-500 block text-[10px]">Compass Dir</span>
-                        <span className="font-semibold text-stone-800">
-                          {dirInfo.compassDirection}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Astrological Impact & Advice */}
-                    {guidance && (
-                      <div className="text-[11px] bg-amber-50/60 rounded p-1.5 border border-amber-200/50 space-y-1">
-                        <p className="text-stone-800 leading-snug">
-                          <strong className="text-rose-950 font-bold">Astrological Impact:</strong> {guidance.significance}
-                        </p>
-                        <p className="text-stone-700 text-[10.5px] italic leading-snug border-t border-amber-200/40 pt-1">
-                          <strong className="text-amber-900 not-italic font-semibold">Recommended Action:</strong> {guidance.advice}
-                        </p>
-                        <div className="text-[10px] text-amber-900/90 font-mono pt-0.5">
-                          ⚡ {guidance.chestaBala}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+          <div className="space-y-2">
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead>
+                  <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                    <th className="px-3.5 py-2">Graha</th>
+                    <th className="px-3.5 py-2">Sign &amp; Position</th>
+                    <th className="px-3.5 py-2">Nakshatra / House</th>
+                    <th className="px-3.5 py-2">Astrological Impact &amp; Guidance</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-stone-800">
+                  {retrogradePlanets.map((p) => {
+                    const guidance = RETROGRADE_GUIDANCE[p.name];
+                    const dirInfo = getPlanetDirectionInfo(p.name);
+                    const houseFromNatal = natalCalc.lagnaRasi
+                      ? ((p.rasiNumber - natalCalc.lagnaRasi + 12) % 12) + 1
+                      : p.house;
+                    return (
+                      <tr key={p.name}>
+                        <td className="px-3.5 py-2 font-bold whitespace-nowrap">
+                          {p.symbol} {p.name} ({p.englishName})
+                        </td>
+                        <td className="px-3.5 py-2 whitespace-nowrap">
+                          {p.rasiName} {p.degree}°{p.minute}&apos; ({dirInfo.compassDirection})
+                        </td>
+                        <td className="px-3.5 py-2 whitespace-nowrap">
+                          {p.nakshatra} (P{p.pada}) • Natal H{houseFromNatal}
+                        </td>
+                        <td className="px-3.5 py-2 text-stone-700">
+                          {guidance ? `${guidance.significance} ${guidance.advice}` : 'Retrograde motion active.'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-
-            {/* Vedic Siddhanta Educational Callout */}
-            <div className="bg-white/85 rounded-lg p-2.5 border border-amber-200/80 flex items-start space-x-2 text-[11.5px] text-stone-700">
-              <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <p className="leading-relaxed">
-                <strong className="text-stone-900 font-bold">Vedic Siddhanta Principle (Chesta Bala):</strong> When a planet enters apparent retrograde motion (<em>Vakri Gati</em>), it is closest to Earth (Perigee), imparting elevated <em>Chesta Bala</em> (motional strength). Vedic shastras teach that retrograde grahas manifest with heightened internal intensity, prompting deep re-evaluation, karmic completion, and conscious review rather than external haste.
-              </p>
-            </div>
+            <p className="text-[12.5px] text-stone-600">
+              Retrograde planets are closer to Earth (Perigee), gaining high <em>Chesta Bala</em> (motional strength) and encouraging internal review rather than hasty external action.
+            </p>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* MODE 1: CURRENT LIVE SKY & NAKSHATRA RADAR (TODAY / REAL-TIME) */}
+      {/* MODE 1: CURRENT LIVE SKY & NAKSHATRA */}
       {viewMode === 'current' && (
-        <div className="space-y-3">
-          {/* 360° Graphical Celestial Wheel & Sky Map */}
+        <div className="space-y-5">
           <CelestialSkyMapWheel
             livePlanets={liveCalc.planets}
             natalPlanets={natalCalc.planets}
@@ -565,7 +385,6 @@ export function AstronomicalEphemerisTab({
             locationName={selectedCity.name}
           />
 
-          {/* Real-Time Lunar Phase & Vedic Astrological Significance Widget */}
           <LunarPhaseWidget
             currentPlanets={liveCalc.planets}
             natalPlanets={natalCalc.planets}
@@ -574,148 +393,65 @@ export function AstronomicalEphemerisTab({
             locationName={selectedCity.name}
           />
 
-          <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-amber-200 p-2.5 shadow-3xs space-y-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-stone-200/80 pb-1.5">
-              <div className="flex items-center space-x-2">
-                <Sparkles className="w-4 h-4 text-amber-700" />
-                <div>
-                  <h3 className="font-vedic font-black text-stone-950 text-[15px]">
-                    Today’s Astronomical Placements &amp; Nakshatra Fixed Stars
-                  </h3>
-                  <p className="text-[11px] text-stone-600">
-                    Real-time sidereal coordinates for {today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at {selectedCity.name}
-                  </p>
-                </div>
-              </div>
+          <section className="space-y-2.5">
+            <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+              Today&apos;s Astronomical Placements ({today.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})
+            </h3>
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead>
+                  <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                    <th className="px-3.5 py-2">Graha</th>
+                    <th className="px-3.5 py-2">Sign (Rasi)</th>
+                    <th className="px-3.5 py-2">Degree</th>
+                    <th className="px-3.5 py-2">Nakshatra &amp; Fixed Star</th>
+                    <th className="px-3.5 py-2">KP Sub-Lord</th>
+                    <th className="px-3.5 py-2">Direction / Digbala</th>
+                    <th className="px-3.5 py-2">Natal House</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-stone-800">
+                  {liveCalc.planets.map((p) => {
+                    const fixedStar = getFixedStarForNakshatra(p.nakshatra);
+                    const houseFromNatal = natalCalc.lagnaRasi
+                      ? ((p.rasiNumber - natalCalc.lagnaRasi + 12) % 12) + 1
+                      : p.house;
+                    const dirInfo = getPlanetDirectionInfo(p.name);
 
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                {/* Retrograde Status Indicator Pill */}
-                {majorRetrogradePlanets.length > 0 ? (
-                  <span className="flex items-center space-x-1 text-rose-900 bg-rose-50 border border-rose-300 px-2 py-0.5 rounded shadow-3xs">
-                    <RotateCcw className="w-3 h-3 text-rose-600 animate-spin" style={{ animationDuration: '8s' }} />
-                    <span>{majorRetrogradePlanets.length} Retrograde (Vakri)</span>
-                  </span>
-                ) : (
-                  <span className="flex items-center space-x-1 text-emerald-900 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded shadow-3xs">
-                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                    <span>All Direct (Margi)</span>
-                  </span>
-                )}
-
-                <div className="flex items-center space-x-1.5 text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                  <span>Lahiri Ayanamsha:</span>
-                  <span className="font-mono font-bold text-stone-900">
-                    {((liveCalc.planets[0]?.totalDeg || 0) > 0 ? '24.25°' : '24.25°')}
-                  </span>
-                </div>
-              </div>
+                    return (
+                      <tr key={p.name}>
+                        <td className="px-3.5 py-2 font-bold whitespace-nowrap">
+                          {p.symbol} {p.name} ({p.englishName}){p.isRetrograde ? ' (R)' : ''}
+                        </td>
+                        <td className="px-3.5 py-2 whitespace-nowrap">
+                          {p.rasiName} ({VEDIC_RASIS[p.rasiNumber - 1]?.westernEquivalent})
+                        </td>
+                        <td className="px-3.5 py-2 font-mono whitespace-nowrap">
+                          {p.degree}° {p.minute}&apos;
+                        </td>
+                        <td className="px-3.5 py-2">
+                          {p.nakshatra} (P{p.pada}, Lord: {p.nakshatraLord || '—'})
+                          {fixedStar ? ` • Star: ${fixedStar.fixedStar}` : ''}
+                        </td>
+                        <td className="px-3.5 py-2 whitespace-nowrap">{p.subLord || '—'}</td>
+                        <td className="px-3.5 py-2 whitespace-nowrap">
+                          {dirInfo.compassDirection} (Digbala H{dirInfo.digbalaHouse})
+                        </td>
+                        <td className="px-3.5 py-2 font-semibold whitespace-nowrap">H{houseFromNatal}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-
-            {/* 9 GRAHAS + LAGNA REAL-TIME CARDS GRID */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {liveCalc.planets.map((p) => {
-                const fixedStar = getFixedStarForNakshatra(p.nakshatra);
-                const isLagna = p.name === 'Lagna';
-                const houseFromNatal = natalCalc.lagnaRasi
-                  ? ((p.rasiNumber - natalCalc.lagnaRasi + 12) % 12) + 1
-                  : p.house;
-
-                return (
-                  <div
-                    key={p.name}
-                    className={`rounded-lg border p-2.5 space-y-1.5 shadow-3xs transition-all ${
-                      isLagna
-                        ? 'bg-amber-50/80 border-amber-300'
-                        : p.isRetrograde
-                        ? 'bg-rose-50/30 border-rose-200'
-                        : 'bg-[#FAF8F5] border-stone-200 hover:border-amber-300'
-                    }`}
-                  >
-                    {/* Header: Planet Symbol & Dignity */}
-                    <div className="flex items-center justify-between border-b border-stone-200/60 pb-1">
-                      <div className="flex items-center space-x-1.5">
-                        <span className="font-bold text-[14px] text-amber-900">{p.symbol}</span>
-                        <h4 className="font-vedic font-bold text-stone-950 text-[14px]">
-                          {p.name} ({p.englishName})
-                        </h4>
-                      </div>
-
-                      <div className="flex items-center space-x-1 text-[10px]">
-                        {p.isRetrograde && (
-                          <span className="px-1.5 py-0.2 rounded font-black bg-rose-100 text-rose-900 border border-rose-300">
-                            Vakri (R)
-                          </span>
-                        )}
-                        <span className="px-1.5 py-0.2 rounded font-bold bg-amber-100/80 text-amber-950 border border-amber-200">
-                          H{houseFromNatal}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Coordinates & Zodiac Sign */}
-                    <div className="flex items-center justify-between text-[12px]">
-                      <span className="font-bold text-stone-900">
-                        {p.rasiName} ({VEDIC_RASIS[p.rasiNumber - 1]?.westernEquivalent})
-                      </span>
-                      <span className="font-mono font-bold text-amber-950">
-                        {p.degree}° {p.minute}&apos;
-                      </span>
-                    </div>
-
-                    {/* Nakshatra & Pada Detail */}
-                    <div className="bg-white rounded border border-stone-200/80 p-1.5 text-[11px] space-y-0.5">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-stone-900">
-                          Nakshatra: <strong className="text-amber-900">{p.nakshatra}</strong> (Pada {p.pada})
-                        </span>
-                        <span className="text-stone-500 font-semibold">Lord: {p.nakshatraLord || '—'}</span>
-                      </div>
-
-                      {fixedStar && (
-                        <div className="text-[10px] text-stone-600 truncate pt-0.5 border-t border-stone-100">
-                          <strong>Fixed Star:</strong> {fixedStar.fixedStar}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* KP Sub Lord & Natal Impact */}
-                    <div className="flex items-center justify-between text-[10.5px] pt-0.5 text-stone-600">
-                      <span>KP Sub-Lord: <strong className="text-amber-950 font-bold">{p.subLord || '—'}</strong></span>
-                      <span className="text-purple-900 font-bold">
-                        Natal House {houseFromNatal}
-                      </span>
-                    </div>
-
-                    {/* Planetary Direction & Digbala */}
-                    {(() => {
-                      const dirInfo = getPlanetDirectionInfo(p.name);
-                      const rasiDir = getRasiDirection(p.rasiNumber);
-                      return (
-                        <div className="bg-amber-50/70 rounded p-1.5 border border-amber-200/80 text-[10.5px] flex items-center justify-between">
-                          <span className="font-bold text-amber-950 flex items-center space-x-1">
-                            <Compass className="w-3 h-3 text-amber-700" />
-                            <span>Direction: <strong>{dirInfo.compassDirection}</strong></span>
-                          </span>
-                          <span className="text-stone-700">
-                            Digbala: <strong className="text-amber-900">H{dirInfo.digbalaHouse} ({dirInfo.digbalaDirection})</strong>
-                          </span>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          </section>
         </div>
       )}
 
-      {/* MODE 2: MONTHLY PLANETARY & NAKSHATRA EPHEMERIS GRID */}
+      {/* MODE 2: MONTHLY EPHEMERIS GRID */}
       {viewMode === 'monthly' && (
-        <div className="space-y-2">
-          {/* Monthly Controls Bar */}
-          <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs flex flex-col md:flex-row md:items-center justify-between gap-2">
-            {/* Year & Month Picker */}
+        <section className="space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -727,7 +463,7 @@ export function AstronomicalEphemerisTab({
                     setSelectedMonth((m) => m - 1);
                   }
                 }}
-                className="p-1 rounded bg-[#FAF8F5] border border-stone-300 text-stone-700 hover:border-amber-400 cursor-pointer"
+                className="p-1.5 rounded bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -735,7 +471,7 @@ export function AstronomicalEphemerisTab({
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
-                className="bg-[#FAF8F5] border border-amber-300 text-stone-900 text-[11px] font-bold rounded px-1.5 py-0.5 focus:outline-none cursor-pointer"
+                className="bg-white border border-stone-300 text-stone-900 text-[12px] font-semibold rounded px-2 py-1 cursor-pointer"
               >
                 {monthNames.map((mName, idx) => (
                   <option key={mName} value={idx}>{mName}</option>
@@ -746,7 +482,7 @@ export function AstronomicalEphemerisTab({
                 type="number"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(parseInt(e.target.value, 10) || today.getFullYear())}
-                className="w-20 bg-[#FAF8F5] border border-amber-300 text-stone-900 text-[12.5px] font-bold rounded px-2 py-1 text-center focus:outline-none cursor-pointer"
+                className="w-20 bg-white border border-stone-300 text-stone-900 text-[12px] font-semibold rounded px-2 py-1 text-center"
               />
 
               <button
@@ -759,31 +495,29 @@ export function AstronomicalEphemerisTab({
                     setSelectedMonth((m) => m + 1);
                   }
                 }}
-                className="p-1 rounded bg-[#FAF8F5] border border-stone-300 text-stone-700 hover:border-amber-400 cursor-pointer"
+                className="p-1.5 rounded bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
 
-              {/* Quick Jump Buttons */}
               <button
                 type="button"
                 onClick={() => {
                   setSelectedYear(today.getFullYear());
                   setSelectedMonth(today.getMonth());
                 }}
-                className="px-2 py-1 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold cursor-pointer hover:bg-amber-200"
+                className="px-2.5 py-1 rounded bg-[#FFE6E0] hover:bg-[#FFD6CE] text-[#7A1C24] border border-[#DF8A7E] text-[12px] font-semibold cursor-pointer"
               >
-                Today Month
+                Current Month
               </button>
             </div>
 
-            {/* Planet Isolator Filter */}
-            <div className="flex items-center space-x-1 text-[11.5px]">
-              <span className="font-bold text-stone-600">Filter Planet:</span>
+            <div className="flex items-center gap-2 text-[12.5px]">
+              <span className="font-semibold text-stone-600">Planet:</span>
               <select
                 value={planetFilter}
                 onChange={(e) => setPlanetFilter(e.target.value as any)}
-                className="bg-[#FAF8F5] border border-amber-300 text-stone-900 font-bold text-[11px] rounded px-1.5 py-0.5 focus:outline-none cursor-pointer"
+                className="bg-white border border-stone-300 text-stone-900 font-semibold text-[12px] rounded px-2 py-1 cursor-pointer"
               >
                 {grahaOptions.map((g) => (
                   <option key={g.id} value={g.id}>{g.label}</option>
@@ -792,274 +526,205 @@ export function AstronomicalEphemerisTab({
             </div>
           </div>
 
-          {/* Day-by-Day Monthly Ephemeris Table */}
-          <div className="bg-white rounded-lg border border-stone-200 shadow-3xs overflow-hidden">
-            <div className="px-3 py-2 bg-[#FAF8F5] border-b border-stone-200 flex items-center justify-between">
-              <h3 className="font-vedic font-bold text-stone-950 text-[14px]">
-                Monthly Astronomical Ephemeris Grid — {monthNames[selectedMonth]} {selectedYear} ({ayanamshaSystem} Sidereal)
-              </h3>
-              <span className="text-[11px] text-stone-500 font-semibold">
-                Daily Noon Astronomical Coordinates
-              </span>
-            </div>
-
-            <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto scrollbar-thin">
-              <table className="w-full text-left border-collapse text-[11.5px]">
-                <thead className="sticky top-0 bg-[#FAF8F5] z-10 border-b border-stone-200 text-stone-900 font-bold">
-                  <tr>
-                    <th className="py-1.5 px-2">Date</th>
-                    <th className="py-1.5 px-2">Day</th>
-                    {(planetFilter === 'All' ? ['Surya', 'Chandra', 'Mangal', 'Budha', 'Guru', 'Shukra', 'Shani', 'Rahu', 'Ketu'] : [planetFilter]).map((p) => (
-                      <th key={p} className="py-1.5 px-2">
-                        {p}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100">
-                  {monthlyEphemerisData.map((row) => (
-                    <tr key={row.dayOfMonth} className="hover:bg-amber-50/40 transition-colors">
-                      <td className="py-1 px-2 font-bold text-stone-950 whitespace-nowrap">
-                        {row.dayOfMonth} {monthNames[selectedMonth].slice(0, 3)}
-                      </td>
-                      <td className="py-1 px-2 text-stone-600 font-semibold">
-                        {row.dayOfWeek}
-                      </td>
-                      {(planetFilter === 'All' ? ['Surya', 'Chandra', 'Mangal', 'Budha', 'Guru', 'Shukra', 'Shani', 'Rahu', 'Ketu'] : [planetFilter]).map((pName) => {
-                        const pData = row.planets[pName as GrahaName];
-                        if (!pData) return <td key={pName} className="py-1 px-2">—</td>;
-
-                        return (
-                          <td key={pName} className="py-1 px-2 whitespace-nowrap">
-                            <div className="flex flex-col leading-tight">
-                              <span className="font-bold text-stone-900">
-                                {pData.rasiName} {pData.degree}°{pData.minute}&apos;
-                                {pData.isRetrograde ? ' (R)' : ''}
-                              </span>
-                              <span className="text-[10px] text-amber-900 font-semibold">
-                                {pData.nakshatra} (P{pData.pada})
-                              </span>
-                            </div>
-                          </td>
-                        );
-                      })}
-                    </tr>
+          <div className="overflow-x-auto max-h-[580px] overflow-y-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[12px]">
+              <thead className="sticky top-0 bg-[#FAF8F5] z-10 border-b border-stone-200 text-stone-800 font-semibold">
+                <tr>
+                  <th className="py-2 px-2.5">Date</th>
+                  <th className="py-2 px-2.5">Day</th>
+                  {(planetFilter === 'All' ? ['Surya', 'Chandra', 'Mangal', 'Budha', 'Guru', 'Shukra', 'Shani', 'Rahu', 'Ketu'] : [planetFilter]).map((p) => (
+                    <th key={p} className="py-2 px-2.5">{p}</th>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {monthlyEphemerisData.map((row) => (
+                  <tr key={row.dayOfMonth} className="hover:bg-stone-50">
+                    <td className="py-1.5 px-2.5 font-semibold text-stone-950 whitespace-nowrap">
+                      {row.dayOfMonth} {monthNames[selectedMonth].slice(0, 3)}
+                    </td>
+                    <td className="py-1.5 px-2.5 text-stone-600">{row.dayOfWeek}</td>
+                    {(planetFilter === 'All' ? ['Surya', 'Chandra', 'Mangal', 'Budha', 'Guru', 'Shukra', 'Shani', 'Rahu', 'Ketu'] : [planetFilter]).map((pName) => {
+                      const pData = row.planets[pName as GrahaName];
+                      if (!pData) return <td key={pName} className="py-1.5 px-2.5">—</td>;
+                      return (
+                        <td key={pName} className="py-1.5 px-2.5 whitespace-nowrap">
+                          <div className="font-semibold text-stone-900">
+                            {pData.rasiName} {pData.degree}°{pData.minute}&apos;{pData.isRetrograde ? ' (R)' : ''}
+                          </div>
+                          <div className="text-[10.5px] text-stone-500">
+                            {pData.nakshatra} (P{pData.pada})
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* MODE 3: YEARLY MAJOR INGRESSES & CELESTIAL EVENTS */}
+      {/* MODE 3: YEARLY INGRESSES & CELESTIAL EVENTS */}
       {viewMode === 'yearly' && (
-        <div className="space-y-2">
-          {/* Year Controls */}
-          <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs flex items-center justify-between gap-2">
-            <div className="flex items-center space-x-2">
-              <Award className="w-4 h-4 text-amber-700" />
-              <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Annual Astronomical Ingress Directory &amp; Eclipse Events — Year {selectedYear}
-              </h3>
-            </div>
-
-            <div className="flex items-center space-x-1.5">
-              <span className="text-[11px] font-bold text-stone-600">Select Year:</span>
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+              Annual Ingresses &amp; Eclipse Events — {selectedYear}
+            </h3>
+            <div className="flex items-center gap-2 text-[12.5px]">
+              <span className="font-semibold text-stone-600">Year:</span>
               <input
                 type="number"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(parseInt(e.target.value, 10) || today.getFullYear())}
-                className="w-20 bg-[#FAF8F5] border border-amber-300 text-stone-900 text-[12.5px] font-bold rounded px-2 py-1 text-center focus:outline-none cursor-pointer"
+                className="w-20 bg-white border border-stone-300 text-stone-900 text-[12px] font-semibold rounded px-2 py-1 text-center"
               />
             </div>
           </div>
 
-          {/* Ingresses List */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {yearlyMilestones.map((evt, idx) => (
-              <div
-                key={idx}
-                className={`rounded-lg border p-2.5 space-y-1 shadow-3xs transition-all ${
-                  evt.significanceRating === 'High'
-                    ? 'bg-amber-50/70 border-amber-300'
-                    : evt.significanceRating === 'Transformative'
-                    ? 'bg-purple-50/60 border-purple-200'
-                    : 'bg-[#FAF8F5] border-stone-200'
-                }`}
-              >
-                <div className="flex items-center justify-between border-b border-stone-200/70 pb-1">
-                  <div className="flex items-center space-x-1.5">
-                    <span className="text-[11px] font-black uppercase text-amber-900 px-1.5 py-0.2 rounded bg-amber-100 border border-amber-200">
-                      {evt.dateStr}
-                    </span>
-                    <span className="font-vedic font-bold text-stone-950 text-[13.5px]">
-                      {evt.planet} ({evt.planetEnglish})
-                    </span>
-                  </div>
-
-                  <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-white border border-stone-200">
-                    {evt.eventType}
-                  </span>
-                </div>
-
-                <p className="text-[12px] text-stone-800 leading-snug font-medium pt-0.5">
-                  {evt.description}
-                </p>
-
-                {evt.natalHouseImpact && (
-                  <div className="text-[11px] font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded border border-purple-200/80 w-fit mt-1">
-                    🎯 {evt.natalHouseImpact}
-                  </div>
-                )}
-              </div>
-            ))}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="px-3.5 py-2">Date</th>
+                  <th className="px-3.5 py-2">Graha</th>
+                  <th className="px-3.5 py-2">Event</th>
+                  <th className="px-3.5 py-2">Description &amp; Natal House</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-stone-800">
+                {yearlyMilestones.map((evt, idx) => (
+                  <tr key={idx}>
+                    <td className="px-3.5 py-2 font-semibold whitespace-nowrap">{evt.dateStr}</td>
+                    <td className="px-3.5 py-2 font-bold whitespace-nowrap">{evt.planet} ({evt.planetEnglish})</td>
+                    <td className="px-3.5 py-2 whitespace-nowrap">{evt.eventType}</td>
+                    <td className="px-3.5 py-2">
+                      {evt.description}
+                      {evt.natalHouseImpact ? ` (${evt.natalHouseImpact})` : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* MODE 4: MULTI-DECADE TIMELINE NAVIGATOR (PAST, PRESENT & FUTURE ERAS) */}
+      {/* MODE 4: MULTI-DECADE TIMELINE NAVIGATOR */}
       {viewMode === 'multidecade' && (
-        <div className="space-y-2">
-          {/* Custom Date Jump & Multi-Decade Presets */}
-          <div className="bg-white rounded-lg border border-amber-200 p-2.5 shadow-3xs space-y-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-100 pb-1.5">
-              <div className="flex items-center space-x-2">
-                <Clock className="w-4 h-4 text-amber-700" />
-                <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
-                  Multi-Decade Astronomical Planet &amp; Nakshatra Time Machine
-                </h3>
-              </div>
-
-              {/* Exact Custom Date Input */}
-              <div className="flex items-center space-x-1.5 text-[12px]">
-                <span className="font-bold text-stone-700">Jump to Any Date:</span>
-                <input
-                  type="date"
-                  value={customDateStr}
-                  onChange={(e) => setCustomDateStr(e.target.value)}
-                  className="bg-[#FAF8F5] border border-amber-300 text-stone-900 font-bold rounded px-2 py-1 text-[12px] focus:outline-none cursor-pointer"
-                />
-              </div>
-            </div>
-
-            {/* Era Presets Bar */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="font-black text-amber-900 uppercase tracking-wider text-[10px]">
-                Era Presets:
-              </span>
-
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
               {[
                 { label: 'Birth Date', date: birthDate },
-                { label: '1980 Era', date: '1980-01-01' },
-                { label: '1990 Era', date: '1990-01-01' },
-                { label: 'Y2K (2000)', date: '2000-01-01' },
-                { label: '2010 Era', date: '2010-01-01' },
-                { label: '2020 Era', date: '2020-01-01' },
-                { label: 'Current (2026)', date: today.toISOString().split('T')[0] },
-                { label: '2030 Era', date: '2030-01-01' },
-                { label: '2040 Era', date: '2040-01-01' },
-                { label: '2050 Era', date: '2050-01-01' },
+                { label: '1980', date: '1980-01-01' },
+                { label: '1990', date: '1990-01-01' },
+                { label: '2000', date: '2000-01-01' },
+                { label: '2010', date: '2010-01-01' },
+                { label: '2020', date: '2020-01-01' },
+                { label: 'Today', date: today.toISOString().split('T')[0] },
+                { label: '2030', date: '2030-01-01' },
+                { label: '2040', date: '2040-01-01' },
+                { label: '2050', date: '2050-01-01' },
               ].map((preset) => (
                 <button
                   key={preset.label}
                   type="button"
                   onClick={() => setCustomDateStr(preset.date)}
-                  className={`px-2 py-0.5 rounded font-bold cursor-pointer transition-all border ${
+                  className={`px-2.5 py-1 rounded border font-medium cursor-pointer ${
                     customDateStr === preset.date
-                      ? 'bg-amber-600 text-white border-amber-700 shadow-2xs'
-                      : 'bg-[#FAF8F5] text-stone-700 border-stone-200 hover:border-amber-300'
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3]'
                   }`}
                 >
                   {preset.label}
                 </button>
               ))}
             </div>
+
+            <div className="flex items-center gap-2 text-[12.5px]">
+              <span className="font-semibold text-stone-700">Date:</span>
+              <input
+                type="date"
+                value={customDateStr}
+                onChange={(e) => setCustomDateStr(e.target.value)}
+                className="bg-white border border-stone-300 text-stone-900 font-semibold rounded px-2 py-1 text-[12px]"
+              />
+            </div>
           </div>
 
-          {/* Ephemeris Output for Selected Custom Date */}
           {customScrubberCalc && (
-            <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
-              <div className="flex items-center justify-between border-b border-stone-200 pb-1.5">
-                <span className="font-vedic font-black text-stone-950 text-[15px]">
-                  Astronomical Ephemeris for {customScrubberCalc.date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                </span>
-                <span className="text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  {selectedCity.name}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {customScrubberCalc.calc.planets.map((p) => {
-                  const houseFromNatal = natalCalc.lagnaRasi
-                    ? ((p.rasiNumber - natalCalc.lagnaRasi + 12) % 12) + 1
-                    : p.house;
-
-                  return (
-                    <div key={p.name} className="bg-[#FAF8F5] rounded border border-stone-200 p-2 text-[12px] space-y-0.5">
-                      <div className="flex items-center justify-between font-bold border-b border-stone-200/60 pb-0.5">
-                        <span className="text-amber-950">{p.symbol} {p.name} ({p.englishName})</span>
-                        <span className="text-[10px] text-stone-500 font-semibold">
-                          {p.isRetrograde ? 'Vakri (R)' : 'Marga'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-stone-900">
-                        <span>Sign: <strong>{p.rasiName}</strong></span>
-                        <span className="font-mono">{p.degree}° {p.minute}&apos;</span>
-                      </div>
-                      <div className="text-[11px] text-stone-700">
-                        Nakshatra: <strong className="text-amber-900">{p.nakshatra}</strong> (Pada {p.pada})
-                      </div>
-                      <div className="text-[10px] text-purple-900 font-bold pt-0.5">
-                        Activates Natal House H{houseFromNatal}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead>
+                  <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                    <th className="px-3.5 py-2">Graha</th>
+                    <th className="px-3.5 py-2">Sign</th>
+                    <th className="px-3.5 py-2">Degree</th>
+                    <th className="px-3.5 py-2">Nakshatra</th>
+                    <th className="px-3.5 py-2">Motion</th>
+                    <th className="px-3.5 py-2">Natal House</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 text-stone-800">
+                  {customScrubberCalc.calc.planets.map((p) => {
+                    const houseFromNatal = natalCalc.lagnaRasi
+                      ? ((p.rasiNumber - natalCalc.lagnaRasi + 12) % 12) + 1
+                      : p.house;
+                    return (
+                      <tr key={p.name}>
+                        <td className="px-3.5 py-2 font-bold">{p.symbol} {p.name} ({p.englishName})</td>
+                        <td className="px-3.5 py-2">{p.rasiName}</td>
+                        <td className="px-3.5 py-2 font-mono">{p.degree}° {p.minute}&apos;</td>
+                        <td className="px-3.5 py-2">{p.nakshatra} (P{p.pada})</td>
+                        <td className="px-3.5 py-2">{p.isRetrograde ? 'Vakri (R)' : 'Margi'}</td>
+                        <td className="px-3.5 py-2 font-semibold">H{houseFromNatal}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {/* FIXED STARS & 27 NAKSHATRAS CELESTIAL DIRECTORY DRAWER */}
-      <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
-        <div className="flex items-center justify-between border-b border-stone-200 pb-1.5">
-          <div className="flex items-center space-x-1.5">
-            <Star className="w-4 h-4 text-amber-700" />
-            <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
-              27 Nakshatras &amp; Fixed Astronomical Stars Reference
-            </h3>
-          </div>
-          <span className="text-[11px] text-stone-500 font-medium">
-            360° Sidereal Zodiac • 13° 20’ per Nakshatra
-          </span>
+      {/* 27 Nakshatras & Fixed Astronomical Stars Reference Table */}
+      <section className="space-y-2.5 pt-2 border-t border-stone-200">
+        <div className="flex items-center justify-between">
+          <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+            27 Nakshatras &amp; Fixed Stars Reference
+          </h3>
+          <span className="text-[12px] text-stone-500">360° Sidereal Zodiac • 13°20&apos; per Nakshatra</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1 scrollbar-thin">
-          {NAKSHATRA_ASTRONOMICAL_DATA.map((nak) => (
-            <div key={nak.id} className="bg-[#FAF8F5] rounded border border-stone-200/90 p-2 text-[11.5px] space-y-1">
-              <div className="flex items-center justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="font-vedic font-bold text-stone-950 text-[12.5px]">
-                  {nak.id}. {nak.name} ({nak.sanskritName})
-                </span>
-                <span className="text-[10px] font-bold text-amber-900 bg-amber-100 px-1.5 py-0.2 rounded">
-                  Lord: {nak.lord}
-                </span>
-              </div>
-
-              <div className="text-stone-700">
-                <strong>Fixed Star:</strong> {nak.fixedStar}
-              </div>
-
-              <div className="flex items-center justify-between text-[10.5px] text-stone-500">
-                <span>Constellation: {nak.constellation}</span>
-                <span>Deity: {nak.deity}</span>
-              </div>
-            </div>
-          ))}
+        <div className="overflow-x-auto max-h-72 overflow-y-auto border border-stone-200 rounded-lg">
+          <table className="w-full text-left text-[13px] border-collapse">
+            <thead className="sticky top-0 bg-[#FAF8F5] z-10 border-b border-stone-200 text-stone-700 font-semibold">
+              <tr>
+                <th className="px-3.5 py-2">#</th>
+                <th className="px-3.5 py-2">Nakshatra</th>
+                <th className="px-3.5 py-2">Lord</th>
+                <th className="px-3.5 py-2">Fixed Star</th>
+                <th className="px-3.5 py-2">Constellation &amp; Deity</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100 text-stone-800">
+              {NAKSHATRA_ASTRONOMICAL_DATA.map((nak) => (
+                <tr key={nak.id}>
+                  <td className="px-3.5 py-1.5 font-mono text-stone-500">{nak.id}</td>
+                  <td className="px-3.5 py-1.5 font-bold whitespace-nowrap">{nak.name} ({nak.sanskritName})</td>
+                  <td className="px-3.5 py-1.5 whitespace-nowrap">{nak.lord}</td>
+                  <td className="px-3.5 py-1.5">{nak.fixedStar}</td>
+                  <td className="px-3.5 py-1.5 text-stone-600">{nak.constellation} • {nak.deity}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

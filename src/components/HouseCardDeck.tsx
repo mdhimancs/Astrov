@@ -35,7 +35,7 @@ function getHouseClassification(houseNum: number): {
   if (houseNum === 1) {
     return {
       type: 'Kendra & Trikona',
-      badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+      badgeClass: 'bg-[#FFE6E0] text-[#7A1C24] border-[#EAB1A8]',
       description: 'Supreme Pillar of Life & Dharma (Center of Vitality & Destiny)',
     };
   }
@@ -63,7 +63,7 @@ function getHouseClassification(houseNum: number): {
   if ([2].includes(houseNum)) {
     return {
       type: 'Dhana & Maraka',
-      badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
+      badgeClass: 'bg-[#FFE6E0] text-[#7A1C24] border-[#EAB1A8]',
       description: 'Treasury of Liquid Wealth, Speech, Lineage & Life Energy Sustenance',
     };
   }
@@ -273,7 +273,7 @@ export function HouseCardDeck({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
               <h3 className="font-vedic font-bold text-stone-900 text-[14px] flex items-center space-x-1.5 tracking-tight">
-                <Layers className="w-3.5 h-3.5 text-amber-700" />
+                <Layers className="w-3.5 h-3.5 text-[#9E2A33]" />
                 <span>Bhava Deck</span>
               </h3>
             </div>
@@ -295,12 +295,12 @@ export function HouseCardDeck({
                   onClick={() => setFilterCategory(cat.id as any)}
                   className={`group relative rounded-md px-2 py-0.5 transition-all duration-150 cursor-pointer flex items-center justify-between gap-1 border ${
                     isActive
-                      ? 'bg-amber-50/80 border-amber-400 text-amber-950 font-bold shadow-2xs'
-                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-none'
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold shadow-2xs'
+                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-[#EAB1A8] hover:bg-[#FFF5F3] shadow-none'
                   }`}
                 >
                   <span className="text-[10.5px] font-ui font-semibold">{cat.label}</span>
-                  {isActive && <div className="absolute bottom-0 left-1 right-1 h-0.5 bg-amber-500 rounded-t-full" />}
+                  {isActive && <div className="absolute bottom-0 left-1 right-1 h-0.5 bg-[#C4554D] rounded-t-full" />}
                 </div>
                 );
               })}
@@ -308,7 +308,7 @@ export function HouseCardDeck({
           </div>
 
           {/* THE 12 HOUSES DECK OF CARDS NAVIGATION */}
-          <div className="flex overflow-x-auto space-x-2 py-2 px-1 snap-x scrollbar-thin scrollbar-thumb-amber-300 mt-2">
+          <div className="flex overflow-x-auto space-x-2 py-2 px-1 snap-x scrollbar-thin scrollbar-thumb-[#EAB1A8] mt-2">
             {displayedHouses.map((h) => {
               const isSelected = h.houseNumber === selectedHouseNumber;
               return (
@@ -317,17 +317,17 @@ export function HouseCardDeck({
                   onClick={() => onSelectHouseNumber(h.houseNumber)}
                   className={`snap-start w-32 shrink-0 rounded-lg p-2 transition-all duration-200 cursor-pointer border flex flex-col justify-between ${
                     isSelected
-                      ? 'bg-amber-50/95 border-amber-500 ring-2 ring-amber-400 text-amber-950 shadow-md scale-105'
-                      : 'bg-white border-stone-200/90 text-stone-800 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-xs'
+                      ? 'bg-[#FFF1EE] border-[#DF8A7E] ring-2 ring-[#EAB1A8] text-[#7A1C24] shadow-md scale-105'
+                      : 'bg-white border-stone-200/90 text-stone-800 hover:border-[#EAB1A8] hover:bg-[#FFF8F6] shadow-xs'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className={`px-1.5 py-0.5 rounded text-[11px] font-ui font-semibold ${
-                      isSelected ? 'bg-amber-700 text-white' : 'bg-stone-100 text-stone-800'
+                      isSelected ? 'bg-[#C4554D] text-white' : 'bg-stone-100 text-stone-800'
                     }`}>
                       H{h.houseNumber}
                     </span>
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider truncate max-w-[70px]">
+                    <span className="text-[10px] font-bold text-[#9E2A33] uppercase tracking-wider truncate max-w-[70px]">
                       {h.signLord}
                     </span>
                   </div>
@@ -338,7 +338,7 @@ export function HouseCardDeck({
                     <div className="text-[11px] text-stone-600 truncate flex justify-between">
                       <span>{h.rasiName}</span>
                       {housePredictions.find(p => p.houseNumber === h.houseNumber) && (
-                        <span className="font-black text-amber-800">
+                        <span className="font-black text-[#9E2A33]">
                           {housePredictions.find(p => p.houseNumber === h.houseNumber)?.strengthScore}%
                         </span>
                       )}
@@ -355,7 +355,7 @@ export function HouseCardDeck({
           {/* Top Navigation & House Title */}
           <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
             <div className="flex items-center space-x-2">
-              <div className="text-amber-700 font-vedic font-bold text-[20px]">
+              <div className="text-[#9E2A33] font-vedic font-bold text-[20px]">
                 H{activeHouse.houseNumber}
               </div>
 
@@ -379,7 +379,7 @@ export function HouseCardDeck({
               <button
                 type="button"
                 onClick={handlePrevHouse}
-                className="p-1.5 rounded bg-stone-50 hover:bg-stone-100 text-stone-600 hover:text-amber-700 transition-colors border border-stone-200 cursor-pointer"
+                className="p-1.5 rounded bg-stone-50 hover:bg-[#FFF5F3] text-stone-600 hover:text-[#9E2A33] transition-colors border border-stone-200 cursor-pointer"
                 title="Previous House"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -388,7 +388,7 @@ export function HouseCardDeck({
               <button
                 type="button"
                 onClick={handleNextHouse}
-                className="p-1.5 rounded bg-stone-50 hover:bg-stone-100 text-stone-600 hover:text-amber-700 transition-colors border border-stone-200 cursor-pointer"
+                className="p-1.5 rounded bg-stone-50 hover:bg-[#FFF5F3] text-stone-600 hover:text-[#9E2A33] transition-colors border border-stone-200 cursor-pointer"
                 title="Next House"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -450,7 +450,7 @@ export function HouseCardDeck({
                   {activeHouse.planets.map((planet) => (
                     <div key={planet.name} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-white border border-stone-200/80 shadow-3xs">
                       <div className="flex items-center space-x-2">
-                        <span className="text-[18px] font-bold text-amber-700">{planet.symbol}</span>
+                        <span className="text-[18px] font-bold text-[#9E2A33]">{planet.symbol}</span>
                         <span className="text-[15px] font-bold text-stone-800">{planet.englishName}</span>
                       </div>
                       <span className="text-[13px] text-stone-600">{planet.degree}° in {planet.nakshatra}</span>
@@ -483,12 +483,12 @@ export function HouseCardDeck({
           {/* PREDICTIVE READINGS: PARASHARI, BHRIGU SAMHITA & LAL KITAB */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
             {/* 1. Sage Parashari Reading */}
-            <div className="bg-amber-50/40 rounded-lg p-2.5 border-l-2 border-amber-500 space-y-1">
+            <div className="bg-[#FFF5F3] rounded-lg p-2.5 border-l-2 border-[#D46B62] space-y-1">
               <div className="flex items-center justify-between gap-1">
-                <h4 className="text-[12px] font-black text-amber-900 uppercase tracking-wider">
+                <h4 className="text-[12px] font-black text-[#9E2A33] uppercase tracking-wider">
                   Sage Parashari Reading
                 </h4>
-                <span className="text-[11px] font-bold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                <span className="text-[11px] font-bold text-[#9E2A33] bg-[#FFE6E0] px-1.5 py-0.5 rounded">
                   Brihat Parashara
                 </span>
               </div>
@@ -538,7 +538,7 @@ export function HouseCardDeck({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[14px]">
               <div>
                 <span className="text-stone-600 font-bold block">Mantra</span>
-                <span className="text-amber-900 font-bold">{upaya.mantra}</span>
+                <span className="text-[#9E2A33] font-bold">{upaya.mantra}</span>
               </div>
               <div>
                 <span className="text-stone-600 font-bold block">Deity</span>

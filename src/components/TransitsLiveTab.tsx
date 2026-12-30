@@ -260,124 +260,102 @@ export function TransitsLiveTab({
   }, [transitPlanets, natalPlanets]);
 
   return (
-    <div className="w-full space-y-2">
-      {/* Intro Header & Top Controls */}
-      <div className="bg-amber-50/50 border border-amber-200/80 rounded-lg px-2.5 py-1.5 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-3xs">
-        <div className="flex items-center space-x-1.5">
-          <Orbit className="w-4 h-4 text-amber-700 animate-spin-slow" />
-          <h1 className="text-[14px] font-black text-stone-800 uppercase tracking-wider font-vedic leading-tight">
-            Interactive Transit Time Machine (Gochar Ephemeris)
+    <div className="bg-white rounded-xl border border-stone-200 p-4 space-y-4">
+      {/* Minimal Header & Controls */}
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-stone-300">
+        <div className="pb-2">
+          <h1 className="font-vedic font-bold text-stone-900">
+            Live Gochar (Transits)
           </h1>
+          <p className="text-[12px] text-stone-600">
+            {currentDate.toLocaleDateString('en-US', {
+              weekday: 'short',
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+            })} ({dayOffset === 0 ? 'Today' : dayOffset > 0 ? `+${dayOffset}d` : `${dayOffset}d`}) · {selectedCity.name}
+          </p>
         </div>
 
-        {/* Ayanamsha & Layout Controls */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {/* Ayanamsha Picker */}
-          <div className="flex items-center space-x-1 bg-white border border-stone-200 rounded px-1.25 py-0.25 text-[11px]">
-            <span className="font-bold text-stone-500">Ayanamsha:</span>
-            <select
-              value={ayanamshaSystem}
-              onChange={(e) => setAyanamshaSystem(e.target.value as AyanamshaSystem)}
-              className="font-bold text-amber-950 bg-transparent text-[11px] px-0.5 py-0 focus:outline-none cursor-pointer"
-            >
-              <option value="Lahiri">NC Lahiri (Chitra Paksha)</option>
-              <option value="KP">KP (Krishnamurti)</option>
-              <option value="Raman">BV Raman</option>
-              <option value="TrueChitra">True Chitra</option>
-            </select>
-          </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <select
+            value={ayanamshaSystem}
+            onChange={(e) => setAyanamshaSystem(e.target.value as AyanamshaSystem)}
+            className="mb-1.5 bg-white border border-stone-300 rounded-md px-2 py-1 text-[12px] font-medium text-stone-900 cursor-pointer"
+          >
+            <option value="Lahiri">NC Lahiri</option>
+            <option value="KP">KP</option>
+            <option value="Raman">BV Raman</option>
+            <option value="TrueChitra">True Chitra</option>
+          </select>
 
-          {/* Layout Toggle */}
-          <div className="flex rounded border border-stone-200 bg-white p-0.5 text-[11px]">
-            <button
-              onClick={() => setChartLayout('north')}
-              className={`px-1.25 py-0.25 rounded font-bold cursor-pointer ${
-                chartLayout === 'north' ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'text-stone-600'
-              }`}
-            >
-              North
-            </button>
-            <button
-              onClick={() => setChartLayout('south')}
-              className={`px-1.25 py-0.25 rounded font-bold cursor-pointer ${
-                chartLayout === 'south' ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'text-stone-600'
-              }`}
-            >
-              South
-            </button>
-            <button
-              onClick={() => setChartLayout('wheel')}
-              className={`px-1.25 py-0.25 rounded font-bold cursor-pointer ${
-                chartLayout === 'wheel' ? 'bg-amber-100 text-amber-950 border border-amber-300' : 'text-stone-600'
-              }`}
-            >
-              360° Wheel
-            </button>
+          <div className="flex items-end gap-1 text-[12.5px]">
+            {([
+              { id: 'north', label: 'North' },
+              { id: 'south', label: 'South' },
+              { id: 'wheel', label: '360° Wheel' },
+            ] as const).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setChartLayout(tab.id)}
+                className={`px-3 py-1.5 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors whitespace-nowrap ${
+                  chartLayout === tab.id
+                    ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                    : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* TIME MACHINE SCRUBBER & ANIMATION DECK (COMPACT -30%) */}
-      <div className="bg-gradient-to-r from-[#FAF8F5] via-white to-[#FAF8F5] rounded-lg border border-amber-200 py-1.5 px-2.5 shadow-3xs space-y-1">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 border-b border-stone-200/60 pb-1">
-          <div className="flex items-center space-x-1.5">
-            <Calendar className="w-3.5 h-3.5 text-amber-700" />
-            <div>
-              <span className="text-[12.5px] font-vedic font-bold text-stone-950">
-                {currentDate.toLocaleDateString('en-US', {
-                  weekday: 'short',
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </span>
-              <span className="text-[10px] text-stone-500 font-semibold ml-1.5">
-                ({dayOffset === 0 ? 'Today' : dayOffset > 0 ? `+${dayOffset} days` : `${dayOffset} days`})
-              </span>
-            </div>
-          </div>
-
-          {/* Play / Pause / Reset & Speed Controls */}
-          <div className="flex items-center gap-1">
+      {/* Compact Time Machine & Location Controls */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pb-3 border-b border-stone-200">
+        <div className="lg:col-span-7 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
             <button
+              type="button"
               onClick={() => setDayOffset((prev) => prev - 30)}
               title="-30 Days"
-              className="p-0.5 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer"
+              className="p-1 rounded bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 cursor-pointer"
             >
-              <Rewind className="w-3 h-3" />
+              <Rewind className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`px-1.5 py-0.5 rounded text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all ${
+              className={`px-2.5 py-1 rounded font-semibold flex items-center gap-1 cursor-pointer border ${
                 isPlaying
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-stone-900 hover:bg-stone-800 text-white'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24]'
+                  : 'bg-white border-stone-300 text-stone-800 hover:bg-[#FFF5F3]'
               }`}
             >
-              {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 text-amber-300" />}
+              {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
               <span>{isPlaying ? 'Pause' : 'Play'}</span>
             </button>
             <button
+              type="button"
               onClick={() => setDayOffset((prev) => prev + 30)}
               title="+30 Days"
-              className="p-0.5 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer"
+              className="p-1 rounded bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 cursor-pointer"
             >
-              <FastForward className="w-3 h-3" />
+              <FastForward className="w-3.5 h-3.5" />
             </button>
             <button
+              type="button"
               onClick={() => {
                 setDayOffset(0);
                 setIsPlaying(false);
               }}
-              title="Reset to Present"
-              className="px-1.5 py-0.5 rounded bg-white border border-stone-200 hover:border-amber-400 text-stone-700 cursor-pointer flex items-center space-x-1 text-[10.5px] font-bold"
+              className="px-2 py-1 rounded bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 cursor-pointer flex items-center gap-1"
             >
-              <RotateCcw className="w-3 h-3 text-stone-600" />
-              <span>Now</span>
+              <RotateCcw className="w-3 h-3" />
+              <span>Today</span>
             </button>
-
-            {/* Speed Picker */}
-            <div className="flex rounded border border-stone-200 bg-white text-[9.5px] font-bold ml-0.5">
+            <div className="flex rounded border border-stone-300 bg-white overflow-hidden">
               {[
                 { label: '1D', val: 1 },
                 { label: '7D', val: 7 },
@@ -385,24 +363,25 @@ export function TransitsLiveTab({
               ].map((s) => (
                 <button
                   key={s.val}
+                  type="button"
                   onClick={() => setPlaybackSpeed(s.val)}
-                  className={`px-1 py-0.25 ${
-                    playbackSpeed === s.val ? 'bg-amber-100 text-amber-950 font-black' : 'text-stone-600'
+                  className={`px-2 py-1 cursor-pointer ${
+                    playbackSpeed === s.val ? 'bg-[#FFE6E0] text-[#7A1C24] font-bold' : 'text-stone-600 hover:bg-[#FFF5F3]'
                   }`}
                 >
                   {s.label}
                 </button>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* Interactive Scrub Slider (-365 to +730 days: 3-Year Time Horizon) */}
-        <div className="space-y-0.5 pt-0.5">
-          <div className="flex justify-between text-[10px] text-stone-500 font-bold">
-            <span>Past (-1 Year)</span>
-            <span className="text-amber-900 font-black">Planetary Time Scrubber</span>
-            <span>Future (+2 Years)</span>
+            <label className="inline-flex items-center gap-1.5 ml-2 text-stone-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={showNatalOverlay}
+                onChange={(e) => setShowNatalOverlay(e.target.checked)}
+                className="accent-[#C4554D]"
+              />
+              <span>Overlay on Natal</span>
+            </label>
           </div>
           <input
             type="range"
@@ -414,31 +393,11 @@ export function TransitsLiveTab({
               setDayOffset(Number(e.target.value));
               setIsPlaying(false);
             }}
-            className="w-full accent-amber-700 cursor-pointer h-1.5 bg-stone-200 rounded-lg appearance-none"
+            className="w-full accent-[#C4554D] cursor-pointer h-1.5 bg-stone-200 rounded-lg appearance-none"
           />
         </div>
-      </div>
 
-      {/* Observation Place & Natal Overlay Mode Toggle */}
-      <div className="bg-white/80 backdrop-blur-sm rounded-lg border border-stone-200/80 px-2.5 py-1.5 shadow-3xs flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div className="flex items-center space-x-2">
-          <button
-            onClick={() => setShowNatalOverlay(!showNatalOverlay)}
-            className={`px-2 py-1 rounded text-[11px] font-bold border transition-colors cursor-pointer flex items-center space-x-1 ${
-              showNatalOverlay
-                ? 'bg-amber-50 border-amber-400 text-amber-950 ring-1 ring-amber-300'
-                : 'bg-white border-stone-200 text-stone-700 hover:border-amber-300'
-            }`}
-          >
-            <Layers className="w-3 h-3 text-amber-700" />
-            <span>{showNatalOverlay ? 'Transit over Natal Chart (Overlay ON)' : 'Pure Gochar Chart Only'}</span>
-          </button>
-          <span className="text-[11px] text-stone-500 font-semibold hidden md:inline">
-            {showNatalOverlay ? 'Showing Gochar planets transiting natal houses' : 'Direct Sky observation'}
-          </span>
-        </div>
-
-        <div className="w-full sm:w-72 space-y-1">
+        <div className="lg:col-span-5">
           <PlaceOfBirthInput
             id="transit-observation-point"
             value={selectedCity.name}
@@ -451,7 +410,7 @@ export function TransitsLiveTab({
             compact
           />
           {activeProfile?.place && selectedCity.name !== activeProfile.place && (
-            <div className="flex justify-end">
+            <div className="flex justify-end mt-1">
               <button
                 type="button"
                 onClick={() =>
@@ -462,7 +421,7 @@ export function TransitsLiveTab({
                     tz: activeProfile.timezone ?? 5.5,
                   })
                 }
-                className="text-[9.5px] font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+                className="text-[11px] font-semibold text-[#9E2A33] hover:text-[#7A1C24] underline cursor-pointer"
               >
                 Use Profile Location ({activeProfile.place})
               </button>
@@ -471,14 +430,13 @@ export function TransitsLiveTab({
         </div>
       </div>
 
-      {/* Grid: Gochar Kundali + Coordinates Table & Transit Hits */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-start">
-        {/* CHART DISPLAY (NORTH, SOUTH, OR 360 CELESTIAL WHEEL) */}
-        <div className={`${chartLayout === 'wheel' ? 'lg:col-span-12' : 'lg:col-span-6'} transition-all`}>
+      {/* Chart + Ephemeris Table */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className={chartLayout === 'wheel' ? 'lg:col-span-12' : 'lg:col-span-5'}>
           {chartLayout === 'north' ? (
             <NorthIndianChart
               houses={showNatalOverlay ? overlayHouses : transitHouses}
-              title={showNatalOverlay ? 'Gochar Transit on Natal Chart' : 'Live Gochar Sky'}
+              title={showNatalOverlay ? 'Gochar on Natal Chart' : 'Live Gochar Sky'}
               subtitle={`${currentDate.toLocaleDateString()} • ${selectedCity.name}`}
               isTransit={true}
               showTransitsTogether={showNatalOverlay}
@@ -486,7 +444,7 @@ export function TransitsLiveTab({
           ) : chartLayout === 'south' ? (
             <SouthIndianChart
               houses={showNatalOverlay ? overlayHouses : transitHouses}
-              title={showNatalOverlay ? 'Gochar Transit on Natal Chart' : 'Live Gochar Sky'}
+              title={showNatalOverlay ? 'Gochar on Natal Chart' : 'Live Gochar Sky'}
               subtitle={`${currentDate.toLocaleDateString()} • ${selectedCity.name}`}
               isTransit={true}
               showTransitsTogether={showNatalOverlay}
@@ -504,175 +462,48 @@ export function TransitsLiveTab({
           )}
         </div>
 
-        {/* TRANSIT PLANETARY COORDINATES & HITS */}
-        <div className={`${chartLayout === 'wheel' ? 'lg:col-span-12' : 'lg:col-span-6'} space-y-2`}>
-          {/* Natal Moon Conjunction Alerts (Chandra Conjunction Gochar) */}
-          {showNatalOverlay && (
-            <div className={`rounded-lg border p-2 shadow-3xs space-y-1.5 ${
-              natalMoonConjunctionAlerts.length > 0
-                ? 'bg-gradient-to-br from-amber-50 via-orange-50/40 to-amber-100/50 border-amber-300'
-                : 'bg-white border-stone-200'
-            }`}>
-              <div className="flex items-center justify-between border-b border-amber-200/80 pb-1">
-                <span className="text-[12px] font-black uppercase tracking-wider text-amber-950 flex items-center space-x-1">
-                  <Bell className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
-                  <span>Natal Moon Conjunction Alerts (Chandra Gochar)</span>
-                </span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                  natalMoonConjunctionAlerts.length > 0
-                    ? 'bg-amber-600 text-white'
-                    : 'bg-stone-100 text-stone-600'
-                }`}>
-                  {natalMoonConjunctionAlerts.length > 0 ? `${natalMoonConjunctionAlerts.length} Conjunction(s) Active` : 'No Direct Conjunction'}
-                </span>
-              </div>
-
-              {natalMoonConjunctionAlerts.length > 0 ? (
-                <div className="space-y-1.5">
-                  {natalMoonConjunctionAlerts.map((alert, idx) => (
-                    <div
-                      key={idx}
-                      className={`rounded p-2 border text-[12px] ${
-                        alert.mood === 'auspicious'
-                          ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950'
-                          : alert.mood === 'caution'
-                          ? 'bg-red-50/80 border-red-300 text-red-950'
-                          : alert.mood === 'transformative'
-                          ? 'bg-purple-50/80 border-purple-300 text-purple-950'
-                          : 'bg-amber-50/90 border-amber-300 text-amber-950'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between font-bold">
-                        <span className="flex items-center space-x-1">
-                          <span className="text-[13px]">🌙</span>
-                          <span>Transiting {alert.transitPlanet} ☌ Natal Moon ({alert.rasiName})</span>
-                        </span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-black ${
-                          alert.isExact ? 'bg-amber-700 text-white animate-pulse' : 'bg-white/80 border border-amber-300 text-amber-900'
-                        }`}>
-                          {alert.isExact ? `EXACT (${alert.orb}°)` : `Yuti (${alert.orb}°)`}
-                        </span>
-                      </div>
-                      <p className="text-[11px] mt-1 leading-snug font-medium opacity-90">
-                        {alert.significance}
-                      </p>
-                      <div className="mt-1 pt-1 border-t border-black/10 flex items-start space-x-1 text-[10px] font-semibold">
-                        <span className="font-bold uppercase tracking-wide">Remedy / Guidance:</span>
-                        <span>{alert.remedy}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-2 text-stone-500 text-[11px]">
-                  No transiting planets are currently conjunct your Natal Moon in this time window. Scrub the time machine or select another date to explore future transits.
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Daily Moon Transit & Emotional Mental Guidance Component */}
-          <DailyMoonTransitGuidance
-            activeProfile={activeProfile}
-            natalPlanets={natalPlanets}
-            natalLagnaRasi={natalLagnaRasi}
-          />
-
-          {/* Moon Phases Impact Analysis Component */}
-          <MoonPhasesImpact
-            activeProfile={activeProfile}
-            natalPlanets={natalPlanets}
-            natalLagnaRasi={natalLagnaRasi}
-          />
-
-          {/* D3 Transit Visualization */}
-          {showNatalOverlay && (
-            <div className="bg-white p-2 rounded-lg border border-stone-200 shadow-3xs">
-              <TransitNatalInteractionChart transitPlanets={transitPlanets} natalPlanets={natalPlanets} />
-            </div>
-          )}
-
-          {/* Active Planetary Hits / Conjunctions with Natal Chart */}
-          {showNatalOverlay && transitHits.length > 0 && (
-            <div className="bg-amber-50/70 rounded-lg border border-amber-200 p-2 shadow-3xs space-y-1.5">
-              <div className="flex items-center justify-between border-b border-amber-200/80 pb-1">
-                <span className="text-[12px] font-black uppercase tracking-wider text-amber-950 flex items-center space-x-1">
-                  <Zap className="w-3.5 h-3.5 text-amber-700" />
-                  <span>Transit Trigger Points (Natal Alignments)</span>
-                </span>
-                <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded">
-                  {transitHits.length} Active
-                </span>
-              </div>
-              <div className="space-y-1">
-                {transitHits.map((hit, idx) => (
-                  <div key={idx} className="bg-white rounded p-1.5 border border-amber-200/80 text-[12px]">
-                    <div className="flex items-center justify-between font-bold text-stone-900">
-                      <span className="text-amber-950">
-                        {hit.transitPlanet} (Transit) ☌ {hit.natalPlanet} (Natal)
-                      </span>
-                      <span className="text-[10px] px-1 rounded bg-amber-100 text-amber-900 border border-amber-300">
-                        {hit.sign} • Orb {hit.orb}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-stone-700 leading-tight mt-0.5">{hit.interpretation}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
+        <div className={`${chartLayout === 'wheel' ? 'lg:col-span-12' : 'lg:col-span-7'} space-y-4`}>
           {/* Ephemeris Table with KP Sub-Lord */}
-          <div className="bg-white rounded-lg border border-stone-200 p-2 shadow-3xs space-y-1">
-            <div className="flex items-center justify-between mb-1 border-b border-stone-100 pb-1">
-              <h3 className="text-[13px] font-vedic font-bold text-stone-950 flex items-center space-x-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Ephemeris &amp; KP Sub-Lords ({currentDate.toLocaleDateString()})</span>
-              </h3>
-              <span className="text-[10px] font-semibold text-stone-500 font-mono">
-                {ayanamshaSystem} Sidereal
-              </span>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-vedic font-bold text-stone-900 text-[13.5px]">
+                Ephemeris &amp; KP Sub-Lords ({currentDate.toLocaleDateString()})
+              </h2>
+              <span className="text-[11.5px] text-stone-500 font-mono">{ayanamshaSystem} Sidereal</span>
             </div>
-
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
               <table className="w-full text-left text-[12px] border-collapse">
-                <thead>
-                  <tr className="border-b border-stone-200 bg-[#FAF8F5] text-stone-800 text-[11px] font-bold">
-                    <th className="py-1 px-1.5">Graha</th>
-                    <th className="py-1 px-1.5">Sign</th>
-                    <th className="py-1 px-1.5">Deg</th>
-                    <th className="py-1 px-1.5">Nakshatra (Pada)</th>
-                    <th className="py-1 px-1.5">Star Lord</th>
-                    <th className="py-1 px-1.5">KP Sub</th>
-                    <th className="py-1 px-1.5">Motion</th>
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-2.5">Graha</th>
+                    <th className="py-2 px-2.5">Sign</th>
+                    <th className="py-2 px-2.5">Deg</th>
+                    <th className="py-2 px-2.5">Nakshatra</th>
+                    <th className="py-2 px-2.5">Star Lord</th>
+                    <th className="py-2 px-2.5">KP Sub</th>
+                    <th className="py-2 px-2.5">Motion</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
                   {transitPlanets.map((p) => (
-                    <tr key={p.name} className="hover:bg-amber-50/30 transition-colors">
-                      <td className="py-1 px-1.5 font-bold text-stone-950">
+                    <tr key={p.name} className="hover:bg-stone-50">
+                      <td className="py-1.5 px-2.5 font-semibold text-stone-900 whitespace-nowrap">
                         {p.symbol} {p.name}
                       </td>
-                      <td className="py-1 px-1.5 text-stone-800">{p.rasiName}</td>
-                      <td className="py-1 px-1.5 font-mono text-stone-900">
+                      <td className="py-1.5 px-2.5 text-stone-800 whitespace-nowrap">{p.rasiName}</td>
+                      <td className="py-1.5 px-2.5 font-mono text-stone-800 whitespace-nowrap">
                         {p.degree}° {p.minute}&apos;
                       </td>
-                      <td className="py-1 px-1.5 text-stone-700">
+                      <td className="py-1.5 px-2.5 text-stone-700 whitespace-nowrap">
                         {p.nakshatra} (P{p.pada})
                       </td>
-                      <td className="py-1 px-1.5 text-stone-700">{p.nakshatraLord || '—'}</td>
-                      <td className="py-1 px-1.5 font-semibold text-amber-900 bg-amber-50/50 rounded">
-                        {p.subLord || '—'}
-                      </td>
-                      <td className="py-1 px-1.5">
+                      <td className="py-1.5 px-2.5 text-stone-700">{p.nakshatraLord || '—'}</td>
+                      <td className="py-1.5 px-2.5 font-semibold text-[#9E2A33]">{p.subLord || '—'}</td>
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         {p.isRetrograde ? (
-                          <span className="text-red-700 font-black text-[11px] px-1 bg-red-50 rounded border border-red-200">
-                            Vakri (R)
-                          </span>
+                          <span className="text-red-700 font-semibold">Vakri (R)</span>
                         ) : (
-                          <span className="text-emerald-700 font-bold text-[11px] px-1 bg-emerald-50 rounded border border-emerald-200">
-                            Marga
-                          </span>
+                          <span className="text-emerald-700">Marga</span>
                         )}
                       </td>
                     </tr>
@@ -682,35 +513,107 @@ export function TransitsLiveTab({
             </div>
           </div>
 
-          {/* Planetary Influences Summary */}
-          <div className="bg-[#FAF5EC] rounded-lg border border-[#E8DEC8] p-2 shadow-3xs space-y-1">
-            <h4 className="font-vedic font-bold text-stone-950 text-[13px] flex items-center space-x-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
-              <span>Critical Planetary Transit Influence</span>
-            </h4>
-            <div className="text-[12px] text-stone-800 space-y-1">
-              <div className="flex items-start space-x-1.5">
-                <span className="text-amber-800 font-black">•</span>
-                <span>
-                  <strong>Saturn (Shani):</strong> Demands structural maturity, endurance, and long-term consolidation in {transitPlanets.find((p) => p.name === 'Shani')?.rasiName}.
-                </span>
-              </div>
-              <div className="flex items-start space-x-1.5">
-                <span className="text-amber-800 font-black">•</span>
-                <span>
-                  <strong>Jupiter (Guru):</strong> Expands wisdom, strategic counsel, and dharmic abundance in {transitPlanets.find((p) => p.name === 'Guru')?.rasiName}.
-                </span>
-              </div>
-              <div className="flex items-start space-x-1.5">
-                <span className="text-amber-800 font-black">•</span>
-                <span>
-                  <strong>Rahu &amp; Ketu:</strong> Nodal axes guide modern breakthroughs and spiritual detachment.
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* Major Slow Planet Summary */}
+          <p className="text-[12.5px] text-stone-700 leading-relaxed">
+            <strong>Saturn:</strong> {transitPlanets.find((p) => p.name === 'Shani')?.rasiName} (consolidation &amp; discipline) ·{' '}
+            <strong>Jupiter:</strong> {transitPlanets.find((p) => p.name === 'Guru')?.rasiName} (wisdom &amp; growth) ·{' '}
+            <strong>Rahu/Ketu:</strong> nodal axis driving breakthroughs &amp; detachment.
+          </p>
         </div>
       </div>
+
+      {/* Natal Moon Conjunction Alerts Table */}
+      {showNatalOverlay && (
+        <div className="space-y-1.5">
+          <h2 className="font-vedic font-bold text-stone-900 text-[13.5px]">
+            Natal Moon Conjunction Alerts ({natalMoonConjunctionAlerts.length})
+          </h2>
+          {natalMoonConjunctionAlerts.length > 0 ? (
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left border-collapse text-[12.5px]">
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3">Transit ☌ Natal Moon</th>
+                    <th className="py-2 px-3">Orb</th>
+                    <th className="py-2 px-3">Effect</th>
+                    <th className="py-2 px-3">Guidance</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {natalMoonConjunctionAlerts.map((alert, idx) => (
+                    <tr key={idx}>
+                      <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">
+                        {alert.transitPlanet} in {alert.rasiName}
+                      </td>
+                      <td className="py-2 px-3 font-mono whitespace-nowrap">
+                        {alert.isExact ? <strong>Exact ({alert.orb}°)</strong> : `${alert.orb}°`}
+                      </td>
+                      <td className="py-2 px-3 text-stone-700">{alert.significance}</td>
+                      <td className="py-2 px-3 text-stone-700">{alert.remedy}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-[12.5px] text-stone-500">
+              No transiting planets are currently conjunct your Natal Moon on this date.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Transit Trigger Points Table */}
+      {showNatalOverlay && transitHits.length > 0 && (
+        <div className="space-y-1.5">
+          <h2 className="font-vedic font-bold text-stone-900 text-[13.5px]">
+            Transit Trigger Points ({transitHits.length})
+          </h2>
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left border-collapse text-[12.5px]">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <tr>
+                  <th className="py-2 px-3">Alignment</th>
+                  <th className="py-2 px-3">Sign &amp; Orb</th>
+                  <th className="py-2 px-3">Meaning</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {transitHits.map((hit, idx) => (
+                  <tr key={idx}>
+                    <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">
+                      {hit.transitPlanet} (T) ☌ {hit.natalPlanet} (N)
+                    </td>
+                    <td className="py-2 px-3 font-mono whitespace-nowrap text-stone-700">
+                      {hit.sign} · {hit.orb}
+                    </td>
+                    <td className="py-2 px-3 text-stone-700">{hit.interpretation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Existing Lunar & D3 Transit Components */}
+      <DailyMoonTransitGuidance
+        activeProfile={activeProfile}
+        natalPlanets={natalPlanets}
+        natalLagnaRasi={natalLagnaRasi}
+      />
+
+      <MoonPhasesImpact
+        activeProfile={activeProfile}
+        natalPlanets={natalPlanets}
+        natalLagnaRasi={natalLagnaRasi}
+      />
+
+      {showNatalOverlay && (
+        <div className="pt-1">
+          <TransitNatalInteractionChart transitPlanets={transitPlanets} natalPlanets={natalPlanets} />
+        </div>
+      )}
     </div>
   );
 }

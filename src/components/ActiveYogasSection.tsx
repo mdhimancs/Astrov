@@ -62,13 +62,13 @@ export function ActiveYogasSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8DEC8] pb-2">
         <div className="space-y-0.5">
           <div className="flex items-center space-x-2">
-            <span className="p-1 rounded bg-amber-100 text-amber-900 border border-amber-300 font-bold">
-              <Crown className="w-4 h-4 text-amber-800" />
+            <span className="p-1 rounded bg-[#FFE6E0] text-[#9E2A33] border border-[#EAB1A8] font-bold">
+              <Crown className="w-4 h-4 text-[#9E2A33]" />
             </span>
             <h3 className="font-vedic font-bold text-stone-950 text-[16px] leading-tight">
               Active Yogas &amp; Dasha Activation
             </h3>
-            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 font-bold text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#FFE6E0] text-[#7A1C24] border border-[#EAB1A8] font-bold text-[11px]">
               {yogas.length} Natal Yogas
             </span>
           </div>
@@ -80,7 +80,7 @@ export function ActiveYogasSection({
         {/* Current Active Dasha Badge & Cross-Nav */}
         <div className="flex items-center space-x-2 shrink-0">
           {currentMahaLord && (
-            <div className="px-2.5 py-1 rounded bg-gradient-to-r from-purple-50 to-amber-50 border border-purple-200 text-[11px] shadow-3xs flex items-center space-x-1.5">
+            <div className="px-2.5 py-1 rounded bg-gradient-to-r from-purple-50 to-[#FFF1EE] border border-purple-200 text-[11px] shadow-3xs flex items-center space-x-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ring-1 ring-emerald-300 inline-block" />
               <span className="text-stone-700 font-medium">Running:</span>
               <strong className="text-purple-950 font-bold">
@@ -103,12 +103,12 @@ export function ActiveYogasSection({
       </div>
 
       {/* Dasha Activation Principle Callout */}
-      <div className="bg-gradient-to-r from-amber-50/80 via-[#FAF7F0] to-purple-50/60 rounded-md border border-amber-300/80 p-2.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11.5px] shadow-3xs">
+      <div className="bg-gradient-to-r from-[#FFF1EE] via-[#FAF7F0] to-purple-50/60 rounded-md border border-[#EAB1A8] p-2.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11.5px] shadow-3xs">
         <div className="flex items-start space-x-2">
-          <Sparkles className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <Sparkles className="w-4 h-4 text-[#C4554D] shrink-0 mt-0.5" />
           <p className="text-stone-700 leading-snug">
             <strong className="text-stone-900">Parashari Principle:</strong> Natal yogas represent inherent potential. They deliver their strongest material and spiritual breakthroughs when the running{' '}
-            <strong className="text-purple-950">Mahadasha</strong> or <strong className="text-amber-950">Antardasha</strong> belongs to one of the planets forming the yoga.
+            <strong className="text-purple-950">Mahadasha</strong> or <strong className="text-[#7A1C24]">Antardasha</strong> belongs to one of the planets forming the yoga.
           </p>
         </div>
         <div className="flex items-center space-x-1 shrink-0">
@@ -118,10 +118,10 @@ export function ActiveYogasSection({
             className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer border flex items-center space-x-1.5 shadow-3xs ${
               filterActiveOnly
                 ? 'bg-emerald-700 text-white border-emerald-800 ring-2 ring-emerald-300'
-                : 'bg-white text-stone-800 border-amber-300 hover:bg-amber-50'
+                : 'bg-white text-stone-800 border-[#EAB1A8] hover:bg-[#FFF5F3]'
             }`}
           >
-            <Zap className={`w-3 h-3 ${filterActiveOnly ? 'text-amber-200' : 'text-emerald-600'}`} />
+            <Zap className={`w-3 h-3 ${filterActiveOnly ? 'text-[#FFDCD5]' : 'text-emerald-600'}`} />
             <span>Show Only Dasha-Activated ({activeCount})</span>
           </button>
         </div>
@@ -146,11 +146,11 @@ export function ActiveYogasSection({
             {activeCount}
           </span>
         </div>
-        <div className="bg-amber-50/70 rounded-md border border-amber-200 p-2 text-center">
-          <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
+        <div className="bg-[#FFF1EE] rounded-md border border-[#F1BEB6] p-2 text-center">
+          <span className="text-[10px] font-bold text-[#9E2A33] uppercase tracking-wider block">
             Raja Yogas
           </span>
-          <span className="text-[18px] font-vedic font-black text-amber-950">
+          <span className="text-[18px] font-vedic font-black text-[#7A1C24]">
             {rajaCount}
           </span>
         </div>
@@ -187,8 +187,8 @@ export function ActiveYogasSection({
               }}
               className={`px-2 py-0.5 rounded font-bold transition-all cursor-pointer border ${
                 isActive
-                  ? 'bg-amber-100 text-amber-950 border-amber-400 ring-1 ring-amber-300 shadow-3xs'
-                  : 'bg-white text-stone-600 border-stone-200 hover:border-amber-300 hover:bg-[#FAF8F5]'
+                  ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] ring-1 ring-[#EAB1A8] shadow-3xs'
+                  : 'bg-white text-stone-600 border-stone-200 hover:border-[#EAB1A8] hover:bg-[#FFF5F3]'
               }`}
             >
               {tab.label}
@@ -206,8 +206,8 @@ export function ActiveYogasSection({
               key={`${yoga.name}-${idx}`}
               className={`rounded-lg border p-3 space-y-2 transition-all flex flex-col justify-between ${
                 isActive
-                  ? 'bg-gradient-to-br from-emerald-50/60 via-white to-amber-50/40 border-emerald-400 ring-1 ring-emerald-300 shadow-2xs'
-                  : 'bg-white border-stone-200/90 hover:border-amber-300 shadow-3xs'
+                  ? 'bg-gradient-to-br from-emerald-50/60 via-white to-[#FFF1EE] border-emerald-400 ring-1 ring-emerald-300 shadow-2xs'
+                  : 'bg-white border-stone-200/90 hover:border-[#EAB1A8] shadow-3xs'
               }`}
             >
               <div className="space-y-1.5">
@@ -222,7 +222,7 @@ export function ActiveYogasSection({
                         ({yoga.sanskritName})
                       </span>
                     </div>
-                    <span className="text-[10px] font-semibold text-amber-800 uppercase tracking-wider">
+                    <span className="text-[10px] font-semibold text-[#9E2A33] uppercase tracking-wider">
                       {yoga.category || 'Vedic Yoga'} • {yoga.auspiciousness}
                     </span>
                   </div>
@@ -256,7 +256,7 @@ export function ActiveYogasSection({
                         key={pName}
                         className={`px-1.5 py-0.2 rounded border font-semibold text-[10.5px] ${
                           isParticipatingInCurrentDasha
-                            ? 'bg-amber-100 text-amber-950 border-amber-400 font-bold ring-1 ring-amber-300'
+                            ? 'bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] font-bold ring-1 ring-[#EAB1A8]'
                             : 'bg-stone-50 text-stone-700 border-stone-200'
                         }`}
                       >
@@ -269,8 +269,8 @@ export function ActiveYogasSection({
 
                 {/* Significance Callout */}
                 {yoga.significance && (
-                  <div className="bg-amber-50/50 rounded p-2 border border-amber-200/70 text-[11.5px] text-stone-800 leading-snug">
-                    <strong className="text-amber-950 font-bold block mb-0.5">
+                  <div className="bg-[#FFF5F3] rounded p-2 border border-[#F5D0C9] text-[11.5px] text-stone-800 leading-snug">
+                    <strong className="text-[#7A1C24] font-bold block mb-0.5">
                       Significance &amp; Life Impact:
                     </strong>
                     <span>{yoga.significance}</span>

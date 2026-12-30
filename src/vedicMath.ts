@@ -2384,11 +2384,11 @@ export function calculateDashaStrength(
   let rating: DashaStrengthRating = 'Moderate';
   let statusBadge = 'Moderate (Madhyama)';
   let colorClass = {
-    bg: 'bg-amber-50',
-    text: 'text-amber-900',
-    border: 'border-amber-200',
-    fineLine: 'bg-amber-500',
-    lineColor: '#f59e0b',
+    bg: 'bg-[#FFF1EE]',
+    text: 'text-[#9E2A33]',
+    border: 'border-[#F1BEB6]',
+    fineLine: 'bg-[#D46B62]',
+    lineColor: '#D46B62',
   };
 
   if (score >= 7.2) {

@@ -1,38 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import {
-  GraduationCap,
-  Briefcase,
-  Globe,
-  TrendingUp,
-  IndianRupee,
-  Coins,
-  Compass,
-  Users,
-  Award,
-  Sparkles,
-  ChevronRight,
-  ShieldCheck,
-  AlertCircle,
-  Calculator,
-  PieChart,
-  ArrowRight,
-  ArrowRightLeft,
-  Navigation,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  Heart,
-  ShieldAlert,
-  Building2,
-  Flame,
-  AlertTriangle,
-  Lock,
-} from 'lucide-react';
 import { PlanetPosition, HouseInfo } from '../types';
-import {
-  computePersonalizedLifeGuidance,
-  LifeGuidanceProfile,
-} from '../utils/lifeAspectAnalysisAndGuidance';
+import { computePersonalizedLifeGuidance } from '../utils/lifeAspectAnalysisAndGuidance';
 
 interface PersonalizedGuidanceSectionProps {
   natalPlanets: PlanetPosition[];
@@ -45,7 +13,6 @@ export function PersonalizedGuidanceSection({
   natalPlanets,
   natalHouses,
   lagnaRasi,
-  userName = 'Seeker',
 }: PersonalizedGuidanceSectionProps) {
   const [activeGuidanceTab, setActiveGuidanceTab] = useState<
     | 'education'
@@ -58,965 +25,484 @@ export function PersonalizedGuidanceSection({
     | 'vastu_partners'
   >('business_start');
 
-  // Selected Career Pillar sub-tab
   const [selectedCareerPillar, setSelectedCareerPillar] = useState<
     'jobChange' | 'transfer' | 'promotion' | 'favourFromSeniors' | 'difficulties'
   >('jobChange');
 
-  // Interactive Wealth Calculator State (strictly INR)
-  const [baseAnnualSavingsINR, setBaseAnnualSavingsINR] = useState<number>(500000); // In INR (₹5 Lakhs/year default)
+  const [baseAnnualSavingsINR, setBaseAnnualSavingsINR] = useState<number>(500000);
 
   const guidance = useMemo(() => {
     return computePersonalizedLifeGuidance(natalPlanets, natalHouses, lagnaRasi);
   }, [natalPlanets, natalHouses, lagnaRasi]);
 
-  // Projected wealth calculation (strictly in INR)
   const calculatedProjectedNetWorth = useMemo(() => {
     const mult = guidance.maxWealth.dhanaYogaMultiplier;
-    // Compounding over a 20-year prime career window with Dhana multiplier
-    const rawVal = baseAnnualSavingsINR * 20 * mult * 1.6;
-    return Math.round(rawVal);
+    return Math.round(baseAnnualSavingsINR * 20 * mult * 1.6);
   }, [baseAnnualSavingsINR, guidance.maxWealth.dhanaYogaMultiplier]);
 
   const formatCurrency = (val: number) => {
-    if (val >= 10000000) {
-      return `₹${(val / 10000000).toFixed(2)} Crores`;
-    }
-    if (val >= 100000) {
-      return `₹${(val / 100000).toFixed(2)} Lakhs`;
-    }
+    if (val >= 10000000) return `₹${(val / 10000000).toFixed(2)} Crores`;
+    if (val >= 100000) return `₹${(val / 100000).toFixed(2)} Lakhs`;
     return `₹${val.toLocaleString('en-IN')}`;
   };
 
   return (
-    <div className="bg-[#FCFAF7] rounded-xl border border-amber-200/90 shadow-xs p-3 sm:p-4 space-y-4">
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/70 pb-3">
-        <div className="space-y-0.5">
-          <div className="flex items-center space-x-2">
-            <span className="p-1 rounded-md bg-amber-100 text-amber-900 border border-amber-300">
-              <Compass className="w-3.5 h-3.5" />
-            </span>
-            <h3 className="font-vedic font-black text-stone-950 text-[13.5px] sm:text-[14px] tracking-tight break-words">
-              Personalized Guidance for the Person &amp; Strategic Calculators
-            </h3>
-          </div>
-          <p className="text-[11px] text-stone-600 leading-snug break-words">
-            Vedic life roadmap tailored to your natal lagna, karmic houses (2nd, 4th, 5th, 7th, 9th, 10th, 11th, 12th) and planetary strengths.
-          </p>
-        </div>
-
-        {/* Tab switcher badge */}
-        <div className="flex items-center space-x-1.5 text-[10px] font-bold text-amber-950 bg-amber-100/70 border border-amber-300 px-2 py-0.5 rounded-md shrink-0">
-          <Sparkles className="w-3 h-3 text-amber-700" />
-          <span>Actionable Guidance Suite</span>
-        </div>
+    <section className="space-y-4">
+      <div>
+        <h2 className="font-vedic font-bold text-[16px] text-stone-950">
+          Domain Guidance &amp; Strategic Calculators
+        </h2>
+        <p className="text-[13px] text-stone-600 mt-0.5">
+          Tailored to your natal Lagna, karmic houses, and planetary strengths.
+        </p>
       </div>
 
-      {/* Primary Sub-Navigation Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-8 gap-1.5">
+      {/* Folder-style 8-tab switcher */}
+      <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
         {[
-          { id: 'business_start', label: 'Business Start & Inception', icon: Building2 },
-          { id: 'career_transition', label: 'Job Change & Promotion', icon: TrendingUp },
-          { id: 'love_and_affairs', label: 'Love Life & Marital Affairs', icon: Heart },
-          { id: 'occupation', label: 'Choice of Occupation', icon: Briefcase },
-          { id: 'education', label: 'Choice of Education', icon: GraduationCap },
-          { id: 'foreign_stay', label: 'Foreign vs Motherland', icon: Globe },
-          { id: 'wealth_calculator', label: 'Max Wealth Calculator', icon: Calculator },
-          { id: 'vastu_partners', label: 'Vastu & Co-Founders', icon: Users },
+          { id: 'business_start', label: 'Business Start' },
+          { id: 'career_transition', label: 'Job Change & Promotion' },
+          { id: 'love_and_affairs', label: 'Love & Marital Affairs' },
+          { id: 'occupation', label: 'Occupation' },
+          { id: 'education', label: 'Education' },
+          { id: 'foreign_stay', label: 'Foreign vs Motherland' },
+          { id: 'wealth_calculator', label: 'Max Wealth Calculator' },
+          { id: 'vastu_partners', label: 'Vastu & Co-Founders' },
         ].map((tab) => {
-          const Icon = tab.icon;
           const isActive = activeGuidanceTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveGuidanceTab(tab.id as any)}
-              className={`p-2 rounded-lg border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between space-y-1.5 ${
+              className={`px-3 py-1.5 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
                 isActive
-                  ? 'bg-amber-800 text-white border-amber-950 shadow-xs'
-                  : 'bg-white text-stone-700 border-stone-200/80 hover:bg-[#FAF8F5] hover:border-amber-300'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
               }`}
             >
-              <div className="flex items-center justify-between w-full">
-                <Icon
-                  className={`w-4 h-4 ${isActive ? 'text-amber-200' : 'text-amber-800'}`}
-                />
-                {isActive && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />
-                )}
-              </div>
-              <span
-                className={`text-[11px] font-bold leading-tight ${
-                  isActive ? 'text-white' : 'text-stone-900'
-                }`}
-              >
-                {tab.label}
-              </span>
+              {tab.label}
             </button>
           );
         })}
       </div>
 
-      {/* ======================================================== */}
-      {/* TAB 1: CHOICE OF EDUCATION (ACADEMIC STREAM GUIDANCE) */}
-      {/* ======================================================== */}
+      {/* 1. EDUCATION */}
       {activeGuidanceTab === 'education' && (
-        <div className="space-y-3 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 font-vedic">
-                Vedic Academic Stream &amp; Higher Education Guidance
-              </span>
-              <h4 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Recommended Stream: {guidance.education.recommendedStream}
-              </h4>
-            </div>
-            <div className="flex items-center space-x-2 text-[11px] font-bold">
-              <span className="bg-emerald-100 text-emerald-950 px-2 py-0.5 rounded border border-emerald-300">
-                Competitive Exam Success: {guidance.education.examSuccessProbability}%
-              </span>
-              <span className="bg-sky-100 text-sky-950 px-2 py-0.5 rounded border border-sky-300">
-                Foreign Degrees: {guidance.education.higherEducationAbroadProbability}%
-              </span>
-            </div>
+        <div className="space-y-4">
+          <div className="space-y-1 text-[13.5px]">
+            <p className="font-semibold text-stone-950">
+              Recommended Stream: {guidance.education.recommendedStream}
+            </p>
+            <p className="text-stone-600">
+              Competitive Exam Success: <strong>{guidance.education.examSuccessProbability}%</strong> • Foreign Degrees: <strong>{guidance.education.higherEducationAbroadProbability}%</strong>
+            </p>
+          </div>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Academic Stream</th>
+                  <th className="py-2 px-3">Match</th>
+                  <th className="py-2 px-3">Key Careers</th>
+                  <th className="py-2 px-3">Rationale</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 bg-white">
+                {guidance.education.streamOptions.map((opt, idx) => (
+                  <tr key={idx} className="hover:bg-stone-50/70">
+                    <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">{opt.stream}</td>
+                    <td className="py-2 px-3 font-mono font-bold text-[#9E2A33] whitespace-nowrap">{opt.suitabilityScore}%</td>
+                    <td className="py-2 px-3 text-stone-700 min-w-[160px]">{opt.keyCareers.join(', ')}</td>
+                    <td className="py-2 px-3 text-stone-700 leading-relaxed min-w-[220px]">{opt.rationale}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="text-[13.5px] text-stone-700 leading-relaxed">
+            <strong>Study Environment:</strong> {guidance.education.optimalStudyEnvironment} Keeping a Saraswati Yantra or green emerald crystal near your study desk supports Budha&apos;s recall during exams.
+          </p>
+        </div>
+      )}
+
+      {/* 2. OCCUPATION */}
+      {activeGuidanceTab === 'occupation' && (
+        <div className="space-y-4">
+          <div className="space-y-1 text-[13.5px]">
+            <p className="font-semibold text-stone-950">
+              Primary Career Vocation: {guidance.occupation.primaryVocation} ({guidance.occupation.careerArchetype})
+            </p>
+            <p className="text-stone-600">
+              Business Venture: <strong>{guidance.occupation.independentVsJobRatio.business}%</strong> vs Salaried Executive: <strong>{guidance.occupation.independentVsJobRatio.salariedJob}%</strong> — {guidance.occupation.workCultureSuitability}
+            </p>
+          </div>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Role / Vocation</th>
+                  <th className="py-2 px-3">Synergy</th>
+                  <th className="py-2 px-3">Industry</th>
+                  <th className="py-2 px-3">Rationale</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 bg-white">
+                {guidance.occupation.occupationOptions.map((occ, idx) => (
+                  <tr key={idx} className="hover:bg-stone-50/70">
+                    <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">{occ.role}</td>
+                    <td className="py-2 px-3 font-mono font-bold text-emerald-800 whitespace-nowrap">{occ.alignmentScore}%</td>
+                    <td className="py-2 px-3 text-stone-700 whitespace-nowrap">{occ.industry}</td>
+                    <td className="py-2 px-3 text-stone-700 leading-relaxed min-w-[220px]">{occ.rationale}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           <div className="space-y-2">
-            <span className="text-[11.5px] font-bold text-stone-800 block">
-              Ranked Academic Disciplines by Planetary Affinity (2nd, 4th &amp; 5th Bhavas):
-            </span>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {guidance.education.streamOptions.map((opt, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-stone-950 text-[12.5px]">{opt.stream}</span>
-                    <span className="font-vedic font-black text-amber-900 text-[12px] bg-amber-100/80 px-2 py-0.5 rounded">
-                      {opt.suitabilityScore}% Match
-                    </span>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div className="w-full h-1.5 rounded-full bg-stone-200 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-600"
-                      style={{ width: `${opt.suitabilityScore}%` }}
-                    />
-                  </div>
-
-                  <p className="text-[11px] text-stone-600 leading-snug">
-                    {opt.rationale}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-1 text-[10px] text-stone-700 pt-0.5">
-                    <span className="font-semibold text-stone-500">Key Careers:</span>
-                    {opt.keyCareers.map((c, i) => (
-                      <span
-                        key={i}
-                        className="bg-white px-1.5 py-0.2 rounded border border-stone-200 font-medium"
-                      >
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Optimal Study Environment */}
-          <div className="bg-amber-50/70 p-2.5 rounded border border-amber-200 text-[11.5px] text-stone-800 space-y-1">
-            <div className="flex items-center space-x-1.5 font-bold text-amber-950">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-800" />
-              <span>Auspicious Academic Environment &amp; Focus Formula</span>
-            </div>
-            <p className="text-stone-700 text-[11px] leading-snug">
-              {guidance.education.optimalStudyEnvironment} Keeping Saraswati Yantra or a green emerald crystal on the study desk energizes Mercury’s recall speed during high-pressure examinations.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================== */}
-      {/* TAB 2: CHOICE OF OCCUPATION (VEDIC CAREER VOCATION) */}
-      {/* ======================================================== */}
-      {activeGuidanceTab === 'occupation' && (
-        <div className="space-y-3 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 font-vedic">
-                10th Bhava Karmasthana &amp; Amatyakaraka Vocation
-              </span>
-              <h4 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Primary Career Vocation: {guidance.occupation.primaryVocation}
-              </h4>
-            </div>
-            <span className="bg-amber-100 text-amber-950 font-bold text-[11px] px-2.5 py-1 rounded border border-amber-300">
-              Archetype: {guidance.occupation.careerArchetype}
-            </span>
-          </div>
-
-          {/* Independent Enterprise vs Salaried Job Ratio */}
-          <div className="bg-[#FAF8F5] p-2.5 rounded border border-amber-200/70 space-y-1.5">
-            <div className="flex items-center justify-between text-[11.5px] font-bold text-stone-800">
-              <span>Independent Venture / Business ({guidance.occupation.independentVsJobRatio.business}%)</span>
-              <span>Corporate / Salaried Executive ({guidance.occupation.independentVsJobRatio.salariedJob}%)</span>
-            </div>
-            <div className="w-full h-2.5 rounded-full bg-stone-200 flex overflow-hidden">
-              <div
-                className="bg-amber-600 h-full"
-                style={{ width: `${guidance.occupation.independentVsJobRatio.business}%` }}
-              />
-              <div
-                className="bg-emerald-600 h-full"
-                style={{ width: `${guidance.occupation.independentVsJobRatio.salariedJob}%` }}
-              />
-            </div>
-            <p className="text-[11px] text-stone-600 italic">
-              Ideal Path: {guidance.occupation.workCultureSuitability}
-            </p>
-          </div>
-
-          {/* Occupation Options */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {guidance.occupation.occupationOptions.map((occ, idx) => (
-              <div
-                key={idx}
-                className="bg-[#FCFAF7] p-2.5 rounded-md border border-stone-200 space-y-1.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900 text-[12.5px]">{occ.role}</span>
-                  <span className="font-bold font-vedic text-emerald-800 text-[11.5px] bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
-                    {occ.alignmentScore}% Synergy
-                  </span>
-                </div>
-                <div className="text-[10.5px] text-stone-500 font-semibold">
-                  Industry: <span className="text-stone-800">{occ.industry}</span>
-                </div>
-                <p className="text-[11px] text-stone-600 leading-snug">
-                  {occ.rationale}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Specific Business Sectors (Edible Oil, Iron/Metal, Furniture, Property) */}
-          <div className="mt-4 pt-3 border-t border-amber-200/70 space-y-2.5">
-            <div className="flex items-center space-x-2">
-              <span className="p-1 rounded bg-amber-100 text-amber-900 border border-amber-300">
-                <Briefcase className="w-3.5 h-3.5" />
-              </span>
-              <h5 className="font-vedic font-black text-stone-950 text-[13.5px]">
-                Business Sector Suitability: Edible Oil, Iron/Metal, Furniture &amp; Property
-              </h5>
-            </div>
-            <p className="text-[11px] text-stone-600">
-              Vedic evaluation of specific commercial enterprises and commodities based on planetary house ownership and elemental strengths.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {guidance.occupation.businessSectors.map((sec, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#FCFAF7] p-2.5 rounded-md border border-stone-200 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-stone-950 text-[12.5px]">{sec.sector}</span>
-                    <span className="font-bold font-vedic text-amber-900 text-[11.5px] bg-amber-100 px-1.5 py-0.2 rounded border border-amber-300">
-                      {sec.suitabilityScore}% Match
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-stone-500 font-semibold flex items-center space-x-1.5">
-                    <span>Ruling Planets: {sec.rulingPlanets.join(', ')}</span>
-                    <span>•</span>
-                    <span className="text-amber-800 font-bold">{sec.sanskritTitle}</span>
-                  </div>
-                  <p className="text-[11px] text-stone-700 font-medium leading-snug">
-                    {sec.verdict}
-                  </p>
-                  <p className="text-[10.5px] text-stone-600 leading-snug">
-                    {sec.rationale}
-                  </p>
-                  <div className="text-[10px] text-amber-900 bg-amber-50 p-1.5 rounded border border-amber-200/80">
-                    <span className="font-bold">Launch Timing:</span> {sec.optimalLaunchTiming}
-                  </div>
-                </div>
-              ))}
+            <h4 className="font-vedic font-bold text-[14.5px] text-stone-950">
+              Specific Commodity &amp; Business Sectors
+            </h4>
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead>
+                  <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                    <th className="py-2 px-3">Sector</th>
+                    <th className="py-2 px-3">Match</th>
+                    <th className="py-2 px-3">Ruling Planets</th>
+                    <th className="py-2 px-3">Verdict &amp; Rationale</th>
+                    <th className="py-2 px-3">Launch Timing</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 bg-white">
+                  {guidance.occupation.businessSectors.map((sec, idx) => (
+                    <tr key={idx} className="hover:bg-stone-50/70">
+                      <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">
+                        {sec.sector}
+                        <span className="block text-[11px] font-normal text-stone-500">{sec.sanskritTitle}</span>
+                      </td>
+                      <td className="py-2 px-3 font-mono font-bold text-[#9E2A33] whitespace-nowrap">{sec.suitabilityScore}%</td>
+                      <td className="py-2 px-3 text-stone-700 whitespace-nowrap">{sec.rulingPlanets.join(', ')}</td>
+                      <td className="py-2 px-3 text-stone-700 leading-relaxed min-w-[240px]">
+                        <span className="font-medium text-stone-900">{sec.verdict}</span> — {sec.rationale}
+                      </td>
+                      <td className="py-2 px-3 text-stone-700 min-w-[160px]">{sec.optimalLaunchTiming}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 3: LONG TERM STAY — FOREIGN VS MOTHERLAND */}
-      {/* ======================================================== */}
+      {/* 3. FOREIGN VS MOTHERLAND */}
       {activeGuidanceTab === 'foreign_stay' && (
-        <div className="space-y-3 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 font-vedic">
-                Desh-Videsh Nirnaya (4th vs 9th &amp; 12th Bhavas)
-              </span>
-              <h4 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Verdict: {guidance.foreignVsMotherland.settlementVerdict}
-              </h4>
-            </div>
-            <span className="bg-sky-100 text-sky-950 font-bold text-[11px] px-2.5 py-1 rounded border border-sky-300">
-              Cross-Border Dasha Active
-            </span>
+        <div className="space-y-4">
+          <p className="text-[13.5px] font-semibold text-stone-950">
+            Settlement Verdict: {guidance.foreignVsMotherland.settlementVerdict}
+          </p>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Path</th>
+                  <th className="py-2 px-3">Probability</th>
+                  <th className="py-2 px-3">Astrological Basis</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 bg-white">
+                <tr>
+                  <td className="py-2 px-3 font-semibold text-stone-900">Foreign Settlement (Abroad)</td>
+                  <td className="py-2 px-3 font-mono font-bold text-stone-900">{guidance.foreignVsMotherland.foreignStayProbability}%</td>
+                  <td className="py-2 px-3 text-stone-700">Rahu in 12th/9th bhava &amp; movable rasis drive overseas relocation.</td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-semibold text-stone-900">Motherland Root Prosperity</td>
+                  <td className="py-2 px-3 font-mono font-bold text-stone-900">{guidance.foreignVsMotherland.motherlandProsperityScore}%</td>
+                  <td className="py-2 px-3 text-stone-700">4th house Sukha bhava preserves ancestral property and domestic respect.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          {/* Dual Bar: Foreign Stay vs Motherland */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="bg-[#FAF8F5] p-3 rounded border border-sky-200 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold text-sky-950">Foreign Settlement (PR / Living Abroad)</span>
-                <span className="text-[14px] font-black font-vedic text-sky-900">
-                  {guidance.foreignVsMotherland.foreignStayProbability}%
-                </span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-sky-100 overflow-hidden">
-                <div
-                  className="bg-sky-600 h-full rounded-full"
-                  style={{ width: `${guidance.foreignVsMotherland.foreignStayProbability}%` }}
-                />
-              </div>
-              <span className="text-[10.5px] text-stone-500 block pt-0.5">
-                Rahu in 12th/9th bhava &amp; movable rasis drive long-term overseas relocation.
-              </span>
-            </div>
-
-            <div className="bg-[#FAF8F5] p-3 rounded border border-amber-200 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-bold text-amber-950">Motherland Root Prosperity</span>
-                <span className="text-[14px] font-black font-vedic text-amber-900">
-                  {guidance.foreignVsMotherland.motherlandProsperityScore}%
-                </span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-amber-100 overflow-hidden">
-                <div
-                  className="bg-amber-600 h-full rounded-full"
-                  style={{ width: `${guidance.foreignVsMotherland.motherlandProsperityScore}%` }}
-                />
-              </div>
-              <span className="text-[10.5px] text-stone-500 block pt-0.5">
-                4th house Sukha bhava preserves ancestral property and domestic respect.
-              </span>
-            </div>
-          </div>
-
-          {/* Favorable Global Directions */}
-          <div className="bg-stone-50 p-2.5 rounded border border-stone-200 text-[11.5px] space-y-1">
-            <span className="font-bold text-stone-900 block">
-              Favorable Global Corridors &amp; Timing:
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {guidance.foreignVsMotherland.favorableGlobalDirections.map((dir, i) => (
-                <span
-                  key={i}
-                  className="bg-white px-2 py-0.5 rounded border border-stone-300 font-semibold text-stone-800 text-[11px]"
-                >
-                  🌐 {dir}
-                </span>
-              ))}
-            </div>
-            <p className="text-[11px] text-stone-600 pt-1 leading-snug">
-              {guidance.foreignVsMotherland.rationale}
-            </p>
-          </div>
+          <ul className="list-disc pl-5 space-y-1.5 text-[13.5px] text-stone-700 leading-relaxed">
+            <li>
+              <strong>Favorable Global Directions:</strong> {guidance.foreignVsMotherland.favorableGlobalDirections.join(', ')}
+            </li>
+            <li>
+              <strong>Rationale:</strong> {guidance.foreignVsMotherland.rationale}
+            </li>
+          </ul>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 4: PROMOTION / TRANSFER / JOB CHANGE / SENIOR FAVOUR */}
-      {/* ======================================================== */}
+      {/* 4. JOB CHANGE, TRANSFER, PROMOTION */}
       {activeGuidanceTab === 'career_transition' && (
-        <div className="space-y-3.5 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          {/* Header & Overall Summary */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 font-vedic">
-                Vedic Career Transition &amp; Auspicious Timing Radar
-              </span>
-              <h4 className="font-vedic font-bold text-stone-950 text-[16px]">
-                Job Change, Transfer, Promotion &amp; Senior Patronage
-              </h4>
-            </div>
-            <div className="flex items-center space-x-1.5 text-[11px] font-bold">
-              <span className="bg-emerald-100 text-emerald-950 px-2 py-0.5 rounded border border-emerald-300">
-                Salary Uplift: {guidance.careerTransition.expectedSalaryHikeMultiplier}
-              </span>
-            </div>
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
+            <span className="font-semibold text-stone-950">
+              Career Transition &amp; Senior Patronage Radar
+            </span>
+            <span className="font-semibold text-emerald-800">
+              Expected Salary Uplift: {guidance.careerTransition.expectedSalaryHikeMultiplier}
+            </span>
           </div>
 
-          {/* 5 Pillars Probability Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          {/* Interactive Pillar Folder Tabs */}
+          <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
             {[
-              {
-                id: 'jobChange' as const,
-                title: 'Job Change / Switch',
-                sanskrit: 'कर्म परिवर्तन',
-                score: guidance.careerTransition.jobChangeProbability,
-                icon: ArrowRightLeft,
-                color: 'text-indigo-800',
-                border: 'border-indigo-200',
-                bg: 'bg-indigo-50/60',
-              },
-              {
-                id: 'transfer' as const,
-                title: 'Transfer / Relocation',
-                sanskrit: 'स्थान परिवर्तन',
-                score: guidance.careerTransition.transferLikelihood,
-                icon: Navigation,
-                color: 'text-amber-800',
-                border: 'border-amber-200',
-                bg: 'bg-amber-50/60',
-              },
-              {
-                id: 'promotion' as const,
-                title: 'Promotion & Elevation',
-                sanskrit: 'पदोन्नति योग',
-                score: guidance.careerTransition.nextPromotionProbability,
-                icon: TrendingUp,
-                color: 'text-emerald-800',
-                border: 'border-emerald-200',
-                bg: 'bg-emerald-50/60',
-              },
-              {
-                id: 'favourFromSeniors' as const,
-                title: 'Favour from Seniors',
-                sanskrit: 'अधिकारी कृपा',
-                score: guidance.careerTransition.favourFromSeniorsScore,
-                icon: Users,
-                color: 'text-blue-800',
-                border: 'border-blue-200',
-                bg: 'bg-blue-50/60',
-              },
-              {
-                id: 'difficulties' as const,
-                title: 'Workplace Difficulties',
-                sanskrit: 'कर्म बाधा',
-                score: guidance.careerTransition.workplaceDifficultiesScore,
-                icon: ShieldAlert,
-                color: 'text-rose-800',
-                border: 'border-rose-200',
-                bg: 'bg-rose-50/60',
-              },
+              { id: 'jobChange' as const, label: `Job Change (${guidance.careerTransition.jobChangeProbability}%)` },
+              { id: 'transfer' as const, label: `Transfer (${guidance.careerTransition.transferLikelihood}%)` },
+              { id: 'promotion' as const, label: `Promotion (${guidance.careerTransition.nextPromotionProbability}%)` },
+              { id: 'favourFromSeniors' as const, label: `Senior Favour (${guidance.careerTransition.favourFromSeniorsScore}%)` },
+              { id: 'difficulties' as const, label: `Workplace Risk (${guidance.careerTransition.workplaceDifficultiesScore}%)` },
             ].map((pillar) => {
-              const Icon = pillar.icon;
               const isSelected = selectedCareerPillar === pillar.id;
               return (
                 <button
                   key={pillar.id}
                   type="button"
                   onClick={() => setSelectedCareerPillar(pillar.id)}
-                  className={`p-2.5 rounded-lg border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between space-y-1 ${
+                  className={`px-3 py-1.5 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
                     isSelected
-                      ? 'bg-amber-900 text-white border-amber-950 shadow-xs'
-                      : `${pillar.bg} ${pillar.border} hover:border-amber-400`
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                   }`}
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-[10px] font-bold opacity-80 uppercase tracking-wide truncate">
-                      {pillar.sanskrit}
-                    </span>
-                    <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-amber-200' : pillar.color}`} />
-                  </div>
-                  <div>
-                    <h5 className={`font-bold text-[12px] truncate ${isSelected ? 'text-white' : 'text-stone-900'}`}>
-                      {pillar.title}
-                    </h5>
-                    <div className="flex items-center space-x-1 mt-0.5">
-                      <span className={`text-[15px] font-black font-vedic ${isSelected ? 'text-amber-300' : pillar.color}`}>
-                        {pillar.score}%
-                      </span>
-                      <span className={`text-[9.5px] ${isSelected ? 'text-amber-200/80' : 'text-stone-500'}`}>
-                        Favorability
-                      </span>
-                    </div>
-                  </div>
+                  {pillar.label}
                 </button>
               );
             })}
           </div>
 
-          {/* Active Pillar Deep Dive Card */}
           {guidance.careerTransition.pillars && (
-            <div className="bg-[#FAF8F5] p-3 rounded-lg border border-stone-200/90 space-y-2.5">
+            <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
               {(() => {
                 const current = guidance.careerTransition.pillars[selectedCareerPillar];
                 return (
                   <>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-stone-200/70 pb-2">
-                      <div>
-                        <div className="flex items-center space-x-1.5">
-                          <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-200">
-                            {current.sanskritTitle}
-                          </span>
-                          <span className="text-[11px] font-semibold text-stone-500">
-                            Houses: {current.governingHouses.map((h) => `${h}th`).join(', ')}
-                          </span>
-                        </div>
-                        <h5 className="font-bold text-stone-950 text-[14px] mt-0.5">
-                          {current.title} Analysis &amp; Astrological Potential
-                        </h5>
-                      </div>
-                      <div className="flex items-center space-x-1.5 text-[11px]">
-                        <span className="font-bold text-stone-700">Key Karakas:</span>
-                        <div className="flex gap-1">
-                          {current.keyPlanets.map((p) => (
-                            <span key={p} className="bg-white border border-stone-200 px-1.5 py-0.2 rounded font-medium text-stone-800 text-[10px]">
-                              {p}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="text-[12px] text-stone-700 leading-snug">
-                      {current.verdict}
+                    <p className="font-semibold text-stone-950">
+                      {current.title} ({current.sanskritTitle}) — Houses {current.governingHouses.map((h) => `${h}th`).join(', ')} • Karakas: {current.keyPlanets.join(', ')}
                     </p>
-
-                    {/* Detected Yogas & Timing Window */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px]">
-                      <div className="bg-white p-2 rounded border border-stone-200/80 space-y-1">
-                        <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                          Classical Yogas Identified:
-                        </span>
-                        <ul className="space-y-0.5 text-stone-800">
-                          {current.yogasDetected.map((y, idx) => (
-                            <li key={idx} className="flex items-center space-x-1.5">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                              <span>{y}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="bg-white p-2 rounded border border-stone-200/80 space-y-1">
-                        <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                          Optimal Timing &amp; Ingress:
-                        </span>
-                        <p className="text-stone-700 leading-snug">
-                          {current.timingWindow}
-                        </p>
-                        <div className="pt-0.5 text-[10.5px] text-amber-900 font-medium">
-                          <strong>Vedic Counsel:</strong> {current.strategicAdvice}
-                        </div>
-                      </div>
-                    </div>
+                    <p>{current.verdict}</p>
+                    <ul className="list-disc pl-5 space-y-1">
+                      <li><strong>Yogas Identified:</strong> {current.yogasDetected.join('; ')}</li>
+                      <li><strong>Optimal Timing:</strong> {current.timingWindow}</li>
+                      <li><strong>Strategic Advice:</strong> {current.strategicAdvice}</li>
+                    </ul>
                   </>
                 );
               })()}
             </div>
           )}
 
-          {/* Transition Windows Chronological Radar */}
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-bold text-stone-900 block">
-              24-Month Astrological Transition Timeline:
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              {guidance.careerTransition.transitionWindows.map((win, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/90 space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide">
-                      {win.window}
-                    </span>
-                    <span className="text-[10px] font-black bg-emerald-100 text-emerald-900 px-1.5 py-0.2 rounded">
-                      {win.favorabilityScore}% Favored
-                    </span>
-                  </div>
-                  <h5 className="font-bold text-stone-950 text-[11.5px]">{win.type}</h5>
-                  <p className="text-[10.5px] text-stone-600 leading-snug">
-                    {win.astrologicalTrigger}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Workplace Difficulties & Politics Defense Card */}
-          <div className="bg-rose-50/40 p-2.5 sm:p-3 rounded-lg border border-rose-200/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5 text-rose-950 font-bold text-[12px]">
-                <ShieldAlert className="w-3.5 h-3.5 text-rose-700" />
-                <span>Workplace Politics, Boss Conflicts &amp; Layoff Defense Protocols</span>
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300">
-                Vulnerability Risk: {guidance.careerTransition.workplaceDifficultiesScore}%
-              </span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-              <div className="bg-white p-2.5 rounded border border-rose-200/60 space-y-1">
-                <span className="font-bold text-rose-950 block">⚡ Vulnerability Windows &amp; Trigger Periods:</span>
-                <ul className="list-disc list-inside text-stone-700 space-y-0.5">
-                  {guidance.careerTransition.troublesomeDashaPeriods.map((tp, idx) => (
-                    <li key={idx}>{tp}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="bg-white p-2.5 rounded border border-rose-200/60 space-y-1">
-                <span className="font-bold text-stone-900 block">🛡️ Neutralizing Remedies &amp; Defensive Actions:</span>
-                <ul className="list-disc list-inside text-stone-700 space-y-0.5">
-                  {guidance.careerTransition.remediesForWorkplacePolitics.map((rem, idx) => (
-                    <li key={idx}>{rem}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-amber-50/70 p-2.5 rounded border border-amber-200 text-[11.5px] text-stone-800">
-            <strong className="text-amber-950">Strategic Counsel:</strong> {guidance.careerTransition.jobSwitchTiming}. Schedule major negotiations and resignation notices on Shukla Paksha Wednesdays or Thursdays.
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================== */}
-      {/* TAB: BUSINESS START & ENTERPRISE INCEPTION */}
-      {/* ======================================================== */}
-      {activeGuidanceTab === 'business_start' && (
-        <div className="space-y-3.5 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/80 pb-2.5">
-            <div>
-              <div className="flex items-center space-x-1.5">
-                <Building2 className="w-4 h-4 text-amber-800" />
-                <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 font-vedic">
-                  Vedic Business Inception &amp; Startup Blueprint
-                </span>
-              </div>
-              <h4 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Nutan Vyapar Arambha (Starting a New Business)
-              </h4>
-            </div>
-            <div className="flex items-center space-x-2 text-[11px] font-bold">
-              <span className="bg-emerald-100 text-emerald-950 px-2.5 py-0.5 rounded border border-emerald-300">
-                Inception Readiness: {guidance.businessStartGuidance.startupViabilityScore}%
-              </span>
-              <span className={`px-2 py-0.5 rounded border ${
-                guidance.businessStartGuidance.debtRiskScore < 50
-                  ? 'bg-sky-100 text-sky-950 border-sky-300'
-                  : 'bg-amber-100 text-amber-950 border-amber-300'
-              }`}>
-                Debt Risk: {guidance.businessStartGuidance.debtRiskScore < 50 ? 'Low' : 'Caution Advised'}
-              </span>
-            </div>
-          </div>
-
-          {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-            <div className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1">
-              <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                Sole Owner vs Partnership:
-              </span>
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="text-stone-800">Sole Ownership: {guidance.businessStartGuidance.soleVsPartnerSplit.sole}%</span>
-                <span className="text-amber-900">Partnership: {guidance.businessStartGuidance.soleVsPartnerSplit.partnership}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden flex">
-                <div style={{ width: `${guidance.businessStartGuidance.soleVsPartnerSplit.sole}%` }} className="bg-amber-700 h-full" />
-                <div style={{ width: `${guidance.businessStartGuidance.soleVsPartnerSplit.partnership}%` }} className="bg-emerald-600 h-full" />
-              </div>
-            </div>
-
-            <div className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1">
-              <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                Loans &amp; Debt Leverage Verdict:
-              </span>
-              <p className="text-stone-800 font-medium text-[11px] leading-snug">
-                {guidance.businessStartGuidance.debtVsBootstrapVerdict}
-              </p>
-            </div>
-
-            <div className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1">
-              <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                Optimal Launch Window:
-              </span>
-              <p className="text-stone-800 font-medium text-[11px] leading-snug">
-                {guidance.businessStartGuidance.optimalLaunchWindow}
-              </p>
-            </div>
-          </div>
-
-          {/* Ranked Business Sectors for Seeker */}
+          {/* 24-Month Transition Windows Table */}
           <div className="space-y-2">
-            <span className="text-[11.5px] font-bold text-stone-900 block">
-              Recommended Business Sectors by Planetary Harmony (7th, 10th &amp; 11th Bhavas):
-            </span>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {guidance.businessStartGuidance.recommendedSectors.map((sec, idx) => (
-                <div key={idx} className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-stone-950 text-[12px]">{sec.sector}</span>
-                    <span className="text-[10.5px] font-black bg-amber-100 text-amber-950 px-2 py-0.5 rounded border border-amber-300 font-vedic">
-                      {sec.score}% Alignment
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-600 leading-snug">
-                    {sec.why}
-                  </p>
-                  <div className="text-[10.5px] text-amber-900 font-medium pt-0.5 border-t border-stone-200/50">
-                    <strong>Launch Tip:</strong> {sec.launchTip}
-                  </div>
-                </div>
-              ))}
+            <h4 className="font-vedic font-bold text-[14.5px] text-stone-950">
+              24-Month Transition Timeline
+            </h4>
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead>
+                  <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                    <th className="py-2 px-3">Window</th>
+                    <th className="py-2 px-3">Type</th>
+                    <th className="py-2 px-3">Favorability</th>
+                    <th className="py-2 px-3">Astrological Trigger</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100 bg-white">
+                  {guidance.careerTransition.transitionWindows.map((win, idx) => (
+                    <tr key={idx} className="hover:bg-stone-50/70">
+                      <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">{win.window}</td>
+                      <td className="py-2 px-3 text-stone-800 whitespace-nowrap">{win.type}</td>
+                      <td className="py-2 px-3 font-mono font-bold text-emerald-800 whitespace-nowrap">{win.favorabilityScore}%</td>
+                      <td className="py-2 px-3 text-stone-700 min-w-[220px]">{win.astrologicalTrigger}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 
-          {/* Auspicious Muhurta Checklist & Inception Rules */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
-            <div className="bg-amber-50/50 p-2.5 rounded-md border border-amber-200 space-y-1.5">
-              <span className="text-[11px] font-bold text-amber-950 flex items-center space-x-1">
-                <Calendar className="w-3.5 h-3.5 text-amber-800" />
-                <span>Auspicious Business Registration Muhurta Rules:</span>
-              </span>
-              <ul className="space-y-1 text-[11px] text-stone-700">
-                {guidance.businessStartGuidance.auspiciousMuhurtaChecklist.map((m, i) => (
-                  <li key={i} className="flex items-start space-x-1.5">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 mt-0.5 shrink-0" />
-                    <span>{m}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-stone-50 p-2.5 rounded-md border border-stone-200 space-y-1.5">
-              <span className="text-[11px] font-bold text-stone-900 flex items-center space-x-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-stone-700" />
-                <span>Enterprise Inception Ground Rules:</span>
-              </span>
-              <ul className="space-y-1 text-[11px] text-stone-700">
-                {guidance.businessStartGuidance.strategicInceptionRules.map((rule, i) => (
-                  <li key={i} className="flex items-start space-x-1.5">
-                    <span className="text-amber-800 font-bold shrink-0">•</span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ======================================================== */}
-      {/* TAB: LOVE LIFE & MARITAL DYNAMICS (EXTRA-MARITAL RADAR) */}
-      {/* ======================================================== */}
-      {activeGuidanceTab === 'love_and_affairs' && (
-        <div className="space-y-3.5 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/80 pb-2.5">
-            <div>
-              <div className="flex items-center space-x-1.5">
-                <Heart className="w-4 h-4 text-rose-700" />
-                <span className="text-[10px] font-black uppercase tracking-wider text-rose-800 font-vedic">
-                  Vedic Love Life, Courtship &amp; Marital Fidelity Radar
-                </span>
-              </div>
-              <h4 className="font-vedic font-bold text-stone-950 text-[15px]">
-                Prema Bhava (Love, Romance &amp; Extra-Marital Afflictions)
-              </h4>
-            </div>
-            <div className="flex items-center space-x-2 text-[11px] font-bold">
-              <span className="bg-rose-100 text-rose-950 px-2.5 py-0.5 rounded border border-rose-300">
-                Romantic Vitality: {guidance.loveAndMaritalDynamics.loveRomanceScore}%
-              </span>
-              <span className={`px-2 py-0.5 rounded border ${
-                guidance.loveAndMaritalDynamics.extraMaritalRiskTier.includes('Low')
-                  ? 'bg-emerald-100 text-emerald-950 border-emerald-300'
-                  : guidance.loveAndMaritalDynamics.extraMaritalRiskTier.includes('Guarded')
-                  ? 'bg-amber-100 text-amber-950 border-amber-300'
-                  : 'bg-rose-100 text-rose-950 border-rose-300'
-              }`}>
-                Affair Risk: {guidance.loveAndMaritalDynamics.extraMaritalRiskTier}
-              </span>
-            </div>
-          </div>
-
-          {/* Love Marriage vs Arranged Marriage & Courtship Ratio */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-            <div className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1.5">
-              <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                Marriage Nature: Love vs Family Supported
-              </span>
-              <div className="flex items-center justify-between font-bold">
-                <span className="text-rose-900">Love Marriage: {guidance.loveAndMaritalDynamics.loveVsArrangedProbability.loveMarriage}%</span>
-                <span className="text-amber-900">Arranged / Family: {guidance.loveAndMaritalDynamics.loveVsArrangedProbability.arrangedMarriage}%</span>
-              </div>
-              <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden flex">
-                <div style={{ width: `${guidance.loveAndMaritalDynamics.loveVsArrangedProbability.loveMarriage}%` }} className="bg-rose-600 h-full" />
-                <div style={{ width: `${guidance.loveAndMaritalDynamics.loveVsArrangedProbability.arrangedMarriage}%` }} className="bg-amber-600 h-full" />
-              </div>
-              <p className="text-[10.5px] text-stone-600 pt-0.5">
-                Calculated through the 5th (romance) and 7th (legal union) Bhava lords, Venus-Moon connections, and Rahu&apos;s unconventional influence.
-              </p>
-            </div>
-
-            <div className="bg-[#FAF8F5] p-2.5 rounded-md border border-stone-200/80 space-y-1">
-              <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wide block">
-                Prime Romantic Courtship &amp; Soul Connection Windows:
-              </span>
-              <ul className="space-y-0.5 text-stone-700 text-[10.5px]">
-                {guidance.loveAndMaritalDynamics.romanticTimingWindows.map((win, idx) => (
-                  <li key={idx} className="flex items-start space-x-1">
-                    <span className="text-rose-700 font-bold shrink-0">•</span>
-                    <span>{win}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Extra-Marital Temptation Radar & Classical Astrological Factors */}
-          <div className="bg-rose-50/30 p-3 rounded-lg border border-rose-200/80 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5 text-rose-950 font-bold text-[12.5px]">
-                <ShieldAlert className="w-4 h-4 text-rose-700" />
-                <span>Extra-Marital Afflictions &amp; Temptation Sensitivity Radar</span>
-              </div>
-              <span className="text-[10px] font-bold bg-white text-rose-900 border border-rose-300 px-2 py-0.5 rounded">
-                Parashari Vivaha Shuchi
-              </span>
-            </div>
-
-            <p className="text-[11.5px] text-stone-700 leading-snug">
-              In classical Parashari Jyotish, external romantic attraction manifests when sensory desire (Venus) is energized by unconventional taboo breakers (Rahu) or unbridled physical passion (Mars) affecting the 5th, 7th, or 12th houses. When Jupiter aspects Venus or the 7th Bhava, &apos;Brihaspati Kavach&apos; confers moral restraint and protects marital vows.
+          {/* Workplace Politics & Remedies */}
+          <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed pt-1">
+            <p className="font-semibold text-stone-950">
+              Workplace Politics &amp; Defense Protocols (Vulnerability Risk: {guidance.careerTransition.workplaceDifficultiesScore}%)
             </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] pt-1">
-              <div className="bg-white p-2.5 rounded border border-rose-200/60 space-y-1">
-                <span className="font-bold text-rose-950 block">⚡ Vulnerability Trigger Dashas &amp; Transits:</span>
-                <ul className="list-disc list-inside text-stone-700 space-y-0.5">
-                  {guidance.loveAndMaritalDynamics.affairTriggerPeriods.map((trig, idx) => (
-                    <li key={idx}>{trig}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-white p-2.5 rounded border border-rose-200/60 space-y-1">
-                <span className="font-bold text-stone-900 block">🛡️ Fidelity Safeguards &amp; Healthy Boundaries:</span>
-                <ul className="list-disc list-inside text-stone-700 space-y-0.5">
-                  {guidance.loveAndMaritalDynamics.fidelitySafeguards.map((safe, idx) => (
-                    <li key={idx}>{safe}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Remedies for Marital Sanctity & Emotional Harmony */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-            <div className="bg-amber-50/50 p-2.5 rounded border border-amber-200 space-y-1">
-              <span className="font-bold text-amber-950 block flex items-center space-x-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-800" />
-                <span>Sacred Vedic Remedies for Marital Sanctity:</span>
-              </span>
-              <ul className="space-y-0.5 text-stone-700">
-                {guidance.loveAndMaritalDynamics.relationshipSanctityRemedies.map((rem, idx) => (
-                  <li key={idx} className="flex items-start space-x-1.5">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 mt-0.5 shrink-0" />
-                    <span>{rem}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-stone-50 p-2.5 rounded border border-stone-200 space-y-1">
-              <span className="font-bold text-stone-900 block flex items-center space-x-1">
-                <Heart className="w-3.5 h-3.5 text-rose-700" />
-                <span>Emotional Compatibility Insights:</span>
-              </span>
-              <ul className="space-y-0.5 text-stone-700">
-                {guidance.loveAndMaritalDynamics.emotionalCompatibilityInsights.map((ins, idx) => (
-                  <li key={idx} className="flex items-start space-x-1.5">
-                    <span className="text-amber-800 font-bold shrink-0">•</span>
-                    <span>{ins}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="list-disc pl-5 space-y-1">
+              {guidance.careerTransition.troublesomeDashaPeriods.map((tp, idx) => (
+                <li key={`tp-${idx}`}><strong>Trigger Period:</strong> {tp}</li>
+              ))}
+              {guidance.careerTransition.remediesForWorkplacePolitics.map((rem, idx) => (
+                <li key={`rem-${idx}`}><strong>Defense Action:</strong> {rem}</li>
+              ))}
+              <li>
+                <strong>Strategic Counsel:</strong> {guidance.careerTransition.jobSwitchTiming}. Schedule major negotiations on Shukla Paksha Wednesdays or Thursdays.
+              </li>
+            </ul>
           </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 5: MAX WEALTH CALCULATOR (INTERACTIVE ENGINE - INR) */}
-      {/* ======================================================== */}
+      {/* 5. BUSINESS START & INCEPTION */}
+      {activeGuidanceTab === 'business_start' && (
+        <div className="space-y-4">
+          <div className="space-y-1 text-[13.5px]">
+            <p className="font-semibold text-stone-950">
+              Nutan Vyapar Arambha (Starting a New Business)
+            </p>
+            <p className="text-stone-600">
+              Inception Readiness: <strong>{guidance.businessStartGuidance.startupViabilityScore}%</strong> • Debt Risk:{' '}
+              <strong>{guidance.businessStartGuidance.debtRiskScore < 50 ? 'Low' : 'Caution Advised'}</strong>
+            </p>
+          </div>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Sole vs Partnership Split</th>
+                  <th className="py-2 px-3">Loans &amp; Debt Leverage</th>
+                  <th className="py-2 px-3">Optimal Launch Window</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                <tr>
+                  <td className="py-2.5 px-3 text-stone-800 whitespace-nowrap">
+                    Sole: {guidance.businessStartGuidance.soleVsPartnerSplit.sole}% • Partner: {guidance.businessStartGuidance.soleVsPartnerSplit.partnership}%
+                  </td>
+                  <td className="py-2.5 px-3 text-stone-700 min-w-[200px]">
+                    {guidance.businessStartGuidance.debtVsBootstrapVerdict}
+                  </td>
+                  <td className="py-2.5 px-3 text-stone-700 min-w-[180px]">
+                    {guidance.businessStartGuidance.optimalLaunchWindow}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Recommended Sector</th>
+                  <th className="py-2 px-3">Alignment</th>
+                  <th className="py-2 px-3">Astrological Reasoning</th>
+                  <th className="py-2 px-3">Launch Tip</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 bg-white">
+                {guidance.businessStartGuidance.recommendedSectors.map((sec, idx) => (
+                  <tr key={idx} className="hover:bg-stone-50/70">
+                    <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">{sec.sector}</td>
+                    <td className="py-2 px-3 font-mono font-bold text-[#9E2A33] whitespace-nowrap">{sec.score}%</td>
+                    <td className="py-2 px-3 text-stone-700 leading-relaxed min-w-[200px]">{sec.why}</td>
+                    <td className="py-2 px-3 text-stone-700 min-w-[160px]">{sec.launchTip}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
+            <p className="font-semibold text-stone-950">Muhurta Checklist &amp; Ground Rules</p>
+            <ul className="list-disc pl-5 space-y-1">
+              {guidance.businessStartGuidance.auspiciousMuhurtaChecklist.map((m, i) => (
+                <li key={`m-${i}`}><strong>Muhurta:</strong> {m}</li>
+              ))}
+              {guidance.businessStartGuidance.strategicInceptionRules.map((rule, i) => (
+                <li key={`r-${i}`}><strong>Rule:</strong> {rule}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* 6. LOVE & MARITAL DYNAMICS */}
+      {activeGuidanceTab === 'love_and_affairs' && (
+        <div className="space-y-4 text-[13.5px] text-stone-700 leading-relaxed">
+          <div className="space-y-1">
+            <p className="font-semibold text-stone-950">
+              Love, Romance &amp; Marital Fidelity Analysis
+            </p>
+            <p className="text-stone-600">
+              Romantic Vitality: <strong>{guidance.loveAndMaritalDynamics.loveRomanceScore}%</strong> • Love Marriage:{' '}
+              <strong>{guidance.loveAndMaritalDynamics.loveVsArrangedProbability.loveMarriage}%</strong> vs Arranged:{' '}
+              <strong>{guidance.loveAndMaritalDynamics.loveVsArrangedProbability.arrangedMarriage}%</strong> • Affair Risk:{' '}
+              <strong>{guidance.loveAndMaritalDynamics.extraMaritalRiskTier}</strong>
+            </p>
+          </div>
+
+          <p>
+            External romantic attraction arises when sensory desire (Venus) is stimulated by Rahu or Mars across the 5th, 7th, or 12th houses; Brihaspati&apos;s aspect on Venus or the 7th house protects marital vows.
+          </p>
+
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>
+              <strong>Courtship &amp; Soul Connection Windows:</strong> {guidance.loveAndMaritalDynamics.romanticTimingWindows.join('; ')}
+            </li>
+            <li>
+              <strong>Vulnerability Trigger Dashas:</strong> {guidance.loveAndMaritalDynamics.affairTriggerPeriods.join('; ')}
+            </li>
+            <li>
+              <strong>Fidelity Safeguards:</strong> {guidance.loveAndMaritalDynamics.fidelitySafeguards.join('; ')}
+            </li>
+            <li>
+              <strong>Remedies for Sanctity:</strong> {guidance.loveAndMaritalDynamics.relationshipSanctityRemedies.join('; ')}
+            </li>
+            <li>
+              <strong>Emotional Compatibility:</strong> {guidance.loveAndMaritalDynamics.emotionalCompatibilityInsights.join('; ')}
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {/* 7. MAX WEALTH CALCULATOR (INTERACTIVE INR) */}
       {activeGuidanceTab === 'wealth_calculator' && (
-        <div className="space-y-3.5 bg-white p-3.5 rounded-lg border border-amber-300 shadow-3xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2.5">
-            <div>
-              <div className="flex items-center space-x-1.5">
-                <Coins className="w-4 h-4 text-amber-800" />
-                <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 font-vedic">
-                  Vedic Max Wealth Potential &amp; Lifetime Compounding Calculator
-                </span>
-              </div>
-              <h4 className="font-vedic font-bold text-stone-950 text-[16px]">
-                {guidance.maxWealth.peakNetWorthTier}
-              </h4>
-            </div>
-
-            {/* INR Only Indicator */}
-            <div className="flex items-center space-x-1.5 text-[11px] font-bold text-amber-950 bg-amber-100/80 border border-amber-300 px-2.5 py-1 rounded">
-              <IndianRupee className="w-3.5 h-3.5 text-amber-800" />
-              <span>Indian Rupees (₹ Lakhs &amp; Crores)</span>
-            </div>
+        <div className="space-y-4">
+          <div className="space-y-1 text-[13.5px]">
+            <p className="font-semibold text-stone-950">
+              {guidance.maxWealth.peakNetWorthTier} (Indian Rupees)
+            </p>
           </div>
 
-          {/* Top Score Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="bg-[#FAF8F5] p-2.5 rounded border border-amber-200 text-center">
-              <span className="text-[10px] text-stone-500 font-bold block">
-                Dhana Yoga Multiplier
-              </span>
-              <span className="font-vedic font-black text-amber-900 text-[18px]">
-                {guidance.maxWealth.dhanaYogaMultiplier}x
-              </span>
-            </div>
-            <div className="bg-[#FAF8F5] p-2.5 rounded border border-amber-200 text-center">
-              <span className="text-[10px] text-stone-500 font-bold block">
-                Indu Lagna Wealth Score
-              </span>
-              <span className="font-vedic font-black text-emerald-800 text-[18px]">
-                {guidance.maxWealth.induLagnaScore} / 100
-              </span>
-            </div>
-            <div className="bg-[#FAF8F5] p-2.5 rounded border border-amber-200 text-center">
-              <span className="text-[10px] text-stone-500 font-bold block">
-                Peak Wealth Window
-              </span>
-              <span className="font-bold text-stone-900 text-[12px] block pt-1">
-                {guidance.maxWealth.peakWealthAgeRange}
-              </span>
-            </div>
-            <div className="bg-[#FAF8F5] p-2.5 rounded border border-amber-200 text-center">
-              <span className="text-[10px] text-stone-500 font-bold block">
-                Peak Mahadasha
-              </span>
-              <span className="font-bold text-amber-950 text-[11px] block pt-1 truncate">
-                {guidance.maxWealth.peakWealthMahadasha.split('(')[0]}
-              </span>
-            </div>
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Dhana Yoga Multiplier</th>
+                  <th className="py-2 px-3">Indu Lagna Wealth Score</th>
+                  <th className="py-2 px-3">Peak Wealth Window</th>
+                  <th className="py-2 px-3">Peak Mahadasha</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                <tr>
+                  <td className="py-2.5 px-3 font-bold text-[#7A1C24]">{guidance.maxWealth.dhanaYogaMultiplier}x</td>
+                  <td className="py-2.5 px-3 font-bold text-emerald-800">{guidance.maxWealth.induLagnaScore} / 100</td>
+                  <td className="py-2.5 px-3 text-stone-800">{guidance.maxWealth.peakWealthAgeRange}</td>
+                  <td className="py-2.5 px-3 text-stone-800">{guidance.maxWealth.peakWealthMahadasha.split('(')[0]}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          {/* Interactive Input Slider */}
-          <div className="bg-amber-50/60 p-3 rounded-lg border border-amber-200 space-y-2">
-            <div className="flex items-center justify-between text-[12px] font-bold text-amber-950">
-              <span className="flex items-center space-x-1">
-                <Calculator className="w-3.5 h-3.5 text-amber-800" />
-                <span>Simulate Annual Savings / Surplus Capital (INR):</span>
-              </span>
-              <span className="font-vedic font-black text-[15px] text-amber-900">
+          {/* Interactive Savings Slider */}
+          <div className="py-3 border-y border-stone-200 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px] font-semibold text-stone-950">
+              <span>Annual Savings Simulation (INR):</span>
+              <span>
                 ₹{(baseAnnualSavingsINR / 100000).toFixed(2)} Lakhs (₹{baseAnnualSavingsINR.toLocaleString('en-IN')}) / year
               </span>
             </div>
-
             <input
               type="range"
               min={100000}
@@ -1024,204 +510,93 @@ export function PersonalizedGuidanceSection({
               step={50000}
               value={baseAnnualSavingsINR}
               onChange={(e) => setBaseAnnualSavingsINR(Number(e.target.value))}
-              className="w-full accent-amber-800 cursor-pointer"
+              className="w-full accent-[#C4554D] cursor-pointer"
             />
-
-            {/* Projected Net Worth Banner */}
-            <div className="bg-white p-3 rounded-md border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-2xs">
-              <div>
-                <span className="text-[10.5px] text-stone-500 font-bold block uppercase tracking-wider">
-                  Astrologically Projected Peak Net Worth Potential
-                </span>
-                <span className="text-[20px] sm:text-[22px] font-black font-vedic text-emerald-800">
-                  {formatCurrency(calculatedProjectedNetWorth)}
-                </span>
-              </div>
-              <div className="text-right text-[11px] text-stone-600 sm:max-w-xs">
-                Reflects {guidance.maxWealth.dhanaYogaMultiplier}x Dhana Yoga compound velocity combined with Indu Lagna prosperity rays.
-              </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[13.5px]">
+              <span className="font-semibold text-stone-800">
+                Projected Peak Net Worth Potential:{' '}
+                <strong className="text-emerald-800 text-[16px]">{formatCurrency(calculatedProjectedNetWorth)}</strong>
+              </span>
+              <span className="text-[12.5px] text-stone-600">
+                Reflects {guidance.maxWealth.dhanaYogaMultiplier}x Dhana Yoga multiplier &amp; Indu Lagna resonance.
+              </span>
             </div>
           </div>
 
-          {/* Recommended Astrological Asset Allocation */}
-          <div className="space-y-1.5">
-            <div className="flex items-center space-x-1 text-[12px] font-bold text-stone-900">
-              <PieChart className="w-3.5 h-3.5 text-amber-800" />
-              <span>Recommended Asset Allocation (Based on Planet Strengths):</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center text-[11px]">
-              <div className="bg-stone-50 p-2 rounded border border-stone-200">
-                <span className="text-stone-500 block text-[10px]">Real Estate (Mangal)</span>
-                <span className="font-black text-stone-900 text-[13px]">
-                  {guidance.maxWealth.assetAllocation.realEstate}%
-                </span>
-              </div>
-              <div className="bg-stone-50 p-2 rounded border border-stone-200">
-                <span className="text-stone-500 block text-[10px]">Stocks/Equities (Budha)</span>
-                <span className="font-black text-stone-900 text-[13px]">
-                  {guidance.maxWealth.assetAllocation.equityAndMarkets}%
-                </span>
-              </div>
-              <div className="bg-stone-50 p-2 rounded border border-stone-200">
-                <span className="text-stone-500 block text-[10px]">Gold/Precious (Guru)</span>
-                <span className="font-black text-stone-900 text-[13px]">
-                  {guidance.maxWealth.assetAllocation.goldAndCommodities}%
-                </span>
-              </div>
-              <div className="bg-stone-50 p-2 rounded border border-stone-200">
-                <span className="text-stone-500 block text-[10px]">Enterprise Equity</span>
-                <span className="font-black text-stone-900 text-[13px]">
-                  {guidance.maxWealth.assetAllocation.businessEnterprise}%
-                </span>
-              </div>
-              <div className="bg-stone-50 p-2 rounded border border-stone-200 col-span-2 sm:col-span-1">
-                <span className="text-stone-500 block text-[10px]">Liquid Treasury</span>
-                <span className="font-black text-stone-900 text-[13px]">
-                  {guidance.maxWealth.assetAllocation.liquidTreasury}%
-                </span>
-              </div>
-            </div>
+          {/* Recommended Asset Allocation Table */}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Real Estate (Mangal)</th>
+                  <th className="py-2 px-3">Equities (Budha)</th>
+                  <th className="py-2 px-3">Gold (Guru)</th>
+                  <th className="py-2 px-3">Enterprise Equity</th>
+                  <th className="py-2 px-3">Liquid Treasury</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                <tr>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.maxWealth.assetAllocation.realEstate}%</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.maxWealth.assetAllocation.equityAndMarkets}%</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.maxWealth.assetAllocation.goldAndCommodities}%</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.maxWealth.assetAllocation.businessEnterprise}%</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.maxWealth.assetAllocation.liquidTreasury}%</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          {/* Drivers & Leaks */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-            <div className="bg-emerald-50/70 p-2.5 rounded border border-emerald-200 space-y-1">
-              <span className="font-bold text-emerald-950 block">⚡ Key Wealth Accelerators:</span>
-              <ul className="list-disc list-inside space-y-0.5 text-stone-700">
-                {guidance.maxWealth.wealthDrivers.map((d, i) => (
-                  <li key={i}>{d}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="bg-rose-50/70 p-2.5 rounded border border-rose-200 space-y-1">
-              <span className="font-bold text-rose-950 block">🛡️ Avoid Wealth-Leaking Holes:</span>
-              <ul className="list-disc list-inside space-y-0.5 text-stone-700">
-                {guidance.maxWealth.cautionaryLeakingHoles.map((l, i) => (
-                  <li key={i}>{l}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <ul className="list-disc pl-5 space-y-1 text-[13.5px] text-stone-700 leading-relaxed">
+            <li><strong>Key Wealth Accelerators:</strong> {guidance.maxWealth.wealthDrivers.join('; ')}</li>
+            <li><strong>Wealth Leaks to Avoid:</strong> {guidance.maxWealth.cautionaryLeakingHoles.join('; ')}</li>
+          </ul>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 6: VASTU & CO-FOUNDER PARTNERSHIP GUIDANCE */}
-      {/* ======================================================== */}
+      {/* 8. VASTU & CO-FOUNDERS */}
       {activeGuidanceTab === 'vastu_partners' && (
-        <div className="space-y-3 bg-white p-3.5 rounded-lg border border-amber-200/80 shadow-3xs">
-          {/* Vastu & Compass Directions */}
-          <div className="space-y-2">
-            <div className="flex items-center space-x-1.5 text-amber-900 font-bold text-[13px]">
-              <Compass className="w-4 h-4 text-amber-800" />
-              <span>Auspicious Facing &amp; Vastu Alignment</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200">
-                <span className="text-stone-500 font-medium block text-[10.5px]">Work Desk Facing:</span>
-                <span className="font-bold text-stone-900">{guidance.vastuAndDirections.workDeskFacing}</span>
-              </div>
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200">
-                <span className="text-stone-500 font-medium block text-[10.5px]">Sleeping Head Direction:</span>
-                <span className="font-bold text-stone-900">{guidance.vastuAndDirections.sleepingHeadDirection}</span>
-              </div>
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200">
-                <span className="text-stone-500 font-medium block text-[10.5px]">Lucky Colors &amp; Day:</span>
-                <span className="font-bold text-stone-900">{guidance.vastuAndDirections.luckyColor} • {guidance.vastuAndDirections.luckyDay}</span>
-              </div>
-            </div>
+        <div className="space-y-4">
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead>
+                <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <th className="py-2 px-3">Work Desk Facing</th>
+                  <th className="py-2 px-3">Sleeping Head Direction</th>
+                  <th className="py-2 px-3">Lucky Colors &amp; Day</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                <tr>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.vastuAndDirections.workDeskFacing}</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">{guidance.vastuAndDirections.sleepingHeadDirection}</td>
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">
+                    {guidance.vastuAndDirections.luckyColor} • {guidance.vastuAndDirections.luckyDay}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          {/* Business Partner & Co-founder Guidance */}
-          <div className="space-y-2 pt-2 border-t border-stone-200/60">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5 text-amber-900 font-bold text-[13px]">
-                <Users className="w-4 h-4 text-amber-800" />
-                <span>Optimal Business Partner / Co-founder Selection</span>
-              </div>
-              <span className="bg-emerald-100 text-emerald-950 text-[10.5px] font-bold px-2 py-0.5 rounded">
-                Partnership Success: {guidance.businessPartnerGuidance.partnershipSuccessScore}%
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px]">
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200 space-y-1">
-                <span className="font-bold text-stone-900 block">Compatible Partner Signs:</span>
-                <div className="flex flex-wrap gap-1">
-                  {guidance.businessPartnerGuidance.idealPartnerSigns.map((s, i) => (
-                    <span key={i} className="bg-white px-2 py-0.5 rounded border border-stone-300 font-semibold text-stone-800 text-[11px]">
-                      🤝 {s}
-                    </span>
-                  ))}
-                </div>
-                <div className="pt-1">
-                  <span className="font-bold text-stone-800 block text-[10.5px]">Essential Traits to Demand:</span>
-                  <ul className="list-disc list-inside text-stone-600 text-[11px]">
-                    {guidance.businessPartnerGuidance.essentialTraits.map((t, i) => (
-                      <li key={i}>{t}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200 space-y-1">
-                <span className="font-bold text-rose-900 block">Critical Partnership Red Flags:</span>
-                <ul className="list-disc list-inside text-stone-600 text-[11px]">
-                  {guidance.businessPartnerGuidance.criticalRedFlags.map((rf, i) => (
-                    <li key={i}>{rf}</li>
-                  ))}
-                </ul>
-                <div className="pt-1 border-t border-stone-200/60 text-[11px] text-stone-700">
-                  <strong className="text-amber-900">Soul Calling (Atmakaraka {guidance.atmakarakaMission.planet}):</strong> {guidance.atmakarakaMission.dharmicCalling}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Partnerships, Loans & Financial Guarantees Guidance */}
-          <div className="space-y-2 pt-3 border-t border-stone-200/80">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5 text-amber-900 font-bold text-[13px]">
-                <IndianRupee className="w-4 h-4 text-amber-800" />
-                <span>Partnerships, Loans &amp; Financial Risk Guidance</span>
-              </div>
-              <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded border ${
-                guidance.financialRiskGuidance.debtRiskLevel.includes('Low') ? 'bg-emerald-100 text-emerald-950 border-emerald-300' : 'bg-amber-100 text-amber-950 border-amber-300'
-              }`}>
-                Debt Risk: {guidance.financialRiskGuidance.debtRiskLevel}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11.5px]">
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200 space-y-1.5">
-                <span className="font-bold text-stone-900 block">🏦 Loan &amp; Commercial Credit Advice:</span>
-                <p className="text-stone-700 leading-snug">
-                  {guidance.financialRiskGuidance.loanAndDebtGuidance}
-                </p>
-                <div className="bg-rose-50 p-2 rounded border border-rose-200 text-rose-950 text-[11px] font-medium space-y-0.5">
-                  <span className="font-bold block">⚠️ Guarantor &amp; Surety Warning:</span>
-                  <p>{guidance.financialRiskGuidance.guarantorWarning}</p>
-                </div>
-              </div>
-
-              <div className="bg-[#FAF8F5] p-2.5 rounded border border-stone-200 space-y-1.5">
-                <span className="font-bold text-stone-900 block">🤝 Partnership Verdict &amp; Risk Guardrails:</span>
-                <p className="text-stone-700 leading-snug">
-                  {guidance.financialRiskGuidance.partnershipVerdict}
-                </p>
-                <div className="space-y-1 pt-1">
-                  <span className="font-bold text-stone-800 block text-[10.5px]">Optimal Financial &amp; Legal Actions:</span>
-                  <ul className="list-disc list-inside text-stone-600 text-[11px] space-y-0.5">
-                    {guidance.financialRiskGuidance.optimalFinancialActions.map((act, i) => (
-                      <li key={i}>{act}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
+          <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
+            <p className="font-semibold text-stone-950">
+              Co-Founders, Loans &amp; Financial Risk (Partnership Success: {guidance.businessPartnerGuidance.partnershipSuccessScore}% • Debt Risk: {guidance.financialRiskGuidance.debtRiskLevel})
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5">
+              <li><strong>Compatible Partner Signs:</strong> {guidance.businessPartnerGuidance.idealPartnerSigns.join(', ')}</li>
+              <li><strong>Essential Traits:</strong> {guidance.businessPartnerGuidance.essentialTraits.join('; ')}</li>
+              <li><strong>Partnership Red Flags:</strong> {guidance.businessPartnerGuidance.criticalRedFlags.join('; ')}</li>
+              <li>
+                <strong>Atmakaraka Mission ({guidance.atmakarakaMission.planet}):</strong> {guidance.atmakarakaMission.dharmicCalling}
+              </li>
+              <li><strong>Loan &amp; Credit Guidance:</strong> {guidance.financialRiskGuidance.loanAndDebtGuidance}</li>
+              <li><strong>Guarantor Warning:</strong> {guidance.financialRiskGuidance.guarantorWarning}</li>
+              <li><strong>Partnership Verdict:</strong> {guidance.financialRiskGuidance.partnershipVerdict}</li>
+              <li><strong>Financial &amp; Legal Actions:</strong> {guidance.financialRiskGuidance.optimalFinancialActions.join('; ')}</li>
+            </ul>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

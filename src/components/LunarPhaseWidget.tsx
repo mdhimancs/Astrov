@@ -1,20 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Moon,
-  Sparkles,
-  Compass,
-  Activity,
-  Flame,
-  ChevronDown,
-  ChevronUp,
-  Info,
-  Calendar,
-  Layers,
-  ArrowRight,
-  Shield,
-  Eye,
-} from 'lucide-react';
-import { PlanetPosition, UserProfile } from '../types';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { PlanetPosition } from '../types';
 import { normalizeDegrees } from '../vedicMath';
 import { VEDIC_RASIS } from '../data';
 
@@ -477,327 +463,155 @@ export function LunarPhaseWidget({
   const MoonSvgComponent = lunarData.moonIconSvg;
 
   return (
-    <div className="bg-gradient-to-br from-amber-50/70 via-stone-50 to-sky-50/60 rounded-xl border border-amber-200/90 shadow-2xs overflow-hidden transition-all">
-      {/* Widget Header */}
-      <div className="p-3 sm:p-3.5 bg-gradient-to-r from-stone-900 via-stone-850 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center space-x-3">
-          <div className="relative shrink-0">
-            <MoonSvgComponent size={44} className="w-11 h-11 drop-shadow-md" />
-            <span className="absolute -bottom-1 -right-1 bg-amber-400 text-stone-950 text-[9px] font-black px-1 rounded-full border border-stone-900">
-              {lunarData.illumination}%
-            </span>
-          </div>
-
+    <section className="space-y-4 border-b border-stone-200 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
+        <div className="flex items-center gap-3">
+          <MoonSvgComponent size={40} className="w-10 h-10 shrink-0" />
           <div>
-            <div className="flex items-center space-x-2">
-              <span className="text-[10px] uppercase font-black tracking-widest text-amber-300">
-                Vedic Lunar Phase Observatory
-              </span>
-              <span className="text-stone-400 text-[10px]">•</span>
-              <span className="text-[10px] text-sky-200 font-semibold">{lunarData.pakshaSanskrit}</span>
-            </div>
-            <h3 className="font-vedic font-black text-white text-[16px] sm:text-[17px] leading-tight flex items-center space-x-2">
-              <span>{lunarData.phaseName}</span>
-              <span className="text-amber-300 text-[12px] font-normal">({lunarData.sanskritPhase})</span>
+            <h3 className="font-vedic font-bold text-stone-950 text-[16px]">
+              {lunarData.phaseName} ({lunarData.illumination}% Illuminated)
             </h3>
-            <p className="text-[11.5px] text-stone-300 flex items-center space-x-1.5 mt-0.5">
-              <span>Tithi:</span>
-              <strong className="text-amber-200 font-bold">
-                {lunarData.tithiName} ({lunarData.tithiSanskrit})
-              </strong>
-              <span className="text-stone-500">•</span>
-              <span className="text-stone-300">{lunarData.tithiCategory}</span>
+            <p className="text-[12.5px] text-stone-600">
+              {lunarData.tithiName} ({lunarData.tithiSanskrit}) • {lunarData.paksha} • {moonGraha.rasiName} {moonGraha.degree}°{moonGraha.minute}&apos; ({moonGraha.nakshatra} Pada {moonGraha.pada})
             </p>
           </div>
         </div>
 
-        {/* Quick Badges & Expand Button */}
-        <div className="flex items-center space-x-2 self-end sm:self-center">
-          <div className="bg-white/10 backdrop-blur-xs px-2.5 py-1 rounded-md border border-white/15 text-[11px] text-right">
-            <div className="text-[10px] text-stone-300">Elongation Angle</div>
-            <div className="font-mono font-bold text-amber-300">{lunarData.phaseAngle}° from Sun</div>
-          </div>
-
+        <div className="flex items-center gap-3 text-[12.5px]">
+          {natalImpact && (
+            <span
+              className={`font-semibold ${
+                natalImpact.isAuspiciousChandraBala
+                  ? 'text-emerald-800'
+                  : natalImpact.isSensitiveChandraBala
+                  ? 'text-rose-800'
+                  : 'text-[#9E2A33]'
+              }`}
+            >
+              Chandra Bala: H{natalImpact.chandraBalaHouse} (
+              {natalImpact.isAuspiciousChandraBala
+                ? 'Shubha'
+                : natalImpact.isSensitiveChandraBala
+                ? 'Caution'
+                : 'Moderate'}
+              )
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer border border-white/15 flex items-center space-x-1 text-[11px]"
-            title={isExpanded ? 'Collapse Lunar Widget' : 'Expand Lunar Widget'}
+            className="px-2.5 py-1 rounded border border-stone-300 bg-white hover:bg-[#FFF5F3] text-stone-700 text-[12px] font-medium flex items-center gap-1 cursor-pointer"
           >
-            <span>{isExpanded ? 'Details' : 'Expand'}</span>
+            <span>{isExpanded ? 'Hide Details' : 'Details'}</span>
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* Primary Highlights Bar (Always Visible) */}
-      <div className="px-3 py-2 bg-amber-100/50 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="flex items-center space-x-1 text-stone-700">
-            <Moon className="w-3.5 h-3.5 text-amber-700" />
-            <span>Moon (Chandra):</span>
-            <strong className="text-stone-900 font-bold">
-              {moonGraha.rasiName} {moonGraha.degree}° {moonGraha.minute}&apos;
-            </strong>
-          </span>
-
-          <span className="text-stone-300">|</span>
-
-          <span className="flex items-center space-x-1 text-stone-700">
-            <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-            <span>Nakshatra:</span>
-            <strong className="text-stone-900 font-bold">
-              {moonGraha.nakshatra} (Pada {moonGraha.pada})
-            </strong>
-          </span>
-
-          <span className="text-stone-300">|</span>
-
-          <span className="flex items-center space-x-1 text-stone-700">
-            <Compass className="w-3.5 h-3.5 text-indigo-700" />
-            <span>Ruling Deity:</span>
-            <strong className="text-stone-900 font-bold">{lunarData.tithiRulingDeity}</strong>
-          </span>
-        </div>
-
-        {natalImpact && (
-          <div className="flex items-center space-x-1.5">
-            <span className="text-[10.5px] uppercase font-bold text-stone-500">Chandra Bala:</span>
-            <span
-              className={`px-2 py-0.5 rounded text-[11px] font-black border ${
-                natalImpact.isAuspiciousChandraBala
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                  : natalImpact.isSensitiveChandraBala
-                  ? 'bg-rose-100 text-rose-900 border-rose-300'
-                  : 'bg-amber-100 text-amber-900 border-amber-300'
-              }`}
-            >
-              H{natalImpact.chandraBalaHouse} from Natal Moon •{' '}
-              {natalImpact.isAuspiciousChandraBala
-                ? 'Shubha (Auspicious)'
-                : natalImpact.isSensitiveChandraBala
-                ? 'Sensitive (Caution)'
-                : 'Madhyama (Moderate)'}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Expanded Accordion Body */}
       {isExpanded && (
-        <div className="p-3 sm:p-4 space-y-3">
-          {/* Sub Navigation Tabs */}
-          <div className="flex items-center space-x-1.5 border-b border-stone-200 pb-2">
+        <div className="space-y-4">
+          <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none">
             <button
               type="button"
               onClick={() => setActiveSubTab('significance')}
-              className={`px-3 py-1 rounded-md text-[12px] font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
                 activeSubTab === 'significance'
-                  ? 'bg-amber-700 text-white shadow-3xs'
-                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
               }`}
             >
-              <Info className="w-3.5 h-3.5" />
-              <span>Vedic Astrological Significance</span>
+              Lunar Significance
             </button>
 
             <button
               type="button"
               onClick={() => setActiveSubTab('guidance')}
-              className={`px-3 py-1 rounded-md text-[12px] font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
+              className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
                 activeSubTab === 'guidance'
-                  ? 'bg-amber-700 text-white shadow-3xs'
-                  : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
               }`}
             >
-              <Activity className="w-3.5 h-3.5" />
-              <span>Muhurta &amp; Action Guidance</span>
+              Muhurta &amp; Guidance
             </button>
 
             {natalImpact && (
               <button
                 type="button"
                 onClick={() => setActiveSubTab('chart_impact')}
-                className={`px-3 py-1 rounded-md text-[12px] font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
+                className={`px-3 py-1.5 rounded-t-lg rounded-b-none border -mb-px text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
                   activeSubTab === 'chart_impact'
-                    ? 'bg-amber-700 text-white shadow-3xs'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                    ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                    : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                 }`}
               >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Impact on Birth Chart</span>
+                Birth Chart Impact
               </button>
             )}
           </div>
 
-          {/* TAB 1: SIGNIFICANCE */}
           {activeSubTab === 'significance' && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {/* Detailed Vedic Narrative */}
-              <div className="md:col-span-2 bg-white/90 rounded-lg p-3 border border-amber-200/80 space-y-2">
-                <div className="flex items-center justify-between border-b border-stone-200/70 pb-1.5">
-                  <h4 className="font-vedic font-bold text-stone-950 text-[14px] flex items-center space-x-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-700" />
-                    <span>Cosmic Principle of {lunarData.phaseName}</span>
-                  </h4>
-                  <span className="text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded">
-                    Tattva: {lunarData.element}
-                  </span>
-                </div>
+            <div className="space-y-4">
+              <p className="text-[13.5px] text-stone-700 leading-relaxed">
+                {lunarData.vedicSignificance} Mental quality: <strong>{lunarData.mindEnergy}</strong>. Karmic focus: <strong>{lunarData.karmicQuality}</strong>.
+              </p>
 
-                <p className="text-[12.5px] text-stone-700 leading-relaxed">
-                  {lunarData.vedicSignificance}
-                </p>
-
-                <div className="pt-2 border-t border-stone-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px]">
-                  <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-                    <span className="font-bold text-stone-800 block text-[11px] uppercase tracking-wide text-amber-900">
-                      Mental (Manas) Energy State
-                    </span>
-                    <p className="text-stone-600 mt-0.5 font-medium">{lunarData.mindEnergy}</p>
-                  </div>
-
-                  <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-                    <span className="font-bold text-stone-800 block text-[11px] uppercase tracking-wide text-amber-900">
-                      Karmic &amp; Pranic Quality
-                    </span>
-                    <p className="text-stone-600 mt-0.5 font-medium">{lunarData.karmicQuality}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tithi & Panchang Snapshot Card */}
-              <div className="bg-gradient-to-br from-stone-900 to-indigo-950 text-white rounded-lg p-3 space-y-2.5 flex flex-col justify-between shadow-2xs">
-                <div>
-                  <div className="flex items-center justify-between border-b border-white/10 pb-1">
-                    <span className="text-[10px] uppercase font-black tracking-wider text-amber-300">
-                      Tithi Technicals
-                    </span>
-                    <span className="text-[11px] font-mono text-stone-300">
-                      #{lunarData.tithiNumber} of 30
-                    </span>
-                  </div>
-
-                  <div className="mt-2 space-y-1.5 text-[12px]">
-                    <div className="flex justify-between items-center">
-                      <span className="text-stone-400">Paksha:</span>
-                      <strong className="text-white font-semibold">{lunarData.paksha}</strong>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-stone-400">Tithi Varga:</span>
-                      <strong className="text-amber-200 font-semibold">{lunarData.tithiCategory}</strong>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-stone-400">Presiding Deity:</span>
-                      <strong className="text-white font-semibold">{lunarData.tithiRulingDeity}</strong>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-stone-400">Soma (Illumination):</span>
-                      <strong className="text-amber-300 font-mono font-bold">{lunarData.illumination}%</strong>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-stone-400">Observation Point:</span>
-                      <span className="text-stone-200 text-[11px] truncate max-w-[130px]">{locationName}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white/10 rounded p-2 border border-white/10 text-[11px] text-stone-200">
-                  <span className="font-bold text-amber-300 block mb-0.5">Sanskrit Shastra Note:</span>
-                  <em>&ldquo;चन्द्रमा मनसो जातः&rdquo;</em> — The Moon is born of the Cosmic Mind, mirroring our daily emotional rhythm and receptivity.
-                </div>
+              <div className="overflow-x-auto border border-stone-200 rounded-lg">
+                <table className="w-full text-left text-[13px] border-collapse">
+                  <tbody className="divide-y divide-stone-100 text-stone-800">
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-stone-600 w-1/3">Tithi &amp; Varga</td>
+                      <td className="px-3.5 py-2">#{lunarData.tithiNumber} of 30 — {lunarData.tithiName} ({lunarData.tithiCategory})</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-stone-600">Deity &amp; Tattva</td>
+                      <td className="px-3.5 py-2">{lunarData.tithiRulingDeity} • {lunarData.element}</td>
+                    </tr>
+                    <tr>
+                      <td className="px-3.5 py-2 font-semibold text-stone-600">Elongation Angle</td>
+                      <td className="px-3.5 py-2 font-mono">{lunarData.phaseAngle}° from Sun ({locationName})</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
 
-          {/* TAB 2: MUHURTA & ACTION GUIDANCE */}
           {activeSubTab === 'guidance' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {/* Recommended Activities */}
-              <div className="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3 space-y-2">
-                <div className="flex items-center space-x-2 border-b border-emerald-200 pb-1.5 text-emerald-950 font-bold text-[13.5px]">
-                  <span className="p-1 rounded bg-emerald-100 text-emerald-700">✓</span>
-                  <span>Auspicious Undertakings Today ({lunarData.tithiName})</span>
-                </div>
-                <ul className="space-y-1.5 text-[12px] text-emerald-900">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-[13.5px]">
+              <div>
+                <h4 className="font-bold text-stone-900 mb-1.5">Recommended Undertakings ({lunarData.tithiName})</h4>
+                <ul className="list-disc pl-5 space-y-1 text-stone-700">
                   {lunarData.recommendedActivities.map((act, i) => (
-                    <li key={i} className="flex items-start space-x-1.5">
-                      <span className="text-emerald-600 font-bold mt-0.5">•</span>
-                      <span>{act}</span>
-                    </li>
+                    <li key={i}>{act}</li>
                   ))}
                 </ul>
               </div>
-
-              {/* Activities to Avoid */}
-              <div className="bg-rose-50/70 border border-rose-200 rounded-lg p-3 space-y-2">
-                <div className="flex items-center space-x-2 border-b border-rose-200 pb-1.5 text-rose-950 font-bold text-[13.5px]">
-                  <span className="p-1 rounded bg-rose-100 text-rose-700">✕</span>
-                  <span>Activities to Exercise Restraint or Postpone</span>
-                </div>
-                <ul className="space-y-1.5 text-[12px] text-rose-900">
+              <div>
+                <h4 className="font-bold text-stone-900 mb-1.5">Postpone or Avoid</h4>
+                <ul className="list-disc pl-5 space-y-1 text-stone-700">
                   {lunarData.activitiesToAvoid.map((act, i) => (
-                    <li key={i} className="flex items-start space-x-1.5">
-                      <span className="text-rose-600 font-bold mt-0.5">•</span>
-                      <span>{act}</span>
-                    </li>
+                    <li key={i}>{act}</li>
                   ))}
                 </ul>
               </div>
             </div>
           )}
 
-          {/* TAB 3: BIRTH CHART CORRELATION */}
           {activeSubTab === 'chart_impact' && natalImpact && (
-            <div className="bg-white/95 rounded-lg p-3 border border-amber-200/90 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-stone-200/80 pb-2">
-                <div>
-                  <h4 className="font-vedic font-bold text-stone-950 text-[14.5px]">
-                    How Today’s Lunar Phase Resonates with Your Birth Chart
-                  </h4>
-                  <p className="text-[11.5px] text-stone-600">
-                    Calculated against your Natal Lagna and Natal Moon (Chandra) sign
-                  </p>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <span className="text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded">
-                    Transit House: H{natalImpact.transitHouseFromLagna}
-                  </span>
-                  <span className="text-[11px] font-bold bg-indigo-50 text-indigo-900 border border-indigo-200 px-2 py-0.5 rounded">
-                    Chandra Bala: H{natalImpact.chandraBalaHouse}
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                <div className="bg-[#FAF8F5] p-3 rounded-lg border border-stone-200 space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-amber-900 block">
-                    Chandra Bala Analysis (Transit Moon vs Natal Moon)
-                  </span>
-                  <p className="text-[12.5px] text-stone-800 font-medium leading-relaxed">
-                    {natalImpact.verdictText}
-                  </p>
-                  <p className="text-[11px] text-stone-500 pt-1 border-t border-stone-200/60">
-                    Vedic Astrology considers the Moon’s placement in 1st, 3rd, 6th, 7th, 10th, or 11th from your Natal Moon as exceptionally auspicious (*Shubha Phala*).
-                  </p>
-                </div>
-
-                <div className="bg-[#FAF8F5] p-3 rounded-lg border border-stone-200 space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-900 block">
-                    House Activation: Transit Through Your House {natalImpact.transitHouseFromLagna}
-                  </span>
-                  <p className="text-[12.5px] text-stone-800 font-medium leading-relaxed">
-                    The {lunarData.phaseName} activates your natal House {natalImpact.transitHouseFromLagna} ({VEDIC_RASIS[moonGraha.rasiNumber - 1]?.sanskritName} Rasi), sensitizing the themes of that house to emotional reflection, decision-making, and intuitive insights.
-                  </p>
-                  <p className="text-[11px] text-stone-500 pt-1 border-t border-stone-200/60">
-                    Current Nakshatra: <strong className="text-stone-800">{moonGraha.nakshatra}</strong> (ruled by {moonGraha.nakshatraLord}).
-                  </p>
-                </div>
-              </div>
+            <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
+              <p>
+                <strong>Chandra Bala (House {natalImpact.chandraBalaHouse} from Natal Moon{natalImpact.natalMoonSign ? ` in ${natalImpact.natalMoonSign}` : ''}):</strong>{' '}
+                {natalImpact.verdictText}
+              </p>
+              <p>
+                <strong>Transit House H{natalImpact.transitHouseFromLagna}:</strong>{' '}
+                Today&apos;s {lunarData.phaseName} in {VEDIC_RASIS[moonGraha.rasiNumber - 1]?.sanskritName} ({moonGraha.nakshatra}, ruled by {moonGraha.nakshatraLord}) activates your natal House {natalImpact.transitHouseFromLagna}.
+              </p>
             </div>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

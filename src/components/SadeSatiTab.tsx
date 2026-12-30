@@ -240,7 +240,7 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
         severity: 'Moderate Vigilance',
         isSadeSati: true,
         diff,
-        bg: 'bg-amber-50 border-amber-300 text-amber-900',
+        bg: 'bg-[#FFF1EE] border-[#EAB1A8] text-[#7A1C24]',
         description:
           'Saturn is transiting the 12th house from your natal Moon sign (Vyaya Shani). This initial 2.5-year phase prompts restructuring of expenses, foreign connections, sleep patterns, and spiritual detachment.',
         advice: 'Prudent budgeting, charitable acts, evening meditation, and reciting the Dasharatha Shani Stotram.',
@@ -497,407 +497,246 @@ export function SadeSatiTab({ activeProfileId, profiles }: SadeSatiTabProps) {
   }, [monthlyBreakdown, monthFilter]);
 
   return (
-    <div className="w-full space-y-2">
-      {/* Intro Header */}
-      <div className="bg-amber-50/50 border border-amber-200/80 rounded-lg px-2.5 py-1.5 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-3xs">
-        <div className="flex items-center space-x-1.5">
-          <Shield className="w-4 h-4 text-amber-700" />
-          <h1 className="text-[14px] font-black text-stone-800 uppercase tracking-wider font-vedic leading-tight">
-            Sade Sati — Overall Period, Effects, Remediation &amp; Month-Wise Analysis
-          </h1>
+    <div className="bg-white rounded-xl border border-stone-200 p-4 space-y-4">
+      {/* Minimal Header + Moon Sign Dropdown */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
+        <div>
+          <h2 className="font-vedic font-bold text-stone-900">
+            Shani Sade Sati ({selectedRasiObj.sanskritName} · {selectedRasiObj.westernEquivalent})
+          </h2>
+          <p className="text-stone-600 text-[12.5px]">
+            {details.shortPhase} · {overallCycle.overallPeriod} · Severity: <strong>{details.severity}</strong>
+          </p>
         </div>
 
-        <div className="text-[13px] font-black uppercase tracking-wider text-stone-600 shrink-0">
-          Current Saturn Transit: <span className="text-amber-800">Meena (Pisces)</span>
-        </div>
-      </div>
-
-      {/* Rasi Selection - All 12 Rashis in 1 Single Compact Row */}
-      <div className="bg-white/85 backdrop-blur-sm rounded-lg border border-stone-200/80 px-1.5 py-1 shadow-3xs">
-        <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1">
-          {VEDIC_RASIS.map((rasi) => {
-            const isSelected = selectedRasi === rasi.sanskritName;
-            return (
-              <div
-                key={rasi.sanskritName}
-                onClick={() => setSelectedRasi(rasi.sanskritName)}
-                className={`rounded px-1.5 py-1 transition-all duration-150 cursor-pointer border flex flex-col items-center justify-center text-center ${
-                  isSelected
-                    ? 'bg-amber-50/95 border-amber-400 ring-1 ring-amber-300 shadow-3xs'
-                    : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                }`}
-              >
-                <span
-                  className={`font-vedic font-bold text-[11px] leading-tight truncate w-full ${
-                    isSelected ? 'text-amber-950' : 'text-stone-900'
-                  }`}
-                >
-                  {rasi.sanskritName}
-                </span>
-                <span
-                  className={`text-[9px] font-medium leading-tight truncate w-full ${
-                    isSelected ? 'text-amber-800' : 'text-stone-500'
-                  }`}
-                >
-                  {rasi.westernEquivalent}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* SADE SATI 2-CARD DECK OF CARDS SELECTOR */}
-      <div className="bg-white/85 backdrop-blur-sm rounded-lg border border-stone-200/90 px-2 py-1.5 shadow-3xs">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
-          {[
-            {
-              id: 'overall',
-              title: details.status,
-              icon: Shield,
-            },
-            {
-              id: 'monthly',
-              title: `Month-Wise Sade Sati Period, Effects & Remediation — ${selectedRasiObj.sanskritName} (${selectedRasiObj.westernEquivalent})`,
-              icon: Calendar,
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            const isActive = activeSadeSatiDeck === card.id;
-            return (
-              <div
-                key={card.id}
-                onClick={() => setActiveSadeSatiDeck(card.id as 'overall' | 'monthly')}
-                className={`group relative rounded-md px-2.5 py-1.5 transition-all duration-150 cursor-pointer border flex items-center justify-between gap-1.5 ${
-                  isActive
-                    ? 'bg-amber-50/95 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                    : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-3xs'
-                }`}
-              >
-                <span
-                  className={`font-vedic font-bold text-[12px] leading-snug truncate ${
-                    isActive ? 'text-amber-950' : 'text-stone-900'
-                  }`}
-                >
-                  {card.title}
-                </span>
-                <Icon
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? 'text-amber-700' : 'text-stone-400 group-hover:text-amber-600'
-                  }`}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 1. OVERALL SADE SATI PERIOD, STATUS & 3-PHASE TIMELINE */}
-      {activeSadeSatiDeck === 'overall' && (
-      <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between pb-2 border-b border-stone-100 gap-2">
-          <div>
-            <span className="text-[12px] font-black uppercase tracking-wider text-amber-800 block">
-              Janma Rashi: {selectedRasiObj.sanskritName} ({selectedRasiObj.westernEquivalent}) • Lord: {selectedRasiObj.lord}
-            </span>
-            <h2 className="text-[18px] font-vedic font-bold text-stone-950">
-              {details.status}
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[12px] px-2.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-950 font-bold">
-              Overall 7.5-Yr Period: {overallCycle.overallPeriod}
-            </span>
-            <span className={`text-[12px] px-2.5 py-0.5 rounded-full font-bold border ${details.bg}`}>
-              {details.severity}
-            </span>
-          </div>
-        </div>
-
-        <p className="text-[14px] text-stone-800 leading-snug">
-          {details.description}
-        </p>
-
-        {/* 3 Dhaiya Phases (Rising, Peak, Setting) with Exact Periods, Effects & Remedies */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[13px] font-black uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-amber-700" />
-              <span>Overall 7.5-Year Sade Sati 3-Phase Timeline ({overallCycle.overallPeriod})</span>
-            </h3>
-            <span className="text-[11px] font-semibold text-stone-500">
-              {overallCycle.cycleStatusLabel}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
-            {overallCycle.phases.map((phase) => (
-              <div
-                key={phase.phaseTitle}
-                className={`rounded-lg border p-2.5 space-y-1.5 transition-all ${
-                  phase.isCurrentPhase
-                    ? 'bg-amber-50/70 border-amber-400 ring-1 ring-amber-300'
-                    : 'bg-[#FAF8F5] border-stone-200/90'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-1.5">
-                  <div>
-                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-800 block">
-                      {phase.houseFromMoon}
-                    </span>
-                    <h4 className="text-[14px] font-vedic font-bold text-stone-950 leading-snug">
-                      {phase.phaseTitle}
-                    </h4>
-                  </div>
-                  {phase.isCurrentPhase && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-700 text-white text-[10px] font-black uppercase tracking-wider shrink-0">
-                      Active Now
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="px-2 py-0.5 rounded bg-white border border-stone-200 font-bold text-stone-900">
-                    Period: {phase.period}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-purple-50 border border-purple-200 font-semibold text-purple-900">
-                    Shani in {phase.transitRasi}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-amber-100/70 border border-amber-200 font-semibold text-amber-950">
-                    {phase.payaMetal}
-                  </span>
-                </div>
-
-                <p className="text-[12px] text-stone-700 leading-snug">
-                  <strong className="text-stone-900">Effects:</strong> {phase.effects}
-                </p>
-
-                <div className="pt-1 border-t border-stone-200/70 text-[12px] text-emerald-950 leading-snug">
-                  <strong className="text-emerald-800">Phase Remedy:</strong> {phase.remediation}
-                </div>
-              </div>
+        <div className="flex items-center gap-2 text-[12.5px]">
+          <label htmlFor="sadesati-rasi-select" className="font-semibold text-stone-700">
+            Moon Sign:
+          </label>
+          <select
+            id="sadesati-rasi-select"
+            value={selectedRasi}
+            onChange={(e) => setSelectedRasi(e.target.value as VedicRasiName)}
+            className="bg-white border border-stone-300 rounded-md px-2.5 py-1 font-semibold text-stone-900 cursor-pointer"
+          >
+            {VEDIC_RASIS.map((rasi) => (
+              <option key={rasi.sanskritName} value={rasi.sanskritName}>
+                {rasi.sanskritName} ({rasi.westernEquivalent})
+              </option>
             ))}
-          </div>
-        </div>
-
-        {/* Overall Sade Sati Effects Across 5 Key Life Domains */}
-        <div className="space-y-1.5 pt-1">
-          <h3 className="text-[13px] font-black uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 text-amber-700" />
-            <span>Overall Sade Sati Effects for {selectedRasiObj.sanskritName} ({selectedRasiObj.westernEquivalent})</span>
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-1.5 text-[12px]">
-            <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-              <strong className="text-amber-900 font-bold uppercase tracking-wider text-[11px] block mb-0.5">
-                1. Career &amp; Authority
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallEffects.career}</p>
-            </div>
-            <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-              <strong className="text-emerald-900 font-bold uppercase tracking-wider text-[11px] block mb-0.5">
-                2. Wealth &amp; Finance
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallEffects.finance}</p>
-            </div>
-            <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-              <strong className="text-rose-900 font-bold uppercase tracking-wider text-[11px] block mb-0.5">
-                3. Health &amp; Vitality
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallEffects.health}</p>
-            </div>
-            <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-              <strong className="text-purple-900 font-bold uppercase tracking-wider text-[11px] block mb-0.5">
-                4. Family &amp; Relations
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallEffects.relationships}</p>
-            </div>
-            <div className="bg-[#FAF8F5] p-2 rounded border border-stone-200/80">
-              <strong className="text-sky-900 font-bold uppercase tracking-wider text-[11px] block mb-0.5">
-                5. Mind &amp; Spirituality
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallEffects.spiritual}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Overall Sade Sati Complete Vedic & Lal Kitab Remediation Protocol */}
-        <div className="space-y-1.5 pt-1">
-          <h3 className="text-[13px] font-black uppercase tracking-wider text-stone-800 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-700" />
-            <span>Overall Sade Sati Remediation &amp; Upayas (Vedic, Puranic &amp; Lal Kitab)</span>
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1.5 text-[12px]">
-            <div className="bg-emerald-50/50 p-2 rounded border border-emerald-200/80">
-              <strong className="text-emerald-950 font-bold block mb-0.5 text-[13px]">
-                Mantra &amp; Stotra Sadhana
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallRemedies.mantra}</p>
-            </div>
-            <div className="bg-amber-50/50 p-2 rounded border border-amber-200/80">
-              <strong className="text-amber-950 font-bold block mb-0.5 text-[13px]">
-                Saturday Dana (Charity)
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallRemedies.charity}</p>
-            </div>
-            <div className="bg-sky-50/50 p-2 rounded border border-sky-200/80">
-              <strong className="text-sky-950 font-bold block mb-0.5 text-[13px]">
-                Behavioral Karma Yoga
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallRemedies.karma}</p>
-            </div>
-            <div className="bg-purple-50/50 p-2 rounded border border-purple-200/80">
-              <strong className="text-purple-950 font-bold block mb-0.5 text-[13px]">
-                Lal Kitab &amp; Chhaya Upay
-              </strong>
-              <p className="text-stone-700 leading-snug">{overallCycle.overallRemedies.lalKitab}</p>
-            </div>
-          </div>
+          </select>
         </div>
       </div>
+
+      {/* Folder-Style 2-Tab Bar */}
+      <div className="flex items-end gap-1.5 border-b border-stone-300 text-[13px]">
+        {[
+          { id: 'overall' as const, title: 'Overall 7.5-Year Cycle' },
+          { id: 'monthly' as const, title: `Month-Wise (${selectedYear})` },
+        ].map((tab) => {
+          const isActive = activeSadeSatiDeck === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveSadeSatiDeck(tab.id)}
+              className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
+                isActive
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+              }`}
+            >
+              {tab.title}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 1. OVERALL SADE SATI CYCLE — CLEAN TABLES */}
+      {activeSadeSatiDeck === 'overall' && (
+        <div className="space-y-4">
+          <p className="text-stone-800 px-1">
+            <strong>{details.status}:</strong> {details.description}
+          </p>
+
+          {/* 3-Phase Timeline Table */}
+          <div className="overflow-x-auto rounded-lg border border-stone-200">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200">
+                <tr>
+                  <th className="px-3 py-2">Phase</th>
+                  <th className="px-3 py-2">Period &amp; Transit</th>
+                  <th className="px-3 py-2">Effects</th>
+                  <th className="px-3 py-2">Remedy</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-stone-800">
+                {overallCycle.phases.map((phase) => (
+                  <tr key={phase.phaseTitle} className={phase.isCurrentPhase ? 'bg-[#FFF1EE]' : ''}>
+                    <td className="px-3 py-2 font-bold whitespace-nowrap">
+                      {phase.phaseTitle}
+                      <div className="text-[11.5px] font-normal text-stone-500">
+                        {phase.houseFromMoon}{phase.isCurrentPhase ? ' · Active Now' : ''}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <div>{phase.period}</div>
+                      <div className="text-[11.5px] text-stone-500">{phase.transitRasi} · {phase.payaMetal}</div>
+                    </td>
+                    <td className="px-3 py-2">{phase.effects}</td>
+                    <td className="px-3 py-2 text-stone-700">{phase.remediation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* 5 Life Domains Effects Table */}
+          <div className="overflow-x-auto rounded-lg border border-stone-200">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200">
+                <tr>
+                  <th className="px-3 py-2 w-48">Life Area</th>
+                  <th className="px-3 py-2">Overall Sade Sati Effect</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-stone-800">
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Career &amp; Authority</td>
+                  <td className="px-3 py-2">{overallCycle.overallEffects.career}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Wealth &amp; Finance</td>
+                  <td className="px-3 py-2">{overallCycle.overallEffects.finance}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Health &amp; Vitality</td>
+                  <td className="px-3 py-2">{overallCycle.overallEffects.health}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Family &amp; Relations</td>
+                  <td className="px-3 py-2">{overallCycle.overallEffects.relationships}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Mind &amp; Spirituality</td>
+                  <td className="px-3 py-2">{overallCycle.overallEffects.spiritual}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Remedies Table */}
+          <div className="overflow-x-auto rounded-lg border border-stone-200">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200">
+                <tr>
+                  <th className="px-3 py-2 w-48">Remedy Type</th>
+                  <th className="px-3 py-2">Recommended Practice</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-stone-800">
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Mantra &amp; Stotra</td>
+                  <td className="px-3 py-2">{overallCycle.overallRemedies.mantra}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Saturday Charity</td>
+                  <td className="px-3 py-2">{overallCycle.overallRemedies.charity}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Karma Yoga</td>
+                  <td className="px-3 py-2">{overallCycle.overallRemedies.karma}</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2 font-semibold">Lal Kitab Upay</td>
+                  <td className="px-3 py-2">{overallCycle.overallRemedies.lalKitab}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
 
-      {/* 2. MONTH-WISE SADE SATI PERIOD, EFFECTS & REMEDIATION (ALL 12 MONTHS) */}
+      {/* 2. MONTH-WISE SADE SATI TABLE */}
       {activeSadeSatiDeck === 'monthly' && (
-      <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-2 border-b border-stone-200">
-          <div>
-            <div className="flex items-center space-x-1.5">
-              <Calendar className="w-4 h-4 text-amber-700" />
-              <h3 className="text-[15px] font-vedic font-bold text-stone-950">
-                Month-Wise Sade Sati Period, Effects &amp; Remediation — {selectedRasiObj.sanskritName} ({selectedRasiObj.westernEquivalent})
-              </h3>
-            </div>
-            <p className="text-[12px] text-stone-600">
-              Monthly breakdown of Saturn’s Nakshatra, motion (Direct / Combust / Retrograde), targeted effects, and monthly remedies
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1 overflow-x-auto scrollbar-none shrink-0">
-            {/* Filter Deck of Cards (Compact 1-Row) */}
-            {[
-              { id: 'all', label: 'All 12 Months' },
-              { id: 'vakri', label: 'Retrograde & Combust' },
-              { id: 'high', label: 'High Vigilance' },
-            ].map((f) => {
-              const isActive = monthFilter === f.id;
-              return (
-                <div
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-end gap-1 text-[12px]">
+              {[
+                { id: 'all', label: 'All 12 Months' },
+                { id: 'vakri', label: 'Retrograde & Combust' },
+                { id: 'high', label: 'High Vigilance' },
+              ].map((f) => (
+                <button
                   key={f.id}
+                  type="button"
                   onClick={() => setMonthFilter(f.id as any)}
-                  className={`rounded px-2 py-0.5 text-[11px] font-vedic font-bold transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'bg-amber-50/95 border-amber-400 ring-1 ring-amber-300 text-amber-950'
-                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
+                  className={`px-3 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors ${
+                    monthFilter === f.id
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
                   }`}
                 >
                   {f.label}
-                </div>
-              );
-            })}
+                </button>
+              ))}
+            </div>
 
-            <div className="h-3.5 w-px bg-stone-200 mx-0.5 shrink-0" />
+            <div className="flex items-center gap-2 text-[12.5px]">
+              <label htmlFor="sadesati-year-select" className="font-semibold text-stone-700">Year:</label>
+              <select
+                id="sadesati-year-select"
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                className="bg-white border border-stone-300 rounded-md px-2.5 py-1 font-semibold text-stone-900 cursor-pointer"
+              >
+                {[2025, 2026, 2027, 2028].map((yr) => (
+                  <option key={yr} value={yr}>{yr}</option>
+                ))}
+              </select>
+            </div>
+          </div>
 
-            {/* Year Deck of Cards (Compact 1-Row) */}
-            {[2025, 2026, 2027, 2028].map((yr) => {
-              const isYrSelected = selectedYear === yr;
-              return (
-                <div
-                  key={yr}
-                  onClick={() => setSelectedYear(yr)}
-                  className={`rounded px-1.5 py-0.5 text-[11px] font-vedic font-bold transition-all cursor-pointer border whitespace-nowrap shrink-0 ${
-                    isYrSelected
-                      ? 'bg-amber-50/95 border-amber-400 ring-1 ring-amber-300 text-amber-950'
-                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  {yr}
-                </div>
-              );
-            })}
+          <div className="overflow-x-auto rounded-lg border border-stone-200">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200">
+                <tr>
+                  <th className="px-3 py-2">Month</th>
+                  <th className="px-3 py-2">Motion &amp; Nakshatra</th>
+                  <th className="px-3 py-2">Career &amp; Finance</th>
+                  <th className="px-3 py-2">Health &amp; Mind</th>
+                  <th className="px-3 py-2">Remedy</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100 text-stone-800">
+                {filteredMonths.map((item) => (
+                  <tr
+                    key={item.monthName}
+                    className={
+                      item.shaniMotion === 'Combust (Asta)'
+                        ? 'bg-rose-50/40'
+                        : item.shaniMotion === 'Retrograde (Vakri)'
+                        ? 'bg-[#FFF5F3]'
+                        : ''
+                    }
+                  >
+                    <td className="px-3 py-2 font-bold whitespace-nowrap">
+                      {item.monthName} {selectedYear}
+                      <div className="text-[11.5px] font-normal text-stone-500">{item.activePhaseLabel}</div>
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="font-semibold">{item.shaniMotion}</div>
+                      <div className="text-[11.5px] text-stone-500">{item.shaniNakshatra}</div>
+                    </td>
+                    <td className="px-3 py-2">{item.careerAndFinanceEffect}</td>
+                    <td className="px-3 py-2">{item.healthAndMindEffect}</td>
+                    <td className="px-3 py-2 text-stone-700">{item.monthlyRemediation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
-
-        {/* 12-Month Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {filteredMonths.map((item) => {
-            const isVakri = item.shaniMotion === 'Retrograde (Vakri)';
-            const isCombust = item.shaniMotion === 'Combust (Asta)';
-
-            return (
-              <div
-                key={item.monthName}
-                className={`rounded-lg border p-2.5 flex flex-col justify-between space-y-2 ${
-                  isVakri
-                    ? 'bg-amber-50/40 border-amber-300/90'
-                    : isCombust
-                    ? 'bg-rose-50/35 border-rose-200/90'
-                    : 'bg-[#FAF8F5] border-stone-200/90'
-                }`}
-              >
-                {/* Top Header: Month, Exact Period & Motion Badge */}
-                <div className="space-y-1">
-                  <div className="flex items-start justify-between gap-1.5">
-                    <div>
-                      <h4 className="text-[15px] font-vedic font-bold text-stone-950 leading-none">
-                        {item.monthName} {selectedYear}
-                      </h4>
-                      <span className="text-[11px] font-bold text-amber-900 block mt-0.5">
-                        Period: {item.periodRange}
-                      </span>
-                    </div>
-
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider border shrink-0 ${
-                        isVakri
-                          ? 'bg-amber-100 text-amber-950 border-amber-300'
-                          : isCombust
-                          ? 'bg-rose-100 text-rose-900 border-rose-300'
-                          : 'bg-emerald-100/80 text-emerald-900 border-emerald-300'
-                      }`}
-                    >
-                      {item.shaniMotion}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                    <span className="px-1.5 py-0.5 rounded bg-white border border-stone-200 text-stone-800 font-semibold">
-                      Nakshatra: {item.shaniNakshatra}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-900 font-semibold">
-                      {item.activePhaseLabel}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Middle: Detailed Monthly Effects */}
-                <div className="space-y-1 text-[12px] border-t border-stone-200/70 pt-1.5">
-                  <p className="text-stone-800 leading-snug">
-                    <strong className="text-stone-950">Career &amp; Finance Effect:</strong>{' '}
-                    {item.careerAndFinanceEffect}
-                  </p>
-                  <p className="text-stone-700 leading-snug">
-                    <strong className="text-stone-950">Health &amp; Mind Effect:</strong>{' '}
-                    {item.healthAndMindEffect}
-                  </p>
-                </div>
-
-                {/* Bottom: Monthly Remediation */}
-                <div className="bg-white/90 rounded border border-emerald-200/80 p-1.5 text-[12px]">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 block">
-                    {item.monthName} Remediation (Upay)
-                  </span>
-                  <p className="text-stone-800 leading-snug font-medium mt-0.5">
-                    {item.monthlyRemediation}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
       )}
     </div>
   );

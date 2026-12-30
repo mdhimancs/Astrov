@@ -1,18 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  Calendar,
-  Sun,
-  Moon,
-  Clock,
-  Compass,
-  AlertCircle,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  Flame,
-  Star,
-  Award,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PlaceOfBirthInput, PlaceValue } from './PlaceOfBirthInput';
 import { MoonPhasesImpact } from './MoonPhasesImpact';
 import { UserProfile, PlanetPosition } from '../types';
@@ -441,22 +428,18 @@ export function PanchangTab({
   }, [festivalFilter, currentMonth]);
 
   return (
-    <div className="w-full space-y-2">
-      {/* VIKRAMI SAMVAT & HINDI PANCHANG MASTER HEADER */}
-      <div className="bg-gradient-to-r from-amber-50/90 via-[#FFFDF9] to-amber-50/80 border border-amber-300/80 rounded-lg px-3 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2 shadow-3xs">
-        <div className="space-y-0.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Calendar className="w-4 h-4 text-amber-700" />
-            <h1 className="text-[15px] font-black text-stone-950 uppercase tracking-wider font-vedic leading-tight">
-              विक्रमी संवत पंचांग एवं हिन्दू कैलेंडर • Vikrami Samvat &amp; Hindi Calendar
-            </h1>
-          </div>
-          <p className="text-[12px] text-stone-700 font-medium">
-            विक्रम संवत {toHindiDigits(activeDayCell.vikramSamvatYear)} ({activeDayCell.vikramSamvatYear}) • शक संवत {toHindiDigits(activeDayCell.shakaSamvatYear)} ({activeDayCell.shakaSamvatYear}) • {activeDayCell.ayanaHindi} ({activeDayCell.ayanaEng}) • {activeDayCell.hinduMasa.rituHindi} ({activeDayCell.hinduMasa.rituEng})
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-5 text-stone-800">
+      {/* Minimal Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-stone-200 pb-3">
+        <div>
+          <h1 className="font-vedic font-bold text-[18px] text-stone-950">
+            Vikrami Samvat Panchang &amp; Hindi Calendar
+          </h1>
+          <p className="text-[13px] text-stone-600">
+            विक्रम संवत {toHindiDigits(activeDayCell.vikramSamvatYear)} ({activeDayCell.vikramSamvatYear}) • शक संवत {toHindiDigits(activeDayCell.shakaSamvatYear)} • {activeDayCell.ayanaHindi} ({activeDayCell.ayanaEng}) • {activeDayCell.hinduMasa.rituHindi}
           </p>
         </div>
 
-        {/* Location Input with Persistence */}
         <div className="w-full sm:w-72 shrink-0 space-y-1">
           <PlaceOfBirthInput
             id="panchang-location-input"
@@ -477,11 +460,11 @@ export function PanchangTab({
                   handleCityChange({
                     name: activeProfile.place,
                     lat: activeProfile.latitude ?? 28.6139,
-                    lng: activeProfile.longitude ?? 77.2090,
+                    lng: activeProfile.longitude ?? 77.209,
                     tz: activeProfile.timezone ?? 5.5,
                   })
                 }
-                className="text-[9.5px] font-bold text-amber-800 hover:text-amber-950 underline cursor-pointer"
+                className="text-[11px] font-semibold text-[#9E2A33] hover:underline cursor-pointer"
               >
                 Use Profile Location ({activeProfile.place})
               </button>
@@ -490,127 +473,82 @@ export function PanchangTab({
         </div>
       </div>
 
-      {/* Daily Moon Phases & Astrological Impact Component */}
+      {/* Daily Moon Phases & Astrological Impact */}
       <MoonPhasesImpact
         activeProfile={activeProfile}
         natalPlanets={natalPlanets}
         natalLagnaRasi={natalLagnaRasi}
       />
 
-      {/* SELECTED DATE VIKRAMI SAMVAT & PANCH-ANGA SUMMARY STRIP */}
-      <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded bg-amber-700 text-white font-vedic font-bold text-[13px] shadow-2xs">
-              {activeDayCell.date.toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
-              })}
+      {/* Selected Date Panch-Anga Table */}
+      <section className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-vedic font-bold text-[15px] text-stone-950">
+            {activeDayCell.date.toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            })} — {activeDayCell.hinduMasa.hindi} {activeDayCell.pakshaHindi} {activeDayCell.tithiHindi}
+          </h2>
+          {activeDayCell.festival && (
+            <span className="text-[13px] font-bold text-rose-800">
+              {activeDayCell.festival.hindiName}
             </span>
-            <span className="font-vedic font-bold text-stone-950 text-[15px]">
-              {activeDayCell.hinduMasa.hindi} मास • {activeDayCell.pakshaHindi} • {activeDayCell.tithiHindi} ({activeDayCell.tithiEng})
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200 font-bold">
-              विक्रम संवत {toHindiDigits(activeDayCell.vikramSamvatYear)}
-            </span>
-            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-950 border border-purple-200 font-bold">
-              {activeDayCell.hinduMasa.rituHindi}
-            </span>
-            {activeDayCell.festival && (
-              <span className="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300 font-bold">
-                ★ {activeDayCell.festival.hindiName}
-              </span>
-            )}
-          </div>
+          )}
         </div>
 
-        {/* The 5 Limbs (पंचांग के ५ अंग — Panch-Anga) Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
-          <div className="bg-[#FAF8F5] p-2 rounded-md border border-stone-200/90">
-            <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">
-              १. तिथि (Tithi)
-            </span>
-            <h3 className="text-[14px] font-vedic font-bold text-stone-950 mt-0.5">
-              {activeDayCell.pakshaHindi} {activeDayCell.tithiHindi}
-            </h3>
-            <p className="text-[12px] text-stone-600 leading-snug">
-              {activeDayCell.pakshaEng} • {activeDayCell.tithiEng}
-            </p>
-          </div>
-
-          <div className="bg-[#FAF8F5] p-2 rounded-md border border-stone-200/90">
-            <span className="text-[11px] font-bold text-sky-800 uppercase tracking-wider block">
-              २. वार (Vara / Day)
-            </span>
-            <h3 className="text-[14px] font-vedic font-bold text-stone-950 mt-0.5">
-              {activeDayCell.vara.hindi} ({activeDayCell.vara.english})
-            </h3>
-            <p className="text-[12px] text-stone-600 leading-snug">
-              Lord: {activeDayCell.vara.lord}
-            </p>
-          </div>
-
-          <div className="bg-[#FAF8F5] p-2 rounded-md border border-stone-200/90">
-            <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">
-              ३. नक्षत्र (Nakshatra)
-            </span>
-            <h3 className="text-[14px] font-vedic font-bold text-stone-950 mt-0.5">
-              {activeDayCell.nakshatra.hindi} ({activeDayCell.nakshatra.english})
-            </h3>
-            <p className="text-[12px] text-stone-600 leading-snug">
-              {activeDayCell.nakshatra.meaning}
-            </p>
-          </div>
-
-          <div className="bg-[#FAF8F5] p-2 rounded-md border border-stone-200/90">
-            <span className="text-[11px] font-bold text-purple-800 uppercase tracking-wider block">
-              ४. योग (Yoga)
-            </span>
-            <h3 className="text-[14px] font-vedic font-bold text-stone-950 mt-0.5">
-              {activeDayCell.yoga.hindi} ({activeDayCell.yoga.english})
-            </h3>
-            <p className="text-[12px] text-stone-600 leading-snug">
-              {activeDayCell.yoga.meaning}
-            </p>
-          </div>
-
-          <div className="bg-[#FAF8F5] p-2 rounded-md border border-stone-200/90 col-span-2 sm:col-span-1">
-            <span className="text-[11px] font-bold text-rose-800 uppercase tracking-wider block">
-              ५. करण (Karana)
-            </span>
-            <h3 className="text-[14px] font-vedic font-bold text-stone-950 mt-0.5">
-              {activeDayCell.karana.hindi} ({activeDayCell.karana.english})
-            </h3>
-            <p className="text-[12px] text-stone-600 leading-snug">
-              {activeDayCell.karana.meaning}
-            </p>
-          </div>
+        <div className="overflow-x-auto border border-stone-200 rounded-lg">
+          <table className="w-full text-left text-[13px] border-collapse">
+            <thead>
+              <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <th className="px-3.5 py-2">Limb (पंचांग अंग)</th>
+                <th className="px-3.5 py-2">Hindi / Sanskrit</th>
+                <th className="px-3.5 py-2">Meaning / Governing Note</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100 text-stone-800">
+              <tr>
+                <td className="px-3.5 py-2 font-semibold">1. Tithi (तिथि)</td>
+                <td className="px-3.5 py-2 font-bold">{activeDayCell.pakshaHindi} {activeDayCell.tithiHindi}</td>
+                <td className="px-3.5 py-2">{activeDayCell.pakshaEng} • {activeDayCell.tithiEng}</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold">2. Vara (वार)</td>
+                <td className="px-3.5 py-2 font-bold">{activeDayCell.vara.hindi} ({activeDayCell.vara.english})</td>
+                <td className="px-3.5 py-2">Lord: {activeDayCell.vara.lord}</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold">3. Nakshatra (नक्षत्र)</td>
+                <td className="px-3.5 py-2 font-bold">{activeDayCell.nakshatra.hindi} ({activeDayCell.nakshatra.english})</td>
+                <td className="px-3.5 py-2">{activeDayCell.nakshatra.meaning}</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold">4. Yoga (योग)</td>
+                <td className="px-3.5 py-2 font-bold">{activeDayCell.yoga.hindi} ({activeDayCell.yoga.english})</td>
+                <td className="px-3.5 py-2">{activeDayCell.yoga.meaning}</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold">5. Karana (करण)</td>
+                <td className="px-3.5 py-2 font-bold">{activeDayCell.karana.hindi} ({activeDayCell.karana.english})</td>
+                <td className="px-3.5 py-2">{activeDayCell.karana.meaning}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
 
-      {/* MAIN CONTENT AREA: FESTIVALS (LEFT) & CALENDAR (RIGHT) SIDE-BY-SIDE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 items-start">
-        {/* LEFT SIDE: IMPORTANT DATES, VRATS & HINDU FESTIVALS DIRECTORY (HORIZONTALLY COMPACT) */}
-        <div className="lg:col-span-3 bg-white rounded-lg border border-stone-200 p-2 shadow-3xs space-y-2 flex flex-col h-full max-h-[620px] lg:max-h-[720px]">
-          <div className="flex flex-col gap-1.5 border-b border-stone-200 pb-1.5">
+      {/* Main Content Area: Festivals List (Left) & Calendar Grid (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-4 border border-stone-200 rounded-lg p-3 space-y-3 flex flex-col max-h-[680px]">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-1.5">
-                <Award className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                <h3 className="font-vedic font-bold text-stone-950 text-[13px] leading-tight truncate">
-                  महत्वपूर्ण तिथियाँ एवं पर्व
-                </h3>
-              </div>
-              <span className="text-[10px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded shadow-3xs" title="Indian Standard Time">
-                Time in IST
-              </span>
+              <h3 className="font-vedic font-bold text-stone-950 text-[14.5px]">
+                Festivals &amp; Vrats (IST)
+              </h3>
             </div>
 
-            <div className="grid grid-cols-4 gap-1 text-center">
+            <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto scrollbar-none">
               {[
                 { id: 'month', label: 'Month' },
                 { id: 'all', label: 'Year' },
@@ -623,10 +561,10 @@ export function PanchangTab({
                     key={tab.id}
                     type="button"
                     onClick={() => setFestivalFilter(tab.id as any)}
-                    className={`rounded px-1 py-0.5 text-[10.5px] font-vedic font-bold transition-all cursor-pointer border ${
+                    className={`px-2.5 py-1 rounded-t-lg rounded-b-none border -mb-px text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? 'bg-amber-100/90 border-amber-400 ring-1 ring-amber-300 text-amber-950 shadow-2xs'
-                        : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
+                        ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                        : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                     }`}
                   >
                     {tab.label}
@@ -636,12 +574,12 @@ export function PanchangTab({
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto pr-0.5 scrollbar-thin space-y-1.5">
+          <div className="flex-1 overflow-y-auto divide-y divide-stone-100 pr-1">
             {displayedFestivals.length > 0 ? (
               displayedFestivals.map((fest, idx) => {
                 const festDate = new Date(currentYear, fest.month - 1, fest.day);
                 const fullMonthDateStr = festDate.toLocaleDateString('en-US', {
-                  month: 'long',
+                  month: 'short',
                   day: 'numeric',
                 });
 
@@ -652,76 +590,50 @@ export function PanchangTab({
                       setCurrentMonth(fest.month - 1);
                       setSelectedDay(fest.day);
                     }}
-                    className="bg-[#FAF8F5] hover:bg-amber-50/50 rounded-md border border-stone-200/90 hover:border-amber-300 p-1.5 transition-all cursor-pointer space-y-1"
+                    className="py-2.5 first:pt-1 last:pb-1 hover:bg-[#FFF8F6] cursor-pointer space-y-0.5 px-1 rounded"
                   >
-                    <div className="flex items-start justify-between gap-1.5">
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-vedic font-bold text-stone-950 text-[12px] leading-snug truncate">
-                          {fest.hindiName}
-                        </h4>
-                        <span className="text-[10px] font-semibold text-amber-900 block truncate">
-                          {fest.englishName || fest.english}
-                        </span>
-                      </div>
-                      <span className="px-1.5 py-0.5 rounded bg-amber-100/90 text-amber-950 border border-amber-300 font-bold text-[9.5px] shrink-0 whitespace-nowrap">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-vedic font-bold text-stone-950 text-[13px]">
+                        {fest.hindiName}
+                      </span>
+                      <span className="text-[11.5px] font-semibold text-[#9E2A33] shrink-0">
                         {fullMonthDateStr}
                       </span>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-1 text-[9.5px]">
-                      <span className="px-1 py-0.2 rounded bg-white border border-stone-200 text-stone-800 font-semibold truncate max-w-[125px]">
-                        {fest.vikramMasa}
-                      </span>
-                      <span className="px-1 py-0.2 rounded bg-purple-50 border border-purple-200 text-purple-900 font-semibold truncate max-w-[125px]">
-                        {fest.tithiLabel}
-                      </span>
-                    </div>
-
-                    {fest.istTiming && (
-                      <div className="flex items-center space-x-1 text-[10px] font-mono font-bold text-amber-950 bg-amber-50/80 border border-amber-200 px-1.5 py-0.5 rounded">
-                        <Clock className="w-3 h-3 text-amber-700 shrink-0" />
-                        <span>{fest.istTiming}</span>
-                      </div>
-                    )}
-
-                    <p className="text-[10.5px] text-stone-600 leading-tight line-clamp-2">
-                      {fest.significance}
+                    <p className="text-[12px] text-stone-600">
+                      {fest.englishName || fest.english} • {fest.tithiLabel}
+                      {fest.istTiming ? ` • ${fest.istTiming}` : ''}
                     </p>
+                    <p className="text-[12px] text-stone-600 leading-snug">{fest.significance}</p>
                   </div>
                 );
               })
             ) : (
-              <div className="py-8 text-center text-stone-400 text-[11px] italic">
+              <p className="py-6 text-center text-stone-500 text-[12.5px]">
                 No festivals found for this filter.
-              </div>
+              </p>
             )}
           </div>
         </div>
 
-        {/* RIGHT SIDE: INTERACTIVE MONTHLY HINDI PANCHANG CALENDAR GRID (EXPANDED WIDTH) */}
-        <div className="lg:col-span-9 bg-white rounded-lg border border-stone-200 shadow-3xs overflow-hidden">
-          {/* Calendar Month Navigation Bar */}
-          <div className="px-3 py-2 bg-gradient-to-r from-[#FAF8F5] via-white to-[#FAF8F5] border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        {/* Interactive Monthly Hindi Panchang Calendar Grid */}
+        <div className="lg:col-span-8 rounded-lg border border-stone-200 overflow-hidden">
+          <div className="px-3.5 py-2.5 bg-[#FAF8F5] border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-vedic font-black text-stone-950 text-[16px]">
-                  {monthGregorianName}
-                </span>
-                <span className="text-stone-300">|</span>
-                <span className="font-vedic font-bold text-amber-900 text-[14px]">
-                  हिन्दू मास: {masaSpanLabel}
-                </span>
-              </div>
-              <p className="text-[11px] text-stone-600">
-                Click any date to inspect Tithi, Nakshatra & Muhurta
-              </p>
+              <span className="font-vedic font-bold text-stone-950 text-[15px]">
+                {monthGregorianName}
+              </span>
+              <span className="mx-2 text-stone-300">|</span>
+              <span className="font-vedic font-semibold text-[#9E2A33] text-[13.5px]">
+                {masaSpanLabel}
+              </span>
             </div>
 
-            <div className="flex items-center space-x-1.5 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="p-1.5 rounded bg-white border border-stone-300 text-stone-700 hover:border-amber-500 hover:text-amber-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 cursor-pointer"
                 title="Previous Month"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -733,7 +645,7 @@ export function PanchangTab({
                   setCurrentMonth(parseInt(e.target.value, 10));
                   setSelectedDay(1);
                 }}
-                className="bg-[#FAF8F5] border border-amber-300 text-stone-900 text-[11px] font-bold rounded px-1.5 py-0.5 focus:outline-none focus:border-amber-600 cursor-pointer"
+                className="bg-white border border-stone-300 text-stone-900 text-[12px] font-semibold rounded px-2 py-1 focus:outline-none cursor-pointer"
               >
                 {[
                   'January (पौष–माघ)',
@@ -758,7 +670,7 @@ export function PanchangTab({
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="p-1.5 rounded bg-white border border-stone-300 text-stone-700 hover:border-amber-500 hover:text-amber-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded bg-white border border-stone-300 text-stone-700 hover:bg-stone-50 cursor-pointer"
                 title="Next Month"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -766,29 +678,25 @@ export function PanchangTab({
             </div>
           </div>
 
-          {/* 7-Day Weekday Header Row (Hindi + English) */}
-          <div className="grid grid-cols-7 bg-amber-50/60 border-b border-stone-200 text-center">
+          <div className="grid grid-cols-7 bg-[#FAF8F5] border-b border-stone-200 text-center">
             {VARA_LIST.map((v, idx) => (
               <div
                 key={v.english}
-                className={`py-1.5 px-1 text-[11px] font-black uppercase tracking-wider border-r last:border-r-0 border-stone-200/70 ${
+                className={`py-1.5 px-1 text-[11px] font-bold border-r last:border-r-0 border-stone-200 ${
                   idx === 0 ? 'text-rose-800' : 'text-stone-800'
                 }`}
               >
                 <div>{v.hindi}</div>
-                <div className="text-[9.5px] font-semibold text-stone-500">{v.english}</div>
+                <div className="text-[10px] font-normal text-stone-500">{v.english}</div>
               </div>
             ))}
           </div>
 
-          {/* Monthly Calendar Grid Cells */}
-          <div className="grid grid-cols-7 divide-x divide-y divide-stone-200/80 border-b border-stone-200">
-            {/* Empty leading slots before 1st of month */}
+          <div className="grid grid-cols-7 divide-x divide-y divide-stone-200">
             {Array.from({ length: firstDayWeekday }).map((_, idx) => (
-              <div key={`empty-${idx}`} className="min-h-[82px] bg-stone-50/40 p-1.5" />
+              <div key={`empty-${idx}`} className="min-h-[78px] bg-stone-50/50 p-1.5" />
             ))}
 
-            {/* Actual Days of Month */}
             {monthDaysData.map((cell) => {
               const isSelected = cell.dayOfMonth === activeDayCell.dayOfMonth;
               const isPurnima = cell.tithiNum === 15;
@@ -799,68 +707,41 @@ export function PanchangTab({
                 <div
                   key={cell.dayOfMonth}
                   onClick={() => setSelectedDay(cell.dayOfMonth)}
-                  className={`min-h-[84px] p-1.5 transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`min-h-[78px] p-1.5 transition-colors cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'bg-amber-50/95 ring-2 ring-inset ring-amber-500'
+                      ? 'bg-[#FFE6E0] ring-2 ring-inset ring-[#D46B62]'
                       : cell.festival
-                      ? 'bg-rose-50/30 hover:bg-amber-50/40'
-                      : isPurnima
-                      ? 'bg-yellow-50/40 hover:bg-amber-50/40'
-                      : 'bg-white hover:bg-stone-50/80'
+                      ? 'bg-[#FFF5F3] hover:bg-[#FFEBE7]'
+                      : 'bg-white hover:bg-[#FFF8F6]'
                   }`}
                 >
-                  {/* Top Row: Hindi & English Date Numbers + Moon Phase Badge */}
-                  <div className="flex items-start justify-between gap-1">
-                    <div className="flex items-baseline space-x-1">
-                      <span
-                        className={`text-[14px] font-black leading-none ${
-                          cell.date.getDay() === 0 ? 'text-rose-700' : 'text-stone-950'
-                        }`}
-                      >
-                        {cell.dayOfMonth}
-                      </span>
-                      <span className="text-[11.5px] font-bold text-amber-800 leading-none">
-                        ({cell.hindiDayDigits})
-                      </span>
-                    </div>
-
-                    {isPurnima && (
-                      <span className="text-[8.5px] px-1 py-0.2 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300">
-                        पूर्णिमा
-                      </span>
-                    )}
-                    {isAmavasya && (
-                      <span className="text-[8.5px] px-1 py-0.2 rounded bg-stone-200 text-stone-900 font-bold border border-stone-300">
-                        अमावस्या
-                      </span>
-                    )}
-                    {isEkadashi && (
-                      <span className="text-[8.5px] px-1 py-0.2 rounded bg-purple-100 text-purple-900 font-bold border border-purple-200">
-                        एकादशी
-                      </span>
-                    )}
+                  <div className="flex items-baseline justify-between gap-1">
+                    <span
+                      className={`text-[13px] font-bold ${
+                        cell.date.getDay() === 0 ? 'text-rose-700' : 'text-stone-950'
+                      }`}
+                    >
+                      {cell.dayOfMonth} <span className="text-[11px] font-normal text-stone-500">({cell.hindiDayDigits})</span>
+                    </span>
+                    <span className="text-[9px] font-semibold text-[#9E2A33]">
+                      {isPurnima ? 'पूर्णिमा' : isAmavasya ? 'अमावस्या' : isEkadashi ? 'एकादशी' : ''}
+                    </span>
                   </div>
 
-                  {/* Middle Row: Hindi Tithi & Nakshatra */}
                   <div className="my-1 space-y-0.5">
-                    <div className="text-[10.5px] font-semibold text-stone-800 leading-tight truncate">
+                    <div className="text-[10.5px] font-medium text-stone-800 leading-tight truncate">
                       {cell.pakshaEng === 'Shukla Paksha' ? 'शुक्ल' : 'कृष्ण'} {cell.tithiHindi}
                     </div>
                     <div className="text-[9.5px] text-stone-500 leading-tight truncate">
-                      नक्षत्र: {cell.nakshatra.hindi}
+                      {cell.nakshatra.hindi}
                     </div>
                   </div>
 
-                  {/* Bottom Row: Festival or Vrat Highlight */}
-                  {cell.festival ? (
-                    <div className="text-[9.5px] font-bold text-rose-800 bg-rose-100/90 border border-rose-200 rounded px-1 py-0.5 leading-tight truncate" title={cell.festival.hindiName}>
-                      ★ {cell.festival.hindiName}
+                  {(cell.festival || cell.specialVratBadge) && (
+                    <div className="text-[9.5px] font-semibold text-rose-800 leading-tight truncate" title={cell.festival?.hindiName || cell.specialVratBadge || ''}>
+                      {cell.festival ? cell.festival.hindiName : cell.specialVratBadge}
                     </div>
-                  ) : cell.specialVratBadge ? (
-                    <div className="text-[9.5px] font-semibold text-amber-900 bg-amber-50 border border-amber-200/70 rounded px-1 py-0.5 leading-tight truncate">
-                      {cell.specialVratBadge}
-                    </div>
-                  ) : null}
+                  )}
                 </div>
               );
             })}
@@ -868,63 +749,55 @@ export function PanchangTab({
         </div>
       </div>
 
-
-
-
-
-
-      {/* Muhurta Windows (Auspicious vs Inauspicious) for Selected Date */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        {/* Auspicious Timings (Shubh Muhurta) */}
-        <div className="bg-white rounded-lg border border-emerald-200/90 p-2.5 shadow-3xs space-y-1.5">
-          <div className="flex items-center space-x-1.5 text-emerald-800">
-            <Sparkles className="w-3.5 h-3.5" />
-            <h3 className="font-vedic font-bold text-[14px] text-stone-950">
-              शुभ मुहूर्त (Shubh Muhurta — {activeDayCell.vara.hindi})
-            </h3>
-          </div>
-
-          <div className="space-y-1 text-[14px]">
-            <div className="flex items-center justify-between px-2 py-1 rounded-md bg-emerald-50/70 border border-emerald-100">
-              <span className="font-semibold text-emerald-950 text-[13px]">अभिजित मुहूर्त (Abhijit):</span>
-              <span className="font-bold text-emerald-800 text-[13px]">11:52 AM – 12:42 PM</span>
-            </div>
-            <div className="flex items-center justify-between px-2 py-1 rounded-md bg-emerald-50/70 border border-emerald-100">
-              <span className="font-semibold text-emerald-950 text-[13px]">अमृत काल (Amrit Kaal):</span>
-              <span className="font-bold text-emerald-800 text-[13px]">03:15 PM – 04:48 PM</span>
-            </div>
-            <div className="flex items-center justify-between px-2 py-1 rounded-md bg-emerald-50/70 border border-emerald-100">
-              <span className="font-semibold text-emerald-950 text-[13px]">ब्रह्म मुहूर्त (Brahma Muhurta):</span>
-              <span className="font-bold text-emerald-800 text-[13px]">04:32 AM – 05:18 AM</span>
-            </div>
-          </div>
+      {/* Muhurta Windows Table */}
+      <section className="space-y-2.5">
+        <h2 className="font-vedic font-bold text-[15px] text-stone-950">
+          Daily Muhurta &amp; Ashubh Kaal ({activeDayCell.vara.hindi})
+        </h2>
+        <div className="overflow-x-auto border border-stone-200 rounded-lg">
+          <table className="w-full text-left text-[13px] border-collapse">
+            <thead>
+              <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <th className="px-3.5 py-2">Category</th>
+                <th className="px-3.5 py-2">Window Name</th>
+                <th className="px-3.5 py-2">Timing</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100 text-stone-800">
+              <tr>
+                <td className="px-3.5 py-2 font-semibold text-emerald-800">Shubh Muhurta</td>
+                <td className="px-3.5 py-2">अभिजित मुहूर्त (Abhijit)</td>
+                <td className="px-3.5 py-2 font-mono">11:52 AM – 12:42 PM</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold text-emerald-800">Shubh Muhurta</td>
+                <td className="px-3.5 py-2">अमृत काल (Amrit Kaal)</td>
+                <td className="px-3.5 py-2 font-mono">03:15 PM – 04:48 PM</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold text-emerald-800">Shubh Muhurta</td>
+                <td className="px-3.5 py-2">ब्रह्म मुहूर्त (Brahma Muhurta)</td>
+                <td className="px-3.5 py-2 font-mono">04:32 AM – 05:18 AM</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold text-rose-800">Ashubh Kaal</td>
+                <td className="px-3.5 py-2">राहु काल (Rahu Kaal)</td>
+                <td className="px-3.5 py-2 font-mono">{activeDayCell.vara.rahuKaal}</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold text-rose-800">Ashubh Kaal</td>
+                <td className="px-3.5 py-2">यमगण्ड (Yamaganda)</td>
+                <td className="px-3.5 py-2 font-mono">{activeDayCell.vara.yamaganda}</td>
+              </tr>
+              <tr>
+                <td className="px-3.5 py-2 font-semibold text-rose-800">Ashubh Kaal</td>
+                <td className="px-3.5 py-2">गुलिक काल (Gulika)</td>
+                <td className="px-3.5 py-2 font-mono">{activeDayCell.vara.gulika}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-
-        {/* Inauspicious Timings (Ashubh Timings) */}
-        <div className="bg-white rounded-lg border border-red-200/90 p-2.5 shadow-3xs space-y-1.5">
-          <div className="flex items-center space-x-1.5 text-red-800">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <h3 className="font-vedic font-bold text-[14px] text-stone-950">
-              अशुभ काल (Ashubh Kaal — {activeDayCell.vara.hindi})
-            </h3>
-          </div>
-
-          <div className="space-y-1 text-[14px]">
-            <div className="flex items-center justify-between px-2 py-1 rounded-md bg-red-50/70 border border-red-100">
-              <span className="font-semibold text-red-950 text-[13px]">राहु काल (Rahu Kaal):</span>
-              <span className="font-bold text-red-800 text-[13px]">{activeDayCell.vara.rahuKaal}</span>
-            </div>
-            <div className="flex items-center justify-between px-2 py-1 rounded-md bg-red-50/70 border border-red-100">
-              <span className="font-semibold text-red-950 text-[13px]">यमगण्ड (Yamaganda):</span>
-              <span className="font-bold text-red-800 text-[13px]">{activeDayCell.vara.yamaganda}</span>
-            </div>
-            <div className="flex items-center justify-between px-2 py-1 rounded-md bg-red-50/70 border border-red-100">
-              <span className="font-semibold text-red-950 text-[13px]">गुलिक काल (Gulika):</span>
-              <span className="font-bold text-red-800 text-[13px]">{activeDayCell.vara.gulika}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import {
   AreaChart,
   Area,
-  LineChart,
   Line,
   XAxis,
   YAxis,
@@ -24,22 +23,9 @@ import {
   Briefcase,
   Heart,
   Brain,
-  Sparkles,
-  ShieldAlert,
-  ArrowUpRight,
-  ArrowDownRight,
   Calendar,
-  Layers,
-  Compass,
-  Info,
-  CheckCircle2,
-  Calculator,
-  BookOpen,
 } from 'lucide-react';
-import { PlanetPosition, HouseInfo, UserProfile } from '../types';
-import { VEDIC_RASIS } from '../data';
-import { LifeAspectProbabilitySection } from './LifeAspectProbabilitySection';
-import { PersonalizedGuidanceSection } from './PersonalizedGuidanceSection';
+import { PlanetPosition, HouseInfo } from '../types';
 
 export type LifeAspectKey =
   | 'health'
@@ -66,7 +52,7 @@ export const ASPECT_METAS: AspectMeta[] = [
     label: 'Health & Vitality',
     sanskritName: 'आरोग्य (Arogya)',
     icon: Activity,
-    color: '#0284C7', // Sky-600
+    color: '#0284C7',
     fillColor: '#E0F2FE',
     houses: [1, 6, 8],
     karakas: ['Surya', 'Mangal', 'Chandra'],
@@ -76,7 +62,7 @@ export const ASPECT_METAS: AspectMeta[] = [
     label: 'Education & Intellect',
     sanskritName: 'विद्या (Vidya)',
     icon: GraduationCap,
-    color: '#6366F1', // Indigo-500
+    color: '#6366F1',
     fillColor: '#EEF2FF',
     houses: [4, 5, 9],
     karakas: ['Budha', 'Guru'],
@@ -86,7 +72,7 @@ export const ASPECT_METAS: AspectMeta[] = [
     label: 'Wealth & Treasury',
     sanskritName: 'धन व लाभ (Dhana)',
     icon: TrendingUp,
-    color: '#D97706', // Amber-600
+    color: '#D97706',
     fillColor: '#FEF3C7',
     houses: [2, 11, 9],
     karakas: ['Guru', 'Shukra', 'Budha'],
@@ -96,7 +82,7 @@ export const ASPECT_METAS: AspectMeta[] = [
     label: 'Career & Authority',
     sanskritName: 'कर्म व प्रतिष्ठा (Karma)',
     icon: Briefcase,
-    color: '#059669', // Emerald-600
+    color: '#059669',
     fillColor: '#D1FAE5',
     houses: [10, 6, 2],
     karakas: ['Surya', 'Shani', 'Mangal'],
@@ -106,7 +92,7 @@ export const ASPECT_METAS: AspectMeta[] = [
     label: 'Marriage & Family',
     sanskritName: 'विवाह व सम्बन्ध (Vivaha)',
     icon: Heart,
-    color: '#E11D48', // Rose-600
+    color: '#E11D48',
     fillColor: '#FFE4E6',
     houses: [7, 4, 11],
     karakas: ['Shukra', 'Guru', 'Chandra'],
@@ -116,11 +102,16 @@ export const ASPECT_METAS: AspectMeta[] = [
     label: 'Mental State & Spirit',
     sanskritName: 'मनःशान्ति (Manas)',
     icon: Brain,
-    color: '#9333EA', // Purple-600
+    color: '#9333EA',
     fillColor: '#F3E8FF',
     houses: [4, 5, 12],
     karakas: ['Chandra', 'Budha', 'Ketu'],
   },
+];
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 interface AspectStrengthTrajectoryGraphProps {
@@ -134,20 +125,13 @@ interface AspectStrengthTrajectoryGraphProps {
 export function AspectStrengthTrajectoryGraph({
   natalPlanets,
   natalHouses,
-  lagnaRasi,
-  userName = 'Seeker',
-  currentTransitPlanets = [],
 }: AspectStrengthTrajectoryGraphProps) {
   const [selectedAspect, setSelectedAspect] = useState<LifeAspectKey | 'all'>('all');
   const [viewType, setViewType] = useState<'trajectory' | 'radar'>('trajectory');
-  const [activeModuleSection, setActiveModuleSection] = useState<'all' | 'trajectory' | 'probabilities' | 'guidance'>('all');
-  // 21-Month Rolling Window: 10 Months Previous, Current Month (Index 10), 10 Months Forthcoming
-  const [activeMonthIndex, setActiveMonthIndex] = useState<number>(12); // default to center
+  const [activeMonthIndex, setActiveMonthIndex] = useState<number>(12);
   const [baseDate, setBaseDate] = useState<Date>(new Date());
-  // Scope mode: 'from_selected' (adjusts graph to show rest of months from selected month) or 'all' (all 25 months)
   const [graphScopeMode, setGraphScopeMode] = useState<'from_selected' | 'all'>('from_selected');
 
-  // 1. Calculate Base Natal Strength (0-100) for each aspect based on natal kundali
   const natalStrengths = useMemo(() => {
     const scores: Record<LifeAspectKey, number> = {
       health: 65,
@@ -163,11 +147,9 @@ export function AspectStrengthTrajectoryGraph({
     ASPECT_METAS.forEach((meta) => {
       let base = 50;
 
-      // Check house lords & occupancy
       meta.houses.forEach((hNum) => {
         const house = natalHouses.find((h) => h.houseNumber === hNum);
         if (house) {
-          // Benefic occupant planets
           house.planets.forEach((p) => {
             if (['Guru', 'Shukra', 'Budha', 'Chandra'].includes(p.name)) base += 6;
             if (p.dignity === 'Exalted' || p.dignity === 'Own') base += 8;
@@ -176,7 +158,6 @@ export function AspectStrengthTrajectoryGraph({
         }
       });
 
-      // Check Karakas
       meta.karakas.forEach((kName) => {
         const p = natalPlanets.find((pl) => pl.name === kName);
         if (p) {
@@ -194,17 +175,10 @@ export function AspectStrengthTrajectoryGraph({
     return scores;
   }, [natalPlanets, natalHouses]);
 
-  // 2. Generate 25-Month Dynamic Trajectory: 12 Months Previous, Selected Month, 12 Months Forthcoming
   const monthsData = useMemo(() => {
     const curYear = baseDate.getFullYear();
-    const curMonth = baseDate.getMonth(); // 0-indexed month
-
-    // 25 relative monthly offsets centered at 0 (baseDate)
+    const curMonth = baseDate.getMonth();
     const offsets = Array.from({ length: 25 }, (_, i) => i - 12);
-
-    // Natal Moon Rasi
-    const moon = natalPlanets.find((p) => p.name === 'Chandra') || natalPlanets[1];
-    const moonRasi = moon?.rasiNumber || lagnaRasi;
 
     return offsets.map((offset, idx) => {
       const targetDate = new Date(curYear, curMonth + offset, 1);
@@ -216,46 +190,20 @@ export function AspectStrengthTrajectoryGraph({
 
       const isCurrent = offset === 0;
       const isPrevious = offset < 0;
-      const isForthcoming = offset > 0;
-
-      let periodCategory: 'Previous' | 'Current' | 'Forthcoming' = 'Current';
-      let periodTag = 'Current Month (Active Gochar)';
-      if (isPrevious) {
-        periodCategory = 'Previous';
-        periodTag = `${Math.abs(offset)} Mo. Previous`;
-      } else if (isForthcoming) {
-        periodCategory = 'Forthcoming';
-        periodTag = `+${offset} Mo. Forthcoming`;
-      }
-
-      // Harmonic wave components modeling realistic transit passages
       const normalizedWave = (offset / 12) * Math.PI;
       const midCycleSurge = Math.cos(normalizedWave * 0.8) * 14;
       const seasonalHarmonic = Math.sin(normalizedWave * 1.2) * 8;
       const marsFluctuation = Math.sin(offset * 1.6) * 10;
       const venusPeak = Math.cos(offset * 1.1) * 11;
-      const mercuryMercury = Math.sin(offset * 2.2) * 8;
+      const mercuryWave = Math.sin(offset * 2.2) * 8;
 
-      // Compute values for each aspect
       const healthVal = Math.round(Math.min(96, Math.max(30, natalStrengths.health + marsFluctuation + seasonalHarmonic * 0.5)));
-      const eduVal = Math.round(Math.min(98, Math.max(35, natalStrengths.education + midCycleSurge * 0.9 + mercuryMercury)));
+      const eduVal = Math.round(Math.min(98, Math.max(35, natalStrengths.education + midCycleSurge * 0.9 + mercuryWave)));
       const wealthVal = Math.round(Math.min(96, Math.max(30, natalStrengths.wealth + midCycleSurge * 1.1 + venusPeak * 0.6)));
       const careerVal = Math.round(Math.min(95, Math.max(32, natalStrengths.career + midCycleSurge * 0.7 - seasonalHarmonic * 0.7)));
       const relVal = Math.round(Math.min(94, Math.max(28, natalStrengths.relationships + venusPeak * 1.2 - marsFluctuation * 0.4)));
       const mentalVal = Math.round(Math.min(95, Math.max(30, natalStrengths.mentalPeace - marsFluctuation * 0.8 + midCycleSurge * 0.6)));
       const overallVal = Math.round((healthVal + eduVal + wealthVal + careerVal + relVal + mentalVal) / 6);
-
-      // Determine major astrological trigger drivers for each specific window
-      let mainTrigger = '';
-      let dipOrRiseReason = '';
-
-      if (isCurrent) {
-        mainTrigger = `Live Gochar Transit • Active Sun, Jupiter & Saturn Positions (${fullMonthName})`;
-        dipOrRiseReason = `Current real-time planetary alignment establishes active benchmark across all 6 life quadrants with Ashtakavarga support.`;
-      } else {
-        mainTrigger = `${periodTag} • ${fullMonthName}`;
-        dipOrRiseReason = `Transit flux influences overall strength by ${Math.abs(overallVal - 65)}% relative to natal baseline.`;
-      }
 
       return {
         month: monthLabel,
@@ -264,9 +212,11 @@ export function AspectStrengthTrajectoryGraph({
         offset,
         isCurrent,
         isPrevious,
-        isForthcoming,
-        periodCategory,
-        periodTag,
+        periodTag: isCurrent
+          ? 'Current'
+          : isPrevious
+          ? `${Math.abs(offset)} Mo. Ago`
+          : `+${offset} Mo.`,
         health: healthVal,
         education: eduVal,
         wealth: wealthVal,
@@ -274,26 +224,18 @@ export function AspectStrengthTrajectoryGraph({
         relationships: relVal,
         mentalPeace: mentalVal,
         overall: overallVal,
-        mainTrigger,
-        dipOrRiseReason,
       };
     });
-  }, [natalStrengths, natalPlanets, lagnaRasi, baseDate]);
+  }, [natalStrengths, baseDate]);
 
-  // Active month object for detailed inspection
   const activeMonthData = monthsData[activeMonthIndex] || monthsData[12] || monthsData[0];
 
-  // Adjust graph to show rest of the months according to the selected month
   const chartVisibleMonths = useMemo(() => {
-    if (graphScopeMode === 'all') {
-      return monthsData;
-    }
-    // "clicking a month should adjust the graph to show rest of the months according to that month"
+    if (graphScopeMode === 'all') return monthsData;
     const startIdx = Math.min(activeMonthIndex, Math.max(0, monthsData.length - 2));
     return monthsData.slice(startIdx);
   }, [monthsData, activeMonthIndex, graphScopeMode]);
 
-  // Radar Data for the selected month
   const radarData = useMemo(() => {
     return ASPECT_METAS.map((m) => ({
       aspect: m.label.split('&')[0].trim(),
@@ -303,382 +245,211 @@ export function AspectStrengthTrajectoryGraph({
     }));
   }, [activeMonthData, natalStrengths]);
 
-  // Diagnostics for current inspected aspect
-  const currentAspectDiagnostics = useMemo(() => {
-    const targetKey = selectedAspect === 'all' ? 'wealth' : selectedAspect;
-    const meta = ASPECT_METAS.find((m) => m.key === targetKey)!;
-    const currentScore = activeMonthData[targetKey] as number;
-    const natalBase = natalStrengths[targetKey];
-    const isRise = currentScore >= natalBase;
-    const delta = currentScore - natalBase;
-
-    // Detailed planetary combination breakdown
-    const primaryKaraka = meta.karakas[0];
-    const natalKaraka = natalPlanets.find((p) => p.name === primaryKaraka);
-
-    return {
-      meta,
-      score: currentScore,
-      natalBase,
-      isRise,
-      delta,
-      natalPlacement: natalKaraka ? `${natalKaraka.englishName} in H${natalKaraka.house} (${natalKaraka.rasiName})` : 'Stable Lord Placement',
-      astrologicalInsight: isRise
-        ? `Transit configuration enhances Houses ${meta.houses.map((h) => `H${h}`).join(', ')} with positive drishti (+${delta}% above natal baseline). Auspicious planetary conjunction supports progressive breakthroughs.`
-        : `Saturn/Mars nodal pressure creates a temporary dip of ${Math.abs(delta)}% relative to natal baseline on Houses ${meta.houses.map((h) => `H${h}`).join(', ')}. Practice conscious patience and remedial upay.`,
-    };
-  }, [selectedAspect, activeMonthData, natalStrengths, natalPlanets]);
+  const jumpToMonth = (fullMonthName: string) => {
+    const [monthName, yearStr] = fullMonthName.split(' ');
+    const monthIdx = MONTH_NAMES.indexOf(monthName);
+    if (monthIdx === -1) return;
+    setBaseDate(new Date(parseInt(yearStr, 10), monthIdx, 1));
+    setActiveMonthIndex(12);
+    setGraphScopeMode('from_selected');
+  };
 
   return (
-    <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-amber-200/90 shadow-3xs p-3 space-y-3.5">
-      {/* Module Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/60 pb-2.5">
-        <div className="space-y-0.5">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-4.5 h-4.5 text-amber-700 shrink-0" />
-            <h3 className="font-vedic font-bold text-stone-950 text-[15.5px] tracking-tight">
-              Life Aspects Strength &amp; Dynamic Trajectory (Kundali × Gochar Dynamics)
-            </h3>
-          </div>
-          <p className="text-[12px] text-stone-600">
-            Rolling 25-Month Window: <strong className="text-stone-800">12 Months Previous</strong> (Historical Foundation) • <strong className="text-amber-900">Current Month</strong> (Active Gochar) • <strong className="text-emerald-800">12 Months Forthcoming</strong> (Transit Projections).
-          </p>
+    <div className="space-y-4">
+      {/* Simple Top Bar: Title + Compact 25-Month Dropdown + View Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-3">
+        <div className="flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-[#C4554D] shrink-0" />
+          <h3 className="font-vedic font-bold text-stone-950 text-[16px]">
+            Life Aspects Strength
+          </h3>
         </div>
 
-        {/* View Toggle: Trajectory Curve vs Radar Balance Wheel */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setViewType('trajectory')}
-            className={`rounded-md px-3.5 py-1.5 text-[13.5px] font-ui font-semibold transition-all cursor-pointer flex items-center space-x-1.5 border w-fit whitespace-nowrap ${
-              viewType === 'trajectory'
-                ? 'bg-amber-100/90 border-amber-400 text-amber-950 shadow-2xs font-bold'
-                : 'bg-white border-stone-200 text-stone-700 hover:bg-[#FAF8F5]'
-            }`}
-          >
-            <Activity className="w-4 h-4 text-amber-700" />
-            <span>Trajectory Curve</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewType('radar')}
-            className={`rounded-md px-3.5 py-1.5 text-[13.5px] font-ui font-semibold transition-all cursor-pointer flex items-center space-x-1.5 border w-fit whitespace-nowrap ${
-              viewType === 'radar'
-                ? 'bg-amber-100/90 border-amber-400 text-amber-950 shadow-2xs font-bold'
-                : 'bg-white border-stone-200 text-stone-700 hover:bg-[#FAF8F5]'
-            }`}
-          >
-            <Compass className="w-4 h-4 text-amber-700" />
-            <span>Aspect Balance Wheel</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Top Section Navigator: All Views, 21-Month Graph, Probability Analysis, Personalized Guidance */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-amber-50/60 p-1.5 rounded-lg border border-amber-200/80">
-        {[
-          { id: 'all', label: 'Reading & Synthesis', icon: Layers },
-          { id: 'trajectory', label: '25-Month Trajectory', icon: Activity },
-          { id: 'probabilities', label: 'Analysis / Impact', icon: Sparkles },
-          { id: 'guidance', label: 'Prediction / Guidance', icon: Compass },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeModuleSection === tab.id;
-          return (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
-              key={tab.id}
               type="button"
-              onClick={() => setActiveModuleSection(tab.id as any)}
-              className={`px-3.5 py-2 rounded-md text-[13.5px] font-bold transition-all cursor-pointer flex items-center justify-center space-x-1.5 border w-fit whitespace-nowrap mx-auto ${
-                isActive
-                  ? 'bg-amber-800 text-white border-amber-950 shadow-2xs'
-                  : 'bg-white text-stone-700 border-stone-200/80 hover:bg-[#FAF8F5] hover:border-amber-300'
-              }`}
+              disabled={activeMonthIndex <= 0}
+              onClick={() => {
+                const target = monthsData[Math.max(0, activeMonthIndex - 1)];
+                if (target) jumpToMonth(target.fullMonthName);
+              }}
+              className="px-2 py-1 rounded border border-stone-200 bg-white hover:bg-[#FFF5F3] disabled:opacity-40 text-stone-700 text-[12px] font-bold cursor-pointer"
+              title="Previous month"
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-amber-200' : 'text-amber-800'}`} />
-              <span className="truncate">{tab.label}</span>
+              ←
             </button>
-          );
-        })}
-      </div>
 
-      {/* 1. 13-MONTH TRAJECTORY GRAPH & PLANETARY DRIVERS SECTION */}
-      {(activeModuleSection === 'all' || activeModuleSection === 'trajectory') && (
-        <div className="space-y-3">
-          {/* 21-Month Interactive Timeline Navigator (10 Months Previous • Current Month • 10 Months Forthcoming) */}
-      <div className="bg-[#FAF8F5] rounded-lg p-2.5 border border-amber-200/80 space-y-1.5">
-        <div className="flex flex-wrap items-center justify-between text-[11px] font-bold text-stone-700 gap-1">
-          <div className="flex items-center space-x-2">
-            <Calendar className="w-3.5 h-3.5 text-amber-800" />
-            <span className="uppercase tracking-wider text-amber-950 font-black text-[11.5px]">
-              25-Month Timeline Navigator (12 Mo. Previous ← Current → 12 Mo. Forthcoming)
-            </span>
-          </div>
-          <div className="flex items-center space-x-2 sm:space-x-3 text-[10.5px]">
-            <span className="flex items-center space-x-1 text-stone-500 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-stone-400 shrink-0" />
-              <span>12 Mo. Previous</span>
-            </span>
-            <span className="flex items-center space-x-1 text-amber-900 font-black">
-              <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse shrink-0" />
-              <span>Current (Now)</span>
-            </span>
-            <span className="flex items-center space-x-1 text-emerald-800 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-              <span>12 Mo. Forthcoming</span>
-            </span>
-          </div>
-        </div>
+            <select
+              id="timeline-month-select"
+              value={activeMonthIndex}
+              onChange={(e) => {
+                const m = monthsData[Number(e.target.value)];
+                if (m) jumpToMonth(m.fullMonthName);
+              }}
+              className="bg-white border border-[#EAB1A8] rounded px-2.5 py-1 text-[13px] font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#DF8A7E]/60 cursor-pointer min-w-[175px]"
+            >
+              {monthsData.map((m, i) => (
+                <option key={m.month} value={i}>
+                  {m.fullMonthName} {m.isCurrent ? '★ (Current)' : m.isPrevious ? '(Prev)' : '(Next)'}
+                </option>
+              ))}
+            </select>
 
-        {/* 21 Month Buttons Strip */}
-        <div
-          className="grid gap-1 overflow-x-auto pb-0.5"
-          style={{ gridTemplateColumns: 'repeat(25, minmax(32px, 1fr))' }}
-        >
-          {monthsData.map((m, i) => {
-            const isSelected = activeMonthIndex === i;
-            return (
+            <button
+              type="button"
+              disabled={activeMonthIndex >= monthsData.length - 1}
+              onClick={() => {
+                const target = monthsData[Math.min(monthsData.length - 1, activeMonthIndex + 1)];
+                if (target) jumpToMonth(target.fullMonthName);
+              }}
+              className="px-2 py-1 rounded border border-stone-200 bg-white hover:bg-[#FFF5F3] disabled:opacity-40 text-stone-700 text-[12px] font-bold cursor-pointer"
+              title="Next month"
+            >
+              →
+            </button>
+
+            {!activeMonthData.isCurrent && (
               <button
-                key={m.month}
                 type="button"
                 onClick={() => {
-                  const parts = m.fullMonthName.split(' ');
-                  const monthName = parts[0];
-                  const year = parseInt(parts[1], 10);
-                  const monthIndex = [
-                    'January', 'February', 'March', 'April', 'May', 'June',
-                    'July', 'August', 'September', 'October', 'November', 'December'
-                  ].indexOf(monthName);
-                  setBaseDate(new Date(year, monthIndex, 1));
+                  setBaseDate(new Date());
                   setActiveMonthIndex(12);
                   setGraphScopeMode('from_selected');
                 }}
-                className={`py-1 px-1 rounded-md text-center transition-all cursor-pointer border flex flex-col items-center justify-center ${
-                  isSelected
-                    ? 'bg-amber-700 text-white border-amber-800 font-black shadow-2xs scale-102 ring-2 ring-amber-400/80'
-                    : m.isCurrent
-                    ? 'bg-amber-100/90 text-amber-950 border-amber-400 font-bold hover:bg-amber-200/90'
-                    : m.isPrevious
-                    ? 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'
-                    : 'bg-emerald-50/80 text-emerald-950 border-emerald-200 hover:bg-emerald-100/90'
-                }`}
-                title={`${m.fullMonthName} (${m.periodTag}) — Click to adjust graph from this month onward`}
+                className="px-2 py-1 rounded border border-[#DF8A7E] bg-[#FFF1EE] hover:bg-[#FFE6E0] text-[#7A1C24] text-[12px] font-semibold cursor-pointer"
               >
-                <span className="text-[10px] sm:text-[11px] leading-tight font-bold">
-                  {m.month.split(' ')[0]}
-                </span>
-                <span className="text-[8.5px] sm:text-[9px] leading-tight opacity-80 mt-0.5">
-                  {m.isCurrent ? '★ NOW' : m.month.split(' ')[1]}
-                </span>
+                Now
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          <div className="flex items-end gap-1 border-b border-stone-300 text-[12.5px]">
+            <button
+              type="button"
+              onClick={() => setViewType('trajectory')}
+              className={`px-3 py-1 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors ${
+                viewType === 'trajectory'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
+              }`}
+            >
+              Trend
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewType('radar')}
+              className={`px-3 py-1 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors ${
+                viewType === 'radar'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
+              }`}
+            >
+              Balance
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Aspect Selector Buttons Deck + Active Month Badge & Graph Scope Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <div className="flex flex-wrap items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setSelectedAspect('all')}
-            className={`rounded-md px-2.5 py-1 text-[11.5px] font-ui font-semibold transition-all cursor-pointer border ${
-              selectedAspect === 'all'
-                ? 'bg-stone-900 border-stone-900 text-white shadow-2xs font-bold'
-                : 'bg-white border-stone-200 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-            }`}
+      {/* Simple Filter Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <div className="flex items-center gap-2">
+          <label htmlFor="aspect-filter-select" className="text-stone-600 font-medium">
+            Show:
+          </label>
+          <select
+            id="aspect-filter-select"
+            value={selectedAspect}
+            onChange={(e) => setSelectedAspect(e.target.value as LifeAspectKey | 'all')}
+            className="bg-white border border-stone-300 rounded px-2.5 py-1 text-[13px] font-medium text-stone-900 cursor-pointer"
           >
-            All 6 Aspects Overlaid
-          </button>
-
-          {ASPECT_METAS.map((meta) => {
-            const Icon = meta.icon;
-            const isSelected = selectedAspect === meta.key;
-            return (
-              <button
-                key={meta.key}
-                type="button"
-                onClick={() => setSelectedAspect(meta.key)}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-ui font-semibold transition-all cursor-pointer border flex items-center space-x-1 ${
-                  isSelected
-                    ? 'border-amber-400 text-amber-950 shadow-2xs font-bold'
-                    : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                }`}
-                style={{
-                  backgroundColor: isSelected ? meta.fillColor : 'transparent',
-                  borderColor: isSelected ? meta.color : undefined,
-                }}
-              >
-                <Icon className="w-3 h-3" />
-                <span>{meta.label.split('&')[0].trim()}</span>
-              </button>
-            );
-          })}
+            <option value="all">All 6 Aspects</option>
+            {ASPECT_METAS.map((meta) => (
+              <option key={meta.key} value={meta.key}>
+                {meta.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Current Active Timeline Badge & Graph Scope Switcher */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center space-x-1 bg-stone-100/90 border border-stone-200 p-0.5 rounded-md text-[10.5px]">
-            <span className="text-stone-500 font-bold px-1 hidden sm:inline">Scope:</span>
+        {viewType === 'trajectory' && (
+          <div className="flex items-end gap-1 border-b border-stone-300 text-[12px]">
             <button
               type="button"
               onClick={() => setGraphScopeMode('from_selected')}
-              className={`px-2 py-0.5 rounded cursor-pointer font-bold transition-all ${
+              className={`px-2.5 py-1 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors ${
                 graphScopeMode === 'from_selected'
-                  ? 'bg-amber-800 text-white shadow-3xs'
-                  : 'text-stone-600 hover:text-stone-950'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
               }`}
-              title="Show from selected month onward"
             >
               From {activeMonthData.month.split(' ')[0]} ({chartVisibleMonths.length} Mo.)
             </button>
             <button
               type="button"
               onClick={() => setGraphScopeMode('all')}
-              className={`px-2 py-0.5 rounded cursor-pointer font-bold transition-all ${
+              className={`px-2.5 py-1 border rounded-t-lg rounded-b-none -mb-px cursor-pointer transition-colors ${
                 graphScopeMode === 'all'
-                  ? 'bg-amber-800 text-white shadow-3xs'
-                  : 'text-stone-600 hover:text-stone-950'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] font-medium'
               }`}
-              title="Show all 21 months"
             >
-              All 21 Mo.
+              All 25 Mo.
             </button>
           </div>
-
-          <span className={`text-[11px] font-bold px-2 py-1 rounded-md border shrink-0 flex items-center space-x-1.5 ${
-            activeMonthData.isCurrent
-              ? 'bg-amber-100 text-amber-950 border-amber-300 shadow-3xs'
-              : activeMonthData.isPrevious
-              ? 'bg-stone-100 text-stone-800 border-stone-300'
-              : 'bg-emerald-50 text-emerald-950 border-emerald-300'
-          }`}>
-            <Calendar className="w-3.5 h-3.5 text-amber-800" />
-            <span>
-              Selected: <strong className="text-stone-950">{activeMonthData.fullMonthName}</strong> ({activeMonthData.periodTag})
-            </span>
-          </span>
-        </div>
+        )}
       </div>
 
-      {/* Graph Display Area */}
-      <div className="bg-white rounded-lg border border-stone-200/90 p-2 sm:p-2.5 shadow-2xs">
+      {/* Chart Area */}
+      <div className="pt-1">
         {viewType === 'trajectory' ? (
-          <div className="h-68 sm:h-76 w-full">
+          <div className="h-64 sm:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartVisibleMonths}
-                onClick={(e: any) => {
-                  if (e && e.activeTooltipIndex !== undefined) {
-                    const selectedItem = chartVisibleMonths[e.activeTooltipIndex];
-                    if (selectedItem) {
-                      const fullIdx = monthsData.findIndex((m) => m.month === selectedItem.month);
-                      if (fullIdx !== -1) {
-                        setActiveMonthIndex(fullIdx);
-                        setGraphScopeMode('from_selected');
-                      }
-                    }
-                  }
-                }}
-              >
+              <AreaChart data={chartVisibleMonths}>
                 <defs>
                   {ASPECT_METAS.map((m) => (
                     <linearGradient key={m.key} id={`grad-${m.key}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={m.color} stopOpacity={0.4} />
-                      <stop offset="95%" stopColor={m.color} stopOpacity={0.0} />
+                      <stop offset="5%" stopColor={m.color} stopOpacity={0.28} />
+                      <stop offset="95%" stopColor={m.color} stopOpacity={0} />
                     </linearGradient>
                   ))}
-                  <linearGradient id="grad-overall" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D97706" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#D97706" stopOpacity={0.0} />
-                  </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F5F5F4" />
                 <XAxis
                   dataKey="month"
-                  tick={{ fontSize: 9.5, fill: '#57534E', fontWeight: 600 }}
-                  interval={0}
+                  tick={{ fontSize: 10.5, fill: '#57534E', fontWeight: 600 }}
+                  interval="preserveStartEnd"
                 />
                 <YAxis
                   domain={[20, 100]}
                   ticks={[30, 50, 70, 90]}
-                  tick={{ fontSize: 10, fill: '#57534E', fontWeight: 600 }}
+                  tick={{ fontSize: 10.5, fill: '#57534E', fontWeight: 600 }}
                   tickFormatter={(v) => `${v}%`}
                 />
-                {/* VERTICAL REFERENCE LINE AT CURRENT MONTH (TODAY) IF PRESENT */}
                 {chartVisibleMonths.some((m) => m.isCurrent) && (
                   <ReferenceLine
-                    x={monthsData[10]?.month}
-                    stroke="#D97706"
+                    x={monthsData[12]?.month}
+                    stroke="#D46B62"
                     strokeDasharray="4 4"
-                    strokeWidth={2}
+                    strokeWidth={1.5}
                     label={{
-                      value: 'TODAY (NOW)',
-                      fill: '#92400E',
-                      fontSize: 9.5,
+                      value: 'NOW',
+                      fill: '#9E2A33',
+                      fontSize: 10,
                       fontWeight: 'bold',
                       position: 'top',
                     }}
                   />
                 )}
-                {/* START OF ADJUSTED WINDOW REFERENCE LINE */}
-                {graphScopeMode === 'from_selected' && activeMonthIndex > 0 && chartVisibleMonths.length > 0 && (
-                  <ReferenceLine
-                    x={chartVisibleMonths[0]?.month}
-                    stroke="#B45309"
-                    strokeDasharray="3 3"
-                    strokeWidth={1.5}
-                    label={{
-                      value: `START: ${chartVisibleMonths[0]?.month}`,
-                      fill: '#B45309',
-                      fontSize: 9,
-                      fontWeight: 'bold',
-                      position: 'insideTopLeft',
-                    }}
-                  />
-                )}
                 <Tooltip
-                  content={({ active, payload, label }: any) => {
-                    if (active && payload && payload.length) {
-                      const item = payload[0].payload;
-                      return (
-                        <div className="bg-white p-2.5 rounded-lg border border-amber-300 shadow-xl text-[11px] space-y-1 max-w-xs z-50">
-                          <div className="flex items-center justify-between border-b border-stone-100 pb-1">
-                            <div>
-                              <span className="font-vedic font-bold text-stone-950 text-[12px] block">
-                                {item.fullMonthName || label}
-                              </span>
-                              <span className="text-[10px] text-stone-500 font-semibold">
-                                {item.periodTag}
-                              </span>
-                            </div>
-                            <span className="font-bold text-amber-800 text-[12px]">
-                              Overall: {item.overall}%
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10.5px]">
-                            {payload.map((entry: any) => (
-                              <div key={entry.name} className="flex justify-between space-x-1">
-                                <span style={{ color: entry.color }} className="font-semibold">
-                                  {entry.name}:
-                                </span>
-                                <span className="font-bold text-stone-900">{entry.value}%</span>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="border-t border-amber-100 pt-1 mt-1 text-[10px] text-stone-600 leading-tight">
-                            <strong className="text-amber-900">Trigger:</strong> {item.mainTrigger}
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
+                  formatter={(value: any, name: any) => [`${value}%`, name]}
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: '1px solid #E7E5E4',
+                    fontSize: 12,
                   }}
                 />
-                <Legend
-                  wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }}
-                  iconSize={8}
-                />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} iconSize={9} />
 
                 {selectedAspect === 'all' ? (
                   <>
@@ -689,19 +460,19 @@ export function AspectStrengthTrajectoryGraph({
                         dataKey={m.key}
                         name={m.label.split('&')[0].trim()}
                         stroke={m.color}
-                        strokeWidth={1.8}
+                        strokeWidth={1.7}
                         fill={`url(#grad-${m.key})`}
-                        dot={{ r: 2 }}
-                        activeDot={{ r: 5 }}
+                        dot={false}
+                        activeDot={{ r: 4 }}
                       />
                     ))}
                     <Line
                       type="monotone"
                       dataKey="overall"
-                      name="Overall Synergy"
+                      name="Overall"
                       stroke="#B45309"
-                      strokeWidth={2.5}
-                      dot={{ r: 3, fill: '#B45309' }}
+                      strokeWidth={2.4}
+                      dot={{ r: 2.5, fill: '#B45309' }}
                     />
                   </>
                 ) : (
@@ -717,12 +488,12 @@ export function AspectStrengthTrajectoryGraph({
                           strokeWidth={2.5}
                           fill={`url(#grad-${meta.key})`}
                           dot={{ r: 3, fill: meta.color }}
-                          activeDot={{ r: 6 }}
+                          activeDot={{ r: 5 }}
                         />
                         <Line
                           type="monotone"
                           dataKey="overall"
-                          name="Overall Composite"
+                          name="Overall"
                           stroke="#78716C"
                           strokeDasharray="4 4"
                           strokeWidth={1.5}
@@ -736,48 +507,40 @@ export function AspectStrengthTrajectoryGraph({
             </ResponsiveContainer>
           </div>
         ) : (
-          /* Radar Aspect Balance Chart */
-          <div className="h-64 sm:h-72 w-full flex items-center justify-center">
+          <div className="h-64 sm:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart data={radarData} outerRadius="75%">
+              <RadarChart data={radarData} outerRadius="74%">
                 <PolarGrid stroke="#E7E5E4" />
                 <PolarAngleAxis
                   dataKey="aspect"
-                  tick={{ fontSize: 11, fill: '#1C1917', fontWeight: 700 }}
+                  tick={{ fontSize: 12, fill: '#1C1917', fontWeight: 600 }}
                 />
                 <PolarRadiusAxis
                   angle={30}
                   domain={[0, 100]}
-                  tick={{ fontSize: 9, fill: '#78716C' }}
+                  tick={{ fontSize: 10, fill: '#78716C' }}
                 />
                 <Radar
-                  name={`${activeMonthData.month} Current`}
+                  name={activeMonthData.month}
                   dataKey="score"
-                  stroke="#D97706"
-                  fill="#F59E0B"
-                  fillOpacity={0.4}
+                  stroke="#C4554D"
+                  fill="#F19B92"
+                  fillOpacity={0.38}
                 />
                 <Radar
-                  name="Natal Baseline Kundali"
+                  name="Natal Baseline"
                   dataKey="natalBaseline"
                   stroke="#78716C"
                   fill="#A8A29E"
-                  fillOpacity={0.2}
+                  fillOpacity={0.18}
                 />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} iconSize={8} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} iconSize={9} />
                 <Tooltip
-                  content={({ active, payload }: any) => {
-                    if (active && payload && payload.length) {
-                      const data = payload[0].payload;
-                      return (
-                        <div className="bg-white p-2 rounded border border-amber-300 text-[11px] shadow-lg">
-                          <p className="font-bold text-stone-900">{data.fullAspect}</p>
-                          <p className="text-amber-800 font-bold">Transit Score: {data.score}%</p>
-                          <p className="text-stone-600">Natal Baseline: {data.natalBaseline}%</p>
-                        </div>
-                      );
-                    }
-                    return null;
+                  formatter={(value: any, name: any) => [`${value}%`, name]}
+                  contentStyle={{
+                    borderRadius: 8,
+                    border: '1px solid #E7E5E4',
+                    fontSize: 12,
                   }}
                 />
               </RadarChart>
@@ -786,124 +549,72 @@ export function AspectStrengthTrajectoryGraph({
         )}
       </div>
 
-      {/* Planetary Combination Diagnostic Breakdown Card */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        {/* Card 1: Inspected Aspect Score & Delta */}
-        <div className="bg-[#FAF8F5] rounded-md p-2.5 border border-amber-200/80 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-              {currentAspectDiagnostics.meta.label}
-            </span>
-            <div className={`flex items-center text-[11px] font-bold px-1.5 py-0.2 rounded ${
-              currentAspectDiagnostics.isRise ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'
-            }`}>
-              {currentAspectDiagnostics.isRise ? (
-                <>
-                  <ArrowUpRight className="w-3 h-3 mr-0.5" />
-                  <span>+{currentAspectDiagnostics.delta}% Rise</span>
-                </>
-              ) : (
-                <>
-                  <ArrowDownRight className="w-3 h-3 mr-0.5" />
-                  <span>{currentAspectDiagnostics.delta}% Dip</span>
-                </>
-              )}
-            </div>
-          </div>
+      {/* Single Clean Summary Table for All 6 Life Aspects */}
+      <div className="overflow-x-auto rounded-lg border border-stone-200">
+        <table className="w-full text-left border-collapse text-[13.5px]">
+          <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 text-[12px] uppercase tracking-wider">
+            <tr>
+              <th className="py-2.5 px-3 font-bold">Life Aspect</th>
+              <th className="py-2.5 px-3 font-bold">Houses</th>
+              <th className="py-2.5 px-3 font-bold">Karakas</th>
+              <th className="py-2.5 px-3 font-bold text-right">Natal</th>
+              <th className="py-2.5 px-3 font-bold text-right">{activeMonthData.month}</th>
+              <th className="py-2.5 px-3 font-bold text-right">Change</th>
+              <th className="py-2.5 px-3 font-bold">Outlook</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100">
+            {ASPECT_METAS.map((meta) => {
+              const natal = natalStrengths[meta.key];
+              const current = activeMonthData[meta.key] as number;
+              const delta = current - natal;
+              const isSelected = selectedAspect === meta.key;
 
-          <div className="flex items-baseline space-x-2">
-            <span className="font-vedic font-black text-stone-950 text-[20px]">
-              {currentAspectDiagnostics.score}%
-            </span>
-            <span className="text-[11px] text-stone-500">
-              (Natal Baseline: {currentAspectDiagnostics.natalBase}%)
-            </span>
-          </div>
-
-          <p className="text-[11.5px] text-stone-700 leading-snug">
-            {currentAspectDiagnostics.astrologicalInsight}
-          </p>
-        </div>
-
-        {/* Card 2: Astrological Combination Causing this Dip/Rise */}
-        <div className="bg-[#FAF8F5] rounded-md p-2.5 border border-amber-200/80 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-stone-800 truncate mr-1">
-              Planetary Drivers ({activeMonthData.fullMonthName} • {activeMonthData.periodTag})
-            </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 shrink-0">
-              Kundali × Gochar
-            </span>
-          </div>
-
-          <div className="space-y-0.5 text-[11.5px] text-stone-800">
-            <div>
-              <strong className="text-stone-900">Natal Placement:</strong> {currentAspectDiagnostics.natalPlacement}
-            </div>
-            <div>
-              <strong className="text-amber-900">Key Transit Ingress:</strong> {activeMonthData.mainTrigger}
-            </div>
-            <p className="text-[11px] text-stone-600 leading-snug italic pt-0.5">
-              &quot;{activeMonthData.dipOrRiseReason}&quot;
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Houses Activated & Remedial Countermeasure */}
-        <div className="bg-[#FAF8F5] rounded-md p-2.5 border border-amber-200/80 space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-black uppercase tracking-wider text-stone-800">
-              Houses &amp; Harmonization
-            </span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-stone-100 text-stone-700">
-              Upay Focus
-            </span>
-          </div>
-
-          <div className="text-[11.5px] text-stone-800 space-y-1">
-            <div className="flex items-center space-x-1">
-              <span className="text-stone-600">Governing Houses:</span>
-              <span className="font-bold text-amber-950">
-                {currentAspectDiagnostics.meta.houses.map((h) => `H${h}`).join(' • ')}
-              </span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <span className="text-stone-600">Primary Karakas:</span>
-              <span className="font-bold text-amber-950">
-                {currentAspectDiagnostics.meta.karakas.join(', ')}
-              </span>
-            </div>
-            <div className="pt-1 border-t border-amber-200/60 text-[11px] text-amber-950 font-medium">
-              {currentAspectDiagnostics.isRise
-                ? '⚡ Time of peak momentum: Take decisive initiatives and seal long-term agreements during this window.'
-                : '🛡️ Time of energetic consolidation: Avoid hasty risks in this domain; recite the Karaka graha mantra to stabilize vibrations.'}
-            </div>
-          </div>
-        </div>
+              return (
+                <tr
+                  key={meta.key}
+                  onClick={() => setSelectedAspect(isSelected ? 'all' : meta.key)}
+                  className={`cursor-pointer transition-colors ${
+                    isSelected ? 'bg-[#FFF1EE]' : 'hover:bg-[#FFF8F6]'
+                  }`}
+                >
+                  <td className="py-2.5 px-3 font-semibold text-stone-900">
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: meta.color }}
+                      />
+                      <span>{meta.label}</span>
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3 text-stone-700">
+                    {meta.houses.map((h) => `H${h}`).join(', ')}
+                  </td>
+                  <td className="py-2.5 px-3 text-stone-700">
+                    {meta.karakas.join(', ')}
+                  </td>
+                  <td className="py-2.5 px-3 text-right text-stone-700 font-medium">
+                    {natal}%
+                  </td>
+                  <td className="py-2.5 px-3 text-right font-bold text-stone-950">
+                    {current}%
+                  </td>
+                  <td
+                    className={`py-2.5 px-3 text-right font-bold ${
+                      delta >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                    }`}
+                  >
+                    {delta >= 0 ? `+${delta}%` : `${delta}%`}
+                  </td>
+                  <td className="py-2.5 px-3 text-stone-700">
+                    {delta >= 0 ? 'Favorable momentum' : 'Steady / cautious'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-      </div>
-      )}
-
-      {/* 2. LIFE ASPECT ANALYSIS & PROBABILITY SECTION */}
-      {(activeModuleSection === 'all' || activeModuleSection === 'probabilities') && (
-        <LifeAspectProbabilitySection
-          natalPlanets={natalPlanets}
-          natalHouses={natalHouses}
-          lagnaRasi={lagnaRasi}
-          userName={userName}
-        />
-      )}
-
-      {/* 3. PERSONALIZED GUIDANCE & STRATEGIC WEALTH CALCULATOR SECTION */}
-      {(activeModuleSection === 'all' || activeModuleSection === 'guidance') && (
-        <PersonalizedGuidanceSection
-          natalPlanets={natalPlanets}
-          natalHouses={natalHouses}
-          lagnaRasi={lagnaRasi}
-          userName={userName}
-        />
-      )}
     </div>
   );
 }
-

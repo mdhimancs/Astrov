@@ -78,7 +78,7 @@ export function SouthIndianChart({
       )}
 
       {/* 4x4 Grid representation (Increased by 20%) */}
-      <div className="relative w-full max-w-[432px] aspect-square select-none mx-auto grid grid-cols-4 grid-rows-4 border-2 border-amber-800/80 bg-[#FAF7F2] rounded overflow-hidden">
+      <div className="relative w-full max-w-[432px] aspect-square select-none mx-auto grid grid-cols-4 grid-rows-4 border-2 border-[#B85D55]/80 bg-[#FAF7F6] rounded overflow-hidden">
         {SOUTH_INDIAN_GRID_CELLS.map((cell) => {
           const house = rasiToHouseMap.get(cell.rasiNumber);
           const isLagna = house?.houseNumber === 1;
@@ -95,28 +95,28 @@ export function SouthIndianChart({
               key={cell.rasiNumber}
               style={gridStyle}
               onClick={() => house && onSelectHouse?.(house)}
-              className={`border border-amber-800/40 p-1 flex flex-col justify-between relative transition-colors cursor-pointer ${
+              className={`border border-[#C88D84]/50 p-1 flex flex-col justify-between relative transition-colors cursor-pointer ${
                 isSelected
-                  ? 'bg-amber-100/90 ring-2 ring-amber-600 z-10'
+                  ? 'bg-[#FFE6E0] ring-2 ring-[#D46B62] z-10'
                   : isLagna
-                  ? 'bg-amber-50/70 hover:bg-amber-100/50'
-                  : 'hover:bg-white/70 bg-[#FAF7F2]'
+                  ? 'bg-[#FFF1EE] hover:bg-[#FFE6E0]/70'
+                  : 'hover:bg-white/80 bg-[#FAF7F6]'
               }`}
             >
               {/* Lagna Diagonal Stripe indicator if Ascendant */}
               {isLagna && (
                 <div className="absolute top-0 right-0 w-3.5 h-3.5 overflow-hidden pointer-events-none">
-                  <div className="absolute -top-3 -right-3 w-6 h-6 bg-red-600 rotate-45" />
+                  <div className="absolute -top-3 -right-3 w-6 h-6 bg-[#C4554D] rotate-45" />
                 </div>
               )}
 
               {/* Rasi & House Tag */}
               <div className="flex items-center justify-between text-[10px] leading-tight font-bold shrink-0">
-                <span className="text-amber-900 truncate">
+                <span className="text-[#7A1C24] truncate">
                   {cell.rasiName.slice(0, 3)}
                 </span>
                 {house && (
-                  <span className={`px-1 rounded text-[9px] shrink-0 ${isLagna ? 'bg-red-800 text-white font-black' : 'text-stone-700'}`}>
+                  <span className={`px-1 rounded text-[9px] shrink-0 ${isLagna ? 'bg-[#9E2A33] text-white font-black' : 'text-stone-700'}`}>
                     {isLagna ? 'ASC' : `H${house.houseNumber}`}
                   </span>
                 )}
@@ -140,7 +140,7 @@ export function SouthIndianChart({
                     <span
                       key={`tr-${tp.name}`}
                       title={`Transit [G]: ${tp.name} (${tp.degree}° ${tp.minute}') currently transiting ${cell.rasiName}`}
-                      className="inline-flex items-center justify-center text-[8.5px] px-1 py-0.5 rounded border font-bold leading-none whitespace-nowrap bg-amber-500 text-stone-950 border-amber-600 shadow-3xs"
+                      className="inline-flex items-center justify-center text-[8.5px] px-1 py-0.5 rounded border font-bold leading-none whitespace-nowrap bg-[#FFE6E0] text-[#7A1C24] border-[#DF8A7E] shadow-3xs"
                     >
                       G·{tp.symbol}
                     </span>
@@ -159,19 +159,19 @@ export function SouthIndianChart({
         {/* Center 2x2 Cell (Spans rows 2-3, cols 2-3) */}
         <div
           style={{ gridRow: '2 / span 2', gridColumn: '2 / span 2' }}
-          className="border border-amber-800/40 bg-gradient-to-br from-[#FFFDF9] via-[#FAF6ED] to-[#F5ECE0] p-2 flex flex-col items-center justify-center text-center space-y-1 shadow-inner"
+          className="border border-[#C88D84]/50 bg-gradient-to-br from-[#FFFDFB] via-[#FFF6F4] to-[#FAECE8] p-2 flex flex-col items-center justify-center text-center space-y-1 shadow-inner"
         >
-          <div className="w-8 h-8 rounded-full bg-amber-100 border border-amber-300 text-amber-900 flex items-center justify-center font-serif font-black text-sm shadow-3xs">
+          <div className="w-8 h-8 rounded-full bg-[#FFE6E0] border border-[#EAB1A8] text-[#7A1C24] flex items-center justify-center font-serif font-black text-sm shadow-3xs">
             ॐ
           </div>
-          <span className="font-vedic font-bold text-[12px] text-amber-950 uppercase tracking-wider">
+          <span className="font-vedic font-bold text-[12px] text-[#7A1C24] uppercase tracking-wider">
             South Indian
           </span>
           <span className="text-[10px] text-stone-600 font-semibold leading-tight">
             Fixed Zodiac (Rasi) Chakra
           </span>
           {showTransitsTogether && (
-            <span className="text-[9px] font-bold text-amber-800 bg-amber-100/80 border border-amber-300 px-1.5 py-0.2 rounded">
+            <span className="text-[9px] font-bold text-[#7A1C24] bg-[#FFE6E0] border border-[#DF8A7E] px-1.5 py-0.2 rounded">
               Transits Overlaid [G]
             </span>
           )}
@@ -183,11 +183,11 @@ export function SouthIndianChart({
         <div className="flex items-center space-x-2">
           <span>Fixed Rasi Grid</span>
           <span>•</span>
-          <span className="text-red-700 font-bold">ASC = Lagna</span>
+          <span className="text-[#9E2A33] font-bold">ASC = Lagna</span>
           {showTransitsTogether && (
             <>
               <span>•</span>
-              <span className="text-amber-800 font-bold">[G] = Live Transit</span>
+              <span className="text-[#9E2A33] font-bold">[G] = Live Transit</span>
             </>
           )}
         </div>

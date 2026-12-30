@@ -83,7 +83,7 @@ export function ProfileSelector({
     <div className="bg-white/75 backdrop-blur-sm rounded-lg border border-stone-200/80 px-1.5 py-0.5 shadow-3xs space-y-0.5">
       <div className="flex items-center justify-between border-b border-stone-100 pb-0">
         <div className="flex items-center space-x-0.5">
-          <User className="w-2.5 h-2.5 text-amber-700" />
+          <User className="w-2.5 h-2.5 text-[#9E2A33]" />
           <h3 className="font-vedic font-black text-stone-900 text-[9px] uppercase tracking-wider">
             Person&apos;s Profile
           </h3>
@@ -92,7 +92,7 @@ export function ProfileSelector({
         <button
           type="button"
           onClick={handleAddNew}
-          className="text-[9px] font-black uppercase tracking-wider text-amber-800 hover:text-amber-950 flex items-center space-x-0.5 transition-colors cursor-pointer"
+          className="text-[9px] font-black uppercase tracking-wider text-[#9E2A33] hover:text-[#7A1C24] flex items-center space-x-0.5 transition-colors cursor-pointer"
         >
           <Plus className="w-2 h-2" />
           <span>New</span>
@@ -109,14 +109,14 @@ export function ProfileSelector({
               onClick={() => onSelectProfile(profile)}
               className={`group relative rounded px-1 py-0 transition-all duration-150 cursor-pointer border flex items-center justify-between gap-0.5 shadow-3xs ${
                 isActive
-                  ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                  : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5]'
+                  ? 'bg-[#FFF1EE] border-[#DF8A7E] ring-1 ring-[#EAB1A8] shadow-2xs'
+                  : 'bg-white border-stone-200/80 hover:border-[#EAB1A8] hover:bg-[#FFF8F6]'
               }`}
             >
               <div className="flex items-center space-x-0.5 min-w-0">
                 <span
                   className={`font-ui font-semibold text-[9px] truncate leading-none ${
-                    isActive ? 'text-amber-950 font-bold' : 'text-stone-900'
+                    isActive ? 'text-[#7A1C24] font-bold' : 'text-stone-900'
                   }`}
                 >
                   {profile.name}
@@ -132,7 +132,7 @@ export function ProfileSelector({
                   e.stopPropagation();
                   handleStartEdit(profile);
                 }}
-                className="opacity-75 group-hover:opacity-100 text-stone-500 hover:text-amber-800 p-0.5 rounded transition-opacity cursor-pointer shrink-0"
+                className="opacity-75 group-hover:opacity-100 text-stone-500 hover:text-[#9E2A33] p-0.5 rounded transition-opacity cursor-pointer shrink-0"
                 title="Edit profile"
               >
                 <Edit2 className="w-3 h-3" />
@@ -146,11 +146,11 @@ export function ProfileSelector({
       {isEditing && editForm && (
         <form
           onSubmit={handleSaveForm}
-          className="p-2.5 sm:p-3 rounded-xl border border-amber-300 bg-amber-50/40 space-y-2.5 animate-in fade-in"
+          className="p-2.5 sm:p-3 rounded-xl border border-[#EAB1A8] bg-[#FFF5F3] space-y-2.5 animate-in fade-in"
         >
-          <div className="flex items-center justify-between border-b border-amber-200 pb-1.5">
+          <div className="flex items-center justify-between border-b border-[#F1BEB6] pb-1.5">
             <h4 className="font-vedic font-bold text-stone-900 text-[16px] sm:text-[18px] flex items-center space-x-1.5">
-              <Sparkles className="w-4 h-4 text-amber-700" />
+              <Sparkles className="w-4 h-4 text-[#9E2A33]" />
               <span>Save / Edit Birth Profile Details</span>
             </h4>
             <button
@@ -174,7 +174,7 @@ export function ProfileSelector({
                 type="text"
                 value={editForm.label}
                 onChange={(e) => setEditForm({ ...editForm, label: e.target.value })}
-                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-amber-500"
+                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-[#D46B62]"
                 placeholder="e.g. Self, Spouse, Child"
                 required
               />
@@ -188,7 +188,7 @@ export function ProfileSelector({
                 type="text"
                 value={editForm.name}
                 onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-amber-500"
+                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-[#D46B62]"
                 required
               />
             </div>
@@ -201,7 +201,7 @@ export function ProfileSelector({
                 type="date"
                 value={editForm.birthDate}
                 onChange={(e) => setEditForm({ ...editForm, birthDate: e.target.value })}
-                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-amber-500"
+                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-[#D46B62]"
                 required
               />
             </div>
@@ -214,14 +214,14 @@ export function ProfileSelector({
                 type="time"
                 value={editForm.birthTime}
                 onChange={(e) => setEditForm({ ...editForm, birthTime: e.target.value })}
-                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-amber-500"
+                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-[#D46B62]"
                 required
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <div className="bg-white/80 p-2 rounded-lg border border-amber-200">
+            <div className="bg-white/80 p-2 rounded-lg border border-[#F1BEB6]">
               <PlaceOfBirthInput
                 id={`edit-profile-place-${editForm.id}`}
                 value={editForm.place}
@@ -251,24 +251,24 @@ export function ProfileSelector({
                 type="text"
                 value={editForm.notes || ''}
                 onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-amber-500"
+                className="w-full bg-white border border-stone-300 rounded-md px-2.5 py-1 text-[16px] text-stone-900 focus:outline-none focus:border-[#D46B62]"
                 placeholder="e.g. Birth details verified with hospital certificate"
               />
             </div>
           </div>
 
           {insights && (
-            <div className="space-y-2 bg-white rounded-lg border border-amber-200 p-3">
-              <div className="flex items-center space-x-1.5 text-amber-950 border-b border-stone-200 pb-1">
-                <Sparkles className="w-4 h-4 text-amber-700" />
+            <div className="space-y-2 bg-white rounded-lg border border-[#F1BEB6] p-3">
+              <div className="flex items-center space-x-1.5 text-[#7A1C24] border-b border-stone-200 pb-1">
+                <Sparkles className="w-4 h-4 text-[#9E2A33]" />
                 <h5 className="font-vedic font-bold text-[15px]">
                   Personality Traits &amp; Whole Life Reading Synthesis
                 </h5>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[13px]">
-                <div className="bg-amber-50/50 rounded p-2 border border-amber-200/60 space-y-1">
-                  <span className="font-bold text-amber-950 uppercase text-[11px] block">
+                <div className="bg-[#FFF5F3] rounded p-2 border border-[#F5D0C9] space-y-1">
+                  <span className="font-bold text-[#7A1C24] uppercase text-[11px] block">
                     Personality Traits &amp; Temperament
                   </span>
                   <p className="text-stone-800 leading-snug">
@@ -278,7 +278,7 @@ export function ProfileSelector({
                     <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-semibold">
                       Element: {insights.personality.element}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-semibold">
+                    <span className="px-2 py-0.5 rounded bg-[#FFE6E0] text-[#7A1C24] text-[10px] font-semibold">
                       Ruling Planet: {insights.personality.rulingPlanet}
                     </span>
                   </div>
@@ -299,7 +299,7 @@ export function ProfileSelector({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-1.5 border-t border-amber-200">
+          <div className="flex items-center justify-between pt-1.5 border-t border-[#F1BEB6]">
             {profiles.length > 1 ? (
               <button
                 type="button"
@@ -332,7 +332,7 @@ export function ProfileSelector({
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center space-x-1 px-3.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-[16px] font-semibold text-white shadow-xs cursor-pointer"
+                className="inline-flex items-center space-x-1 px-3.5 py-1 rounded-md bg-[#C4554D] hover:bg-[#AA433C] text-[16px] font-semibold text-white shadow-xs cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Save Profile</span>

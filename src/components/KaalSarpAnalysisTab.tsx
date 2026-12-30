@@ -1,24 +1,4 @@
-import React, { useState, useMemo } from 'react';
-import {
-  ShieldAlert,
-  ShieldCheck,
-  Flame,
-  AlertTriangle,
-  CheckCircle2,
-  Sparkles,
-  BookOpen,
-  Info,
-  Clock,
-  ChevronRight,
-  Sun,
-  Activity,
-  HeartHandshake,
-  DollarSign,
-  Briefcase,
-  HelpCircle,
-  Eye,
-  Compass,
-} from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { UserProfile, PlanetPosition } from '../types';
 import { VEDIC_RASIS } from '../data';
 
@@ -349,8 +329,8 @@ export function KaalSarpAnalysisTab({
     };
   }, [natalPlanets]);
 
-  // Set the default selected Yog in library to the user's active yog
-  useMemo(() => {
+  // Keep default selected Yog synced with the active natal chart configuration
+  useEffect(() => {
     if (diagnosis.activeYog) {
       setSelectedYogId(diagnosis.activeYog.id);
     }
@@ -359,369 +339,194 @@ export function KaalSarpAnalysisTab({
   const activeLibraryYog = KAAL_SARP_YOGAS.find((y) => y.id === selectedYogId) || KAAL_SARP_YOGAS[0];
   const lagnaRasiObj = VEDIC_RASIS[lagnaRasi - 1] || VEDIC_RASIS[0];
 
+  const statusText =
+    diagnosis.status === 'applicable'
+      ? 'Applicable (Full)'
+      : diagnosis.status === 'partial'
+      ? 'Applicable (Partial)'
+      : 'Not Applicable';
+
+  const statusColorClass =
+    diagnosis.status === 'applicable'
+      ? 'text-rose-800 bg-rose-50 border-rose-200'
+      : diagnosis.status === 'partial'
+      ? 'text-[#7A1C24] bg-[#FFF1EE] border-[#EAB1A8]'
+      : 'text-emerald-800 bg-emerald-50 border-emerald-200';
+
+  const conjunctSummary =
+    [
+      ...diagnosis.conjunctRahu.map((p) => `${p.name} (Rahu)`),
+      ...diagnosis.conjunctKetu.map((p) => `${p.name} (Ketu)`),
+    ].join(', ') || 'None';
+
   return (
-    <div className="space-y-3.5">
-      {/* 1. MASTER DIAGNOSTIC STATUS HERO CARD */}
-      <div
-        className={`rounded-xl border p-3.5 sm:p-4 shadow-2xs transition-all ${
-          diagnosis.status === 'applicable'
-            ? 'bg-gradient-to-br from-rose-50/90 via-amber-50/40 to-white border-rose-300'
-            : diagnosis.status === 'partial'
-            ? 'bg-gradient-to-br from-amber-50/90 via-orange-50/40 to-white border-amber-300'
-            : 'bg-gradient-to-br from-emerald-50/90 via-teal-50/30 to-white border-emerald-300'
-        }`}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/70 pb-3">
-          <div className="flex items-center space-x-2.5">
-            <span
-              className={`p-2 rounded-lg border shadow-3xs ${
-                diagnosis.status === 'applicable'
-                  ? 'bg-rose-100 text-rose-900 border-rose-300'
-                  : diagnosis.status === 'partial'
-                  ? 'bg-amber-100 text-amber-900 border-amber-300'
-                  : 'bg-emerald-100 text-emerald-900 border-emerald-300'
-              }`}
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-6 text-stone-800">
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
+        <div>
+          <h2 className="font-vedic font-bold text-stone-950 text-[18px]">
+            Kaal Sarp Dosh Analysis
+          </h2>
+          <p className="text-[13px] text-stone-600">
+            {currentProfile?.name || 'Seeker'} · {lagnaRasiObj.sanskritName} Lagna · Rahu H{diagnosis.rahuHouse} / Ketu H{diagnosis.ketuHouse} · {diagnosis.activeYog.name}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span className={`px-2.5 py-1 rounded border text-[12px] font-bold ${statusColorClass}`}>
+            {statusText}
+          </span>
+          {onNavigateToUpay && (
+            <button
+              type="button"
+              onClick={onNavigateToUpay}
+              className="text-[12px] font-semibold text-[#9E2A33] hover:text-[#7A1C24] underline cursor-pointer"
             >
-              {diagnosis.status === 'applicable' ? (
-                <ShieldAlert className="w-5 h-5 text-rose-700" />
-              ) : diagnosis.status === 'partial' ? (
-                <AlertTriangle className="w-5 h-5 text-amber-700" />
-              ) : (
-                <ShieldCheck className="w-5 h-5 text-emerald-700" />
-              )}
-            </span>
-            <div>
-              <div className="flex items-center space-x-2">
-                <h3 className="font-vedic font-black text-stone-950 text-[17px] tracking-tight">
-                  Kaal Sarp Dosh Diagnostic Analysis (काल सर्प दोष विश्लेषण)
-                </h3>
-              </div>
-              <p className="text-[12px] text-stone-600 font-medium">
-                Comprehensive evaluation of Rahu–Ketu nodal axis, planet containment, and classical Parashari remedies.
-              </p>
-            </div>
-          </div>
-
-          {/* Applicability Badge */}
-          <div className="flex items-center space-x-2 self-start sm:self-auto">
-            <span
-              className={`text-[12px] font-black uppercase tracking-wider px-3 py-1 rounded-md border shadow-3xs ${
-                diagnosis.status === 'applicable'
-                  ? 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-300'
-                  : diagnosis.status === 'partial'
-                  ? 'bg-amber-600 text-white border-amber-700 ring-2 ring-amber-300'
-                  : 'bg-emerald-600 text-white border-emerald-700 ring-2 ring-emerald-300'
-              }`}
+              Upay Remedies
+            </button>
+          )}
+          {onNavigateToDasha && (
+            <button
+              type="button"
+              onClick={onNavigateToDasha}
+              className="text-[12px] font-semibold text-stone-700 hover:text-stone-950 underline cursor-pointer"
             >
-              {diagnosis.status === 'applicable'
-                ? '🔴 APPLICABLE'
-                : diagnosis.status === 'partial'
-                ? '🟡 APPLICABLE (PARTIAL)'
-                : '🟢 NOT APPLICABLE'}
-            </span>
-          </div>
-        </div>
-
-        {/* Diagnostic Breakdown Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-3">
-          {/* Box 1: Seeker Chart Alignment */}
-          <div className="bg-white rounded-lg border border-stone-200/90 p-2.5 space-y-1 shadow-3xs text-[12px]">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wide block">
-              Natal Chart Coordinates:
-            </span>
-            <div className="space-y-0.5 text-stone-800">
-              <div>
-                <strong>Seeker:</strong> <span className="text-amber-950 font-bold">{currentProfile?.name || 'Seeker'}</span>
-              </div>
-              <div>
-                <strong>Lagna (Ascendant):</strong> {lagnaRasiObj.sanskritName} ({lagnaRasiObj.englishName})
-              </div>
-              <div>
-                <strong>Rahu Location:</strong> House {diagnosis.rahuHouse}
-              </div>
-              <div>
-                <strong>Ketu Location:</strong> House {diagnosis.ketuHouse}
-              </div>
-            </div>
-          </div>
-
-          {/* Box 2: Detected Kaal Sarp Type */}
-          <div className="bg-white rounded-lg border border-stone-200/90 p-2.5 space-y-1 shadow-3xs text-[12px]">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wide block">
-              Identified Kaal Sarp Configuration:
-            </span>
-            <div className="space-y-0.5 text-stone-800">
-              <div className="font-vedic font-black text-amber-950 text-[13.5px]">
-                {diagnosis.activeYog.name}
-              </div>
-              <div className="text-[11px] text-amber-800 font-bold">
-                ({diagnosis.activeYog.sanskritName})
-              </div>
-              <div className="text-stone-600 text-[11px]">
-                Axis: {diagnosis.activeYog.focusBhavas}
-              </div>
-            </div>
-          </div>
-
-          {/* Box 3: Planetary Hemming Status */}
-          <div className="bg-white rounded-lg border border-stone-200/90 p-2.5 space-y-1 shadow-3xs text-[12px]">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wide block">
-              Nodal Axis Planetary Distribution:
-            </span>
-            <div className="space-y-0.5 text-stone-800 text-[11.5px]">
-              <div>
-                <strong>Arc 1 (Rahu ➔ Ketu):</strong> {diagnosis.arc1Planets.map((p) => p.name).join(', ') || 'None'}
-              </div>
-              <div>
-                <strong>Arc 2 (Ketu ➔ Rahu):</strong> {diagnosis.arc2Planets.map((p) => p.name).join(', ') || 'None'}
-              </div>
-              <div>
-                <strong>Conjunct Nodes:</strong>{' '}
-                {[
-                  ...diagnosis.conjunctRahu.map((p) => `${p.name} (w/ Rahu)`),
-                  ...diagnosis.conjunctKetu.map((p) => `${p.name} (w/ Ketu)`),
-                ].join(', ') || 'None'}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Status Narrative Callout */}
-        <div className="mt-3 p-2.5 rounded-lg bg-white/95 border border-stone-200 text-[12.5px] leading-relaxed text-stone-800">
-          <div className="flex items-start space-x-2">
-            <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-amber-950 font-bold block">{diagnosis.statusLabel}:</strong>
-              <span>{diagnosis.statusDescription}</span>
-            </div>
-          </div>
+              Dasha
+            </button>
+          )}
         </div>
       </div>
 
-      {/* 2. CORE EFFECTS & LIFE-PATH PATTERNS */}
-      <div className="bg-white rounded-xl border border-stone-200 p-3.5 sm:p-4 shadow-3xs space-y-3">
-        <div className="flex items-center justify-between border-b border-stone-100 pb-2">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="w-4 h-4 text-amber-700" />
-            <h4 className="font-vedic font-black text-stone-950 text-[16px]">
-              Life-Path Impact: {diagnosis.activeYog.name} ({diagnosis.activeYog.sanskritName})
-            </h4>
-          </div>
-          <span className="text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-            Axis: H{diagnosis.rahuHouse} – H{diagnosis.ketuHouse}
+      {/* 1. DIAGNOSTIC ASSESSMENT & PLANETARY DISTRIBUTION */}
+      <section className="space-y-3">
+        <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+          1. Nodal Axis Assessment
+        </h3>
+        <p className="text-[13.5px] leading-relaxed text-stone-700">
+          <strong className="text-stone-900">{diagnosis.statusLabel}:</strong>{' '}
+          {diagnosis.statusDescription}
+        </p>
+
+        <div className="overflow-x-auto border border-stone-200 rounded-lg">
+          <table className="w-full text-left border-collapse text-[13px]">
+            <thead>
+              <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <th className="py-2 px-3">Nodal Parameter</th>
+                <th className="py-2 px-3">Chart Placement &amp; Planets</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200">
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900 w-56">Configuration</td>
+                <td className="py-2 px-3">
+                  {diagnosis.activeYog.name} ({diagnosis.activeYog.sanskritName}) — {diagnosis.activeYog.focusBhavas}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Arc 1 (Rahu ➔ Ketu)</td>
+                <td className="py-2 px-3">
+                  {diagnosis.arc1Planets.map((p) => `${p.name} (H${p.house})`).join(', ') || 'None'}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Arc 2 (Ketu ➔ Rahu)</td>
+                <td className="py-2 px-3">
+                  {diagnosis.arc2Planets.map((p) => `${p.name} (H${p.house})`).join(', ') || 'None'}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Conjunct Nodes</td>
+                <td className="py-2 px-3">{conjunctSummary}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 2. LIFE-PATH EFFECTS */}
+      <section className="space-y-2.5 pt-2 border-t border-stone-100">
+        <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+          2. Life-Path Patterns ({diagnosis.activeYog.name})
+        </h3>
+        <ul className="space-y-1.5 text-[13.5px] leading-relaxed text-stone-700 list-disc pl-5">
+          <li>
+            <strong className="text-stone-900">Career &amp; Work:</strong> {diagnosis.activeYog.careerImpact}
+          </li>
+          <li>
+            <strong className="text-stone-900">Marriage &amp; Home:</strong> {diagnosis.activeYog.maritalImpact}
+          </li>
+          <li>
+            <strong className="text-stone-900">Health &amp; Vitality:</strong> {diagnosis.activeYog.healthImpact}
+          </li>
+          <li>
+            <strong className="text-stone-900">Maturity Potential:</strong> {diagnosis.activeYog.rajaYogaPotential}
+          </li>
+        </ul>
+        <p className="text-[13px] text-stone-600 leading-relaxed pt-1">
+          While classical texts note early delays, nodal constriction often builds unusual persistence and crisis resilience that turns productive after maturity (ages 28–42).
+        </p>
+      </section>
+
+      {/* 3. CLASSICAL VEDIC REMEDIES */}
+      <section className="space-y-3 pt-2 border-t border-stone-100">
+        <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+          3. Classical Pacification Remedies
+        </h3>
+        <p className="text-[13px] text-stone-700 leading-relaxed">
+          <strong className="text-stone-900">Daily Mantra (108x facing East):</strong>{' '}
+          ॥ ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात् ॥
+        </p>
+
+        <div className="overflow-x-auto border border-stone-200 rounded-lg">
+          <table className="w-full text-left border-collapse text-[13px]">
+            <thead>
+              <tr className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <th className="py-2 px-3 w-52">Remedy Practice</th>
+                <th className="py-2 px-3">Method &amp; Recommended Timing</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-200">
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Silver Nag-Nagin Immersion</td>
+                <td className="py-2 px-3">
+                  Offer a silver pair of Nag-Nagin with chandan and raw milk into flowing river water on Nag Panchami, Amavasya, or an eclipse while chanting Om Namah Shivaya.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Monday Rudrabhisheka</td>
+                <td className="py-2 px-3">
+                  Offer raw cow milk, honey, sugarcane juice, and 108 bilva leaves to a Shiva Lingam on Mondays or Pradosha Vrat.
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Teertha Shanti Puja</td>
+                <td className="py-2 px-3">
+                  Traditional Kaal Sarp Shanti is performed at Trimbakeshwar (Nashik), Sri Kalahasti (Andhra Pradesh), or Mahakaleshwar (Ujjain).
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 px-3 font-medium text-stone-900">Rudraksha &amp; Daily Seva</td>
+                <td className="py-2 px-3">
+                  Wear energized 8-Mukhi (Rahu) and 9-Mukhi (Ketu) Rudraksha; feed dogs on Saturdays and keep a peacock feather in the home prayer space.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 4. 12 KAAL SARP YOGAS REFERENCE */}
+      <section className="space-y-3 pt-2 border-t border-stone-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 className="font-vedic font-bold text-stone-950 text-[15px]">
+            4. Reference Guide: 12 Kaal Sarp Yogas
+          </h3>
+          <span className="text-[12px] text-stone-500">
+            Select a configuration to read its axis effects and specific Upay
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[12px]">
-          {/* Career & Profession */}
-          <div className="bg-[#FAF8F5] rounded-lg border border-amber-200/80 p-2.5 space-y-1">
-            <div className="flex items-center space-x-1.5 text-stone-900 font-bold text-[12.5px] border-b border-amber-100 pb-1">
-              <Briefcase className="w-3.5 h-3.5 text-amber-800" />
-              <span>Career &amp; Professional Trajectory:</span>
-            </div>
-            <p className="text-stone-700 leading-snug">
-              {diagnosis.activeYog.careerImpact}
-            </p>
-          </div>
-
-          {/* Marital & Domestic Harmony */}
-          <div className="bg-[#FAF8F5] rounded-lg border border-rose-200/80 p-2.5 space-y-1">
-            <div className="flex items-center space-x-1.5 text-stone-900 font-bold text-[12.5px] border-b border-rose-100 pb-1">
-              <HeartHandshake className="w-3.5 h-3.5 text-rose-700" />
-              <span>Marriage &amp; Domestic Dynamics:</span>
-            </div>
-            <p className="text-stone-700 leading-snug">
-              {diagnosis.activeYog.maritalImpact}
-            </p>
-          </div>
-
-          {/* Health & Vitality */}
-          <div className="bg-[#FAF8F5] rounded-lg border border-teal-200/80 p-2.5 space-y-1">
-            <div className="flex items-center space-x-1.5 text-stone-900 font-bold text-[12.5px] border-b border-teal-100 pb-1">
-              <Activity className="w-3.5 h-3.5 text-teal-700" />
-              <span>Health &amp; Physiological Strain:</span>
-            </div>
-            <p className="text-stone-700 leading-snug">
-              {diagnosis.activeYog.healthImpact}
-            </p>
-          </div>
-
-          {/* Raja Yoga Transformation */}
-          <div className="bg-[#FAF8F5] rounded-lg border border-indigo-200/80 p-2.5 space-y-1">
-            <div className="flex items-center space-x-1.5 text-stone-900 font-bold text-[12.5px] border-b border-indigo-100 pb-1">
-              <Sun className="w-3.5 h-3.5 text-indigo-700" />
-              <span>Raja Yoga Maturity Potential:</span>
-            </div>
-            <p className="text-stone-700 leading-snug">
-              {diagnosis.activeYog.rajaYogaPotential}
-            </p>
-          </div>
-        </div>
-
-        {/* The Great Alchemical Secret Box */}
-        <div className="bg-gradient-to-r from-amber-100/70 via-white to-amber-50 rounded-lg border border-amber-300 p-3 text-[12.5px] leading-relaxed text-amber-950 flex items-start space-x-2.5">
-          <Flame className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-          <div>
-            <strong className="font-vedic font-black text-[13.5px] block">
-              The Great Vedic Secret: Kaal Sarp Yog as a Catalyst for Greatness
-            </strong>
-            <span>
-              While classical texts emphasize initial struggle and delays, historical astrological analysis reveals that many world leaders, visionary scientists, and business magnates possess Kaal Sarp Yog. The nodal tension acts as a celestial furnace, forging extraordinary psychological fortitude, acute crisis instincts, and monumental breakthroughs once adulthood maturity (post age 28 to 42) is attained.
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. EXHAUSTIVE CLASSICAL VEDIC REMEDIES IN DETAIL */}
-      <div className="bg-gradient-to-br from-amber-50/60 via-[#FAF8F5] to-white rounded-xl border border-amber-300 p-3.5 sm:p-4 shadow-3xs space-y-3">
-        <div className="flex items-center justify-between border-b border-amber-200 pb-2">
-          <div className="flex items-center space-x-2">
-            <Flame className="w-4.5 h-4.5 text-amber-700" />
-            <h4 className="font-vedic font-black text-stone-950 text-[16px]">
-              Prescribed Vedic &amp; Tantric Remedies for Kaal Sarp Dosh Pacification
-            </h4>
-          </div>
-          <span className="text-[11px] font-bold text-amber-950 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded">
-            Classical Parashari &amp; Shiva Agama
-          </span>
-        </div>
-
-        {/* Remedies Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[12px]">
-          {/* Remedy 1: Maha Mrityunjaya Japa */}
-          <div className="bg-white rounded-lg border border-amber-200 p-3 space-y-1.5 shadow-3xs">
-            <div className="flex items-center space-x-1.5 text-amber-950 font-bold text-[13px]">
-              <Sparkles className="w-4 h-4 text-amber-700" />
-              <span>1. Maha Mrityunjaya Japa Sadhana (महामृत्युंजय जप)</span>
-            </div>
-            <p className="text-stone-700 text-[12px] leading-snug">
-              Chant the sovereign Moksha &amp; protection mantra daily 108 times facing East during Brahma Muhurta using a consecrated Rudraksha mala:
-            </p>
-            <div className="bg-amber-50/80 p-2 rounded border border-amber-200/90 font-vedic text-[12.5px] text-amber-950 text-center font-bold">
-              ॥ ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात् ॥
-            </div>
-            <span className="text-[11px] text-stone-500 block">
-              <strong>Effect:</strong> Neutralizes serpentine fear, dissolves premature health vulnerabilities, and brings mental serenity.
-            </span>
-          </div>
-
-          {/* Remedy 2: Silver Nag-Nagin Water Immersion */}
-          <div className="bg-white rounded-lg border border-amber-200 p-3 space-y-1.5 shadow-3xs">
-            <div className="flex items-center space-x-1.5 text-amber-950 font-bold text-[13px]">
-              <ShieldCheck className="w-4 h-4 text-amber-700" />
-              <span>2. Consecrated Silver Nag-Nagin Water Immersion</span>
-            </div>
-            <p className="text-stone-700 text-[12px] leading-snug">
-              Float a small pair of energized silver serpents (Nag-Nagin Joda in pure silver) into a clean natural flowing river:
-            </p>
-            <ul className="space-y-1 text-stone-800 text-[11.5px]">
-              <li className="flex items-start space-x-1.5">
-                <span className="text-amber-700 font-bold">•</span>
-                <span><strong>Auspicious Timings:</strong> Nag Panchami, Shukla Paksha Panchami, Amavasya, or during solar eclipse.</span>
-              </li>
-              <li className="flex items-start space-x-1.5">
-                <span className="text-amber-700 font-bold">•</span>
-                <span><strong>Ritual:</strong> Face East, apply chandan and raw milk, recite "Om Namah Shivaya" 11 times, and release gently into running water.</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Remedy 3: Rudrabhisheka */}
-          <div className="bg-white rounded-lg border border-amber-200 p-3 space-y-1.5 shadow-3xs">
-            <div className="flex items-center space-x-1.5 text-amber-950 font-bold text-[13px]">
-              <Activity className="w-4 h-4 text-amber-700" />
-              <span>3. Rudrabhisheka with Raw Milk &amp; Bilva Leaves</span>
-            </div>
-            <p className="text-stone-700 text-[12px] leading-snug">
-              Lord Shiva is the supreme master (Pati) of all Nagas. Performing Rudrabhisheka on Mondays or Pradosha Vrat with raw cow milk, honey, sugarcane juice, and 108 unbroken bilva leaves (Belpatra) completely calms agitated Rahu-Ketu currents.
-            </p>
-            <div className="text-[11px] text-amber-900 bg-amber-50 p-1.5 rounded border border-amber-200">
-              <strong>Tip:</strong> Anoint the Shiva Lingam with pure white sandalwood paste and chant "Om Namo Bhagavate Rudraya".
-            </div>
-          </div>
-
-          {/* Remedy 4: Jyotirlinga Kaal Sarp Shanti */}
-          <div className="bg-white rounded-lg border border-amber-200 p-3 space-y-1.5 shadow-3xs">
-            <div className="flex items-center space-x-1.5 text-amber-950 font-bold text-[13px]">
-              <Compass className="w-4 h-4 text-amber-700" />
-              <span>4. Jyotirlinga Sacred Pilgrimage (Kaal Sarp Shanti Puja)</span>
-            </div>
-            <p className="text-stone-700 text-[12px] leading-snug">
-              For deep ancestral resolution and lifelong pacification, perform dedicated Kaal Sarp Shanti at one of the classical consecrated Teerthas:
-            </p>
-            <ul className="space-y-1 text-stone-800 text-[11.5px]">
-              <li className="flex items-start space-x-1.5">
-                <span className="text-amber-700 font-bold">•</span>
-                <span><strong>Trimbakeshwar (Nashik, Maharashtra):</strong> Most sacred classical center on the banks of Godavari.</span>
-              </li>
-              <li className="flex items-start space-x-1.5">
-                <span className="text-amber-700 font-bold">•</span>
-                <span><strong>Sri Kalahasti (Andhra Pradesh):</strong> Supreme Vayu Lingam and Rahu-Ketu Kshetra.</span>
-              </li>
-              <li className="flex items-start space-x-1.5">
-                <span className="text-amber-700 font-bold">•</span>
-                <span><strong>Mahakaleshwar (Ujjain, MP):</strong> Lord of Time (Kaal) dissolves all serpentine entrapments.</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Remedy 5: Rudraksha Therapy */}
-          <div className="bg-white rounded-lg border border-amber-200 p-3 space-y-1.5 shadow-3xs">
-            <div className="flex items-center space-x-1.5 text-amber-950 font-bold text-[13px]">
-              <ShieldCheck className="w-4 h-4 text-amber-700" />
-              <span>5. Sacred Rudraksha Shield (8-Mukhi &amp; 9-Mukhi)</span>
-            </div>
-            <p className="text-stone-700 text-[12px] leading-snug">
-              Wear an authentic 8-Mukhi Rudraksha (ruled by Lord Ganesha, which harmonizes Rahu) combined with a 9-Mukhi Rudraksha (ruled by Goddess Durga, which harmonizes Ketu) strung in silver wire or red silk thread on a Monday or Thursday morning.
-            </p>
-          </div>
-
-          {/* Remedy 6: Satvik Habits & Charitable Seva */}
-          <div className="bg-white rounded-lg border border-amber-200 p-3 space-y-1.5 shadow-3xs">
-            <div className="flex items-center space-x-1.5 text-amber-950 font-bold text-[13px]">
-              <HeartHandshake className="w-4 h-4 text-amber-700" />
-              <span>6. Satvik Dinacharya &amp; Charitable Upay</span>
-            </div>
-            <ul className="space-y-1 text-stone-800 text-[11.5px]">
-              <li className="flex items-start space-x-1.5">
-                <span className="text-emerald-700 font-bold">✓</span>
-                <span>Feed sweet wheat rotis smeared with mustard oil to black stray dogs on Saturdays.</span>
-              </li>
-              <li className="flex items-start space-x-1.5">
-                <span className="text-emerald-700 font-bold">✓</span>
-                <span>Place a natural peacock feather (Mayur Pankh) in your home temple or study desk.</span>
-              </li>
-              <li className="flex items-start space-x-1.5">
-                <span className="text-emerald-700 font-bold">✓</span>
-                <span>Never harm or kill snakes, serpents, or reptiles; respect nature's guardians.</span>
-              </li>
-              <li className="flex items-start space-x-1.5">
-                <span className="text-rose-700 font-bold">✕</span>
-                <span>Avoid wearing dark blue or black clothes on Tuesdays and during prayer rituals.</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. INTERACTIVE 12 KAAL SARP YOGAS COMPENDIUM LIBRARY */}
-      <div className="bg-white rounded-xl border border-stone-200 p-3.5 sm:p-4 shadow-3xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-stone-100 pb-2">
-          <div>
-            <h4 className="font-vedic font-black text-stone-950 text-[16px]">
-              Classical Compendium: The 12 Kaal Sarp Yogas (द्वादश कालसर्प योग)
-            </h4>
-            <p className="text-[12px] text-stone-500">
-              Select any Kaal Sarp Yog below to review its precise house axes, manifestations, and bespoke remedies:
-            </p>
-          </div>
-          <span className="text-[11px] font-bold text-stone-600 bg-stone-100 px-2 py-0.5 rounded border border-stone-200 self-start sm:self-auto">
-            12 Major Variations
-          </span>
-        </div>
-
-        {/* 12 Pill Buttons Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-1.5">
+        <div className="flex items-end gap-1 border-b border-stone-300 overflow-x-auto pt-1">
           {KAAL_SARP_YOGAS.map((yog) => {
             const isSelected = selectedYogId === yog.id;
             const isNatalActive = diagnosis.activeYog.id === yog.id;
@@ -730,76 +535,41 @@ export function KaalSarpAnalysisTab({
                 key={yog.id}
                 type="button"
                 onClick={() => setSelectedYogId(yog.id)}
-                className={`p-2 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                className={`px-2.5 py-1.5 text-[12px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
                   isSelected
-                    ? 'bg-amber-900 text-white border-amber-950 shadow-xs ring-1 ring-amber-400'
-                    : 'bg-[#FAF8F5] text-stone-800 border-stone-200/80 hover:bg-white hover:border-amber-300'
+                    ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                    : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                 }`}
               >
-                <div className="flex items-center justify-between w-full">
-                  <span className="text-[10px] font-bold opacity-80">
-                    H{yog.rahuHouse} – H{yog.ketuHouse}
-                  </span>
-                  {isNatalActive && (
-                    <span className="text-[8.5px] font-black px-1 rounded bg-amber-400 text-amber-950 uppercase">
-                      Chart
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1">
-                  <span className="font-bold text-[12px] block truncate">{yog.name.replace(' Kaal Sarp Yog', '')}</span>
-                  <span className={`text-[10px] block truncate ${isSelected ? 'text-amber-200/80' : 'text-stone-500'}`}>
-                    {yog.sanskritName.split(' ')[0]}
-                  </span>
-                </div>
+                {yog.name.replace(' Kaal Sarp Yog', '')} (H{yog.rahuHouse}-H{yog.ketuHouse}){isNatalActive ? ' *' : ''}
               </button>
             );
           })}
         </div>
 
-        {/* Selected Compendium Dossier */}
-        <div className="bg-[#FAF9F6] rounded-lg border border-amber-200 p-3 space-y-2.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-amber-200/80 pb-2">
-            <div>
-              <h5 className="font-vedic font-black text-amber-950 text-[15px]">
-                {activeLibraryYog.id}. {activeLibraryYog.name} ({activeLibraryYog.sanskritName})
-              </h5>
-              <p className="text-[11.5px] text-stone-600 font-medium">
-                Governing Axis: {activeLibraryYog.focusBhavas}
-              </p>
-            </div>
-            <span className="text-[11px] font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded self-start sm:self-auto">
-              Rahu in House {activeLibraryYog.rahuHouse} • Ketu in House {activeLibraryYog.ketuHouse}
-            </span>
+        <div className="space-y-2 pt-1 text-[13.5px] leading-relaxed text-stone-700">
+          <div className="font-vedic font-bold text-stone-950 text-[15px]">
+            {activeLibraryYog.id}. {activeLibraryYog.name} ({activeLibraryYog.sanskritName}) — Rahu H{activeLibraryYog.rahuHouse} / Ketu H{activeLibraryYog.ketuHouse}
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12px]">
-            <div className="bg-white p-2.5 rounded border border-stone-200 space-y-1">
-              <strong className="text-amber-950 block text-[12.5px]">Core Life Effects &amp; Patterns:</strong>
-              <p className="text-stone-700 leading-snug">{activeLibraryYog.coreEffects}</p>
-            </div>
-            <div className="bg-white p-2.5 rounded border border-stone-200 space-y-1">
-              <strong className="text-amber-950 block text-[12.5px]">Raja Yoga Maturation:</strong>
-              <p className="text-stone-700 leading-snug">{activeLibraryYog.rajaYogaPotential}</p>
-            </div>
-          </div>
-
-          <div className="bg-white p-2.5 rounded border border-amber-200 space-y-1 text-[12px]">
-            <strong className="text-amber-950 block text-[12.5px] flex items-center space-x-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-700" />
-              <span>Targeted Upay for {activeLibraryYog.name}:</span>
-            </strong>
-            <ul className="space-y-1 text-stone-800 text-[11.5px]">
+          <p>
+            <strong className="text-stone-900">Axis:</strong> {activeLibraryYog.focusBhavas}
+          </p>
+          <p>
+            <strong className="text-stone-900">Core Effects:</strong> {activeLibraryYog.coreEffects}
+          </p>
+          <p>
+            <strong className="text-stone-900">Positive Potential:</strong> {activeLibraryYog.rajaYogaPotential}
+          </p>
+          <div>
+            <strong className="text-stone-900 block mb-1">Targeted Upay:</strong>
+            <ul className="list-disc pl-5 space-y-1">
               {activeLibraryYog.specificUpay.map((u, i) => (
-                <li key={i} className="flex items-start space-x-1.5">
-                  <span className="text-amber-700 font-bold">•</span>
-                  <span className="leading-tight">{u}</span>
-                </li>
+                <li key={i}>{u}</li>
               ))}
             </ul>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

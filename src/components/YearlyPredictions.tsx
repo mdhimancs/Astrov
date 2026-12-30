@@ -1,32 +1,16 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  ReferenceLine,
 } from 'recharts';
-import {
-  Calendar,
-  Sparkles,
-  Briefcase,
-  TrendingUp,
-  Heart,
-  Activity,
-  GraduationCap,
-  Brain,
-  Compass,
-  Award,
-  ShieldCheck,
-  Layers,
-  Loader2,
-  CheckCircle2,
-  Flame,
-  Star,
-  Home,
-  Baby,
-  XCircle,
-  ArrowRight,
-  Sun,
-  Moon,
-  Clock,
-} from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { YearlyPrediction, PlanetPosition, MonthWiseTransitPrediction } from '../types';
 import { VEDIC_RASIS } from '../data';
 import { ALL_MONTH_WISE_PREDICTIONS } from '../monthlyTransitData';
@@ -79,27 +63,18 @@ export function YearlyPredictions({
 }: YearlyPredictionsProps) {
   const [activeSubView, setActiveSubView] = useState<'all' | '1month' | 'lifepath' | 'monthly' | 'pillars'>('all');
   const [graphViewMode, setGraphViewMode] = useState<'monthly' | 'annual'>('monthly');
-  const [isScrollBounded, setIsScrollBounded] = useState(true);
   const [aiLifePath, setAiLifePath] = useState<AiYearlyLifePathResponse | null>(null);
   const [isLoadingAiLifePath, setIsLoadingAiLifePath] = useState(false);
   const [aiLifePathError, setAiLifePathError] = useState<string | null>(null);
 
-  // Current Actual Month & Year for Defaulting
   const now = new Date();
   const currentActualYear = now.getFullYear();
   const currentActualMonthKey = `${currentActualYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const currentMonthName = now.toLocaleString('en-US', { month: 'short' });
-  const currentMonthYearLabel = `${currentMonthName} ${currentActualYear}`;
-
   const [monthScopeMode, setMonthScopeMode] = useState<'rolling25' | 'year'>('rolling25');
 
   const [internalSelectedMonthKey, setInternalSelectedMonthKey] = useState<string>(() => {
-    if (selectedMonthKey) {
-      return selectedMonthKey;
-    }
-    if (selectedYear === currentActualYear) {
-      return currentActualMonthKey;
-    }
+    if (selectedMonthKey) return selectedMonthKey;
+    if (selectedYear === currentActualYear) return currentActualMonthKey;
     return `${selectedYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
 
@@ -114,102 +89,74 @@ export function YearlyPredictions({
     onSelectMonthKey?.(mKey);
   };
 
-  const scrollRef = useRef<HTMLDivElement>(null);
-  
-  useEffect(() => {
-    if (scrollRef.current) {
-      const activeElement = scrollRef.current.querySelector('.active-year');
-      if (activeElement) {
-        activeElement.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      }
-    }
-  }, [selectedYear]);
-
-  const getSentimentScore = (text: string) => {
-    if (text.includes('Excellent') || text.includes('Great')) return 5;
-    if (text.includes('Good') || text.includes('Stable')) return 4;
-    if (text.includes('Moderate') || text.includes('Average')) return 3;
-    if (text.includes('Caution') || text.includes('Challenging')) return 2;
-    return 1;
-  };
-
   const [graphPeriod, setGraphPeriod] = useState<1 | 5 | 10>(5);
   const birthYear = birthDate ? parseInt(birthDate.slice(0, 4), 10) || new Date(birthDate).getFullYear() || 1990 : 1990;
-  // Default to ONLY 'Overall' selected by default
   const [activeAspects, setActiveAspects] = useState<string[]>(['Overall']);
-  
+
   const toggleAspect = (aspect: string) => {
     setActiveAspects((prev) => {
       if (prev.includes(aspect)) {
-        if (prev.length === 1) return prev; // Keep at least one aspect selected
+        if (prev.length === 1) return prev;
         return prev.filter((a) => a !== aspect);
-      } else {
-        return [...prev, aspect];
       }
+      return [...prev, aspect];
     });
   };
-  
+
   const aspectOptions = [
-    { key: 'Overall', label: 'Overall', color: '#D97706' }, // Amber-600
-    { key: 'Health', label: 'Health', color: '#0284C7' },   // Sky-600
-    { key: 'Job', label: 'Job', color: '#059669' },         // Emerald-600
-    { key: 'Wealth', label: 'Wealth', color: '#CA8A04' },   // Yellow-600
-    { key: 'Relations', label: 'Relations', color: '#E11D48' }, // Rose-600
-    { key: 'Education', label: 'Education', color: '#6366F1' }, // Indigo-500
-    { key: 'Mental', label: 'Mental', color: '#9333EA' },   // Purple-600
-    { key: 'NameFame', label: 'Name & Fame', color: '#B45309' }, // Amber-700 / Royal Gold
-    { key: 'Property', label: 'Property', color: '#0D9488' },   // Teal-600 / Earth & Asset
-    { key: 'Children', label: 'Children', color: '#EA580C' },   // Orange-600 / Saffron Progeny
+    { key: 'Overall', label: 'Overall', color: '#C4554D' },
+    { key: 'Health', label: 'Health', color: '#0284C7' },
+    { key: 'Job', label: 'Job', color: '#059669' },
+    { key: 'Wealth', label: 'Wealth', color: '#CA8A04' },
+    { key: 'Relations', label: 'Relations', color: '#E11D48' },
+    { key: 'Education', label: 'Education', color: '#6366F1' },
+    { key: 'Mental', label: 'Mental', color: '#9333EA' },
+    { key: 'NameFame', label: 'Name & Fame', color: '#B45309' },
+    { key: 'Property', label: 'Property', color: '#0D9488' },
+    { key: 'Children', label: 'Children', color: '#EA580C' },
   ];
-  const maxAge = 99;
-  
-  // Create a full array of years from birthYear to birthYear + 99 with mathematically grounded 1.0-5.0 aspect scores
-  const allYears = Array.from({ length: maxAge + 1 }, (_, i) => birthYear + i);
-  
+
+  const allYears = Array.from({ length: 100 }, (_, i) => birthYear + i);
+
   const chartData = allYears.map((year) => {
     const age = year - birthYear;
     const prediction = yearlyPredictions.find((yp) => yp.year === year);
-    
-    // Astrological cycles derived from Vedic principles
+
     const munthaHouse = ((natalLagnaRasi - 1 + Math.max(1, age)) % 12) + 1;
-    const guruWave = Math.sin(((age % 12) / 12) * 2 * Math.PI); // Jupiter 12-yr cycle
-    const shaniWave = Math.sin(((age % 30) / 30) * 2 * Math.PI); // Saturn 29.5-yr cycle
-    const rahuWave = Math.cos(((age % 18) / 18) * 2 * Math.PI);  // Rahu 18-yr cycle
-    
-    // 1. Health & Vitality (Scale 1.0 - 5.0)
+    const guruWave = Math.sin(((age % 12) / 12) * 2 * Math.PI);
+    const shaniWave = Math.sin(((age % 30) / 30) * 2 * Math.PI);
+    const rahuWave = Math.cos(((age % 18) / 18) * 2 * Math.PI);
+
     let healthScore = 3.8 + shaniWave * 0.5 + guruWave * 0.3;
-    if (age <= 22) healthScore += 0.4; // youthful vigor
-    if ([6, 8].includes(munthaHouse)) healthScore -= 0.6; // Trika dip
-    if ([1, 9].includes(munthaHouse)) healthScore += 0.5; // Lagna/Bhagya vitality
+    if (age <= 22) healthScore += 0.4;
+    if ([6, 8].includes(munthaHouse)) healthScore -= 0.6;
+    if ([1, 9].includes(munthaHouse)) healthScore += 0.5;
     healthScore = Math.max(1.5, Math.min(5.0, Math.round(healthScore * 10) / 10));
 
-    // 2. Job & Career (Scale 1.0 - 5.0)
     let jobScore = 2.0;
     if (age < 18) {
-      jobScore = 1.2 + (age / 18) * 1.5; // schooling / preparation
+      jobScore = 1.2 + (age / 18) * 1.5;
     } else if (age >= 18 && age < 25) {
       jobScore = 3.2 + guruWave * 0.4;
     } else if (age >= 25 && age <= 60) {
       jobScore = 3.8 + guruWave * 0.5 + shaniWave * 0.4;
-      if ([10, 11, 1].includes(munthaHouse)) jobScore += 0.6; // Career zenith
-      if ([8, 12].includes(munthaHouse)) jobScore -= 0.5; // Restructuring dip
+      if ([10, 11, 1].includes(munthaHouse)) jobScore += 0.6;
+      if ([8, 12].includes(munthaHouse)) jobScore -= 0.5;
     } else {
-      jobScore = 3.6 + guruWave * 0.3; // Senior advisory / legacy
+      jobScore = 3.6 + guruWave * 0.3;
     }
     jobScore = Math.max(1.0, Math.min(5.0, Math.round(jobScore * 10) / 10));
 
-    // 3. Wealth & Business (Scale 1.0 - 5.0)
     let wealthScore = 2.5;
     if (age < 20) {
       wealthScore = 2.2 + (age / 20) * 0.8;
     } else {
       wealthScore = 3.5 + guruWave * 0.6 + rahuWave * 0.3;
-      if ([2, 11, 9].includes(munthaHouse)) wealthScore += 0.7; // Dhana/Labha peak
-      if (munthaHouse === 12) wealthScore -= 0.6; // Expense / foreign transit dip
+      if ([2, 11, 9].includes(munthaHouse)) wealthScore += 0.7;
+      if (munthaHouse === 12) wealthScore -= 0.6;
     }
     wealthScore = Math.max(1.2, Math.min(5.0, Math.round(wealthScore * 10) / 10));
 
-    // 4. Relations & Marriage (Scale 1.0 - 5.0)
     let relationsScore = 3.6;
     if (age < 22) {
       relationsScore = 3.7 + guruWave * 0.3;
@@ -221,23 +168,20 @@ export function YearlyPredictions({
     }
     relationsScore = Math.max(1.5, Math.min(5.0, Math.round(relationsScore * 10) / 10));
 
-    // 5. Education & Intellect (Scale 1.0 - 5.0)
     let eduScore = 3.5;
     if (age >= 5 && age <= 24) {
-      eduScore = 4.3 + guruWave * 0.5; // Peak academic studies
+      eduScore = 4.3 + guruWave * 0.5;
     } else {
-      eduScore = 3.5 + guruWave * 0.4; // Continuous wisdom & certifications
+      eduScore = 3.5 + guruWave * 0.4;
       if ([4, 5, 9].includes(munthaHouse)) eduScore += 0.6;
     }
     eduScore = Math.max(1.8, Math.min(5.0, Math.round(eduScore * 10) / 10));
 
-    // 6. Mental Peace & Spirit (Scale 1.0 - 5.0)
     let mentalScore = 3.6 + guruWave * 0.5 - shaniWave * 0.3;
     if ([4, 5, 9, 12].includes(munthaHouse)) mentalScore += 0.5;
     if (munthaHouse === 8) mentalScore -= 0.6;
     mentalScore = Math.max(1.5, Math.min(5.0, Math.round(mentalScore * 10) / 10));
 
-    // 7. Name & Fame (Scale 1.0 - 5.0)
     let nameFameScore = 2.4;
     if (age < 20) {
       nameFameScore = 2.2 + (age / 20) * 1.0;
@@ -245,11 +189,10 @@ export function YearlyPredictions({
       nameFameScore = 3.7 + guruWave * 0.5 + Math.abs(shaniWave) * 0.3;
       if ([1, 10, 11, 5].includes(munthaHouse)) nameFameScore += 0.7;
     } else {
-      nameFameScore = 4.0 + guruWave * 0.4; // Elder respect & advisory honor
+      nameFameScore = 4.0 + guruWave * 0.4;
     }
     nameFameScore = Math.max(1.5, Math.min(5.0, Math.round(nameFameScore * 10) / 10));
 
-    // 8. Property & Assets (Scale 1.0 - 5.0)
     let propertyScore = 1.8;
     if (age < 24) {
       propertyScore = 1.6 + (age / 24) * 1.2;
@@ -258,38 +201,47 @@ export function YearlyPredictions({
       if ([4, 2, 11, 9].includes(munthaHouse)) propertyScore += 0.7;
       if (munthaHouse === 12) propertyScore -= 0.5;
     } else {
-      propertyScore = 3.9 + guruWave * 0.3; // Established estate & ancestral peace
+      propertyScore = 3.9 + guruWave * 0.3;
     }
     propertyScore = Math.max(1.2, Math.min(5.0, Math.round(propertyScore * 10) / 10));
 
-    // 9. Children & Progeny (Scale 1.0 - 5.0)
     let childrenScore = 2.0;
     if (age < 22) {
       childrenScore = 2.1 + (age / 22) * 1.0;
     } else if (age >= 22 && age <= 48) {
-      childrenScore = 3.7 + guruWave * 0.6; // Peak child-bearing & early schooling
+      childrenScore = 3.7 + guruWave * 0.6;
       if ([5, 9, 1, 11].includes(munthaHouse)) childrenScore += 0.6;
     } else if (age > 48 && age <= 72) {
-      childrenScore = 3.8 + guruWave * 0.5; // Children's career, marriage & grandchildren
+      childrenScore = 3.8 + guruWave * 0.5;
       if ([5, 9].includes(munthaHouse)) childrenScore += 0.5;
     } else {
-      childrenScore = 3.7 + guruWave * 0.4; // Family lineage legacy & bliss
+      childrenScore = 3.7 + guruWave * 0.4;
     }
     childrenScore = Math.max(1.5, Math.min(5.0, Math.round(childrenScore * 10) / 10));
 
-    // Overall Composite (Average of all 9 pillars)
-    const overallScore = Math.round(
-      ((healthScore + jobScore + wealthScore + relationsScore + eduScore + mentalScore + nameFameScore + propertyScore + childrenScore) / 9) * 10
-    ) / 10;
+    const overallScore =
+      Math.round(
+        ((healthScore +
+          jobScore +
+          wealthScore +
+          relationsScore +
+          eduScore +
+          mentalScore +
+          nameFameScore +
+          propertyScore +
+          childrenScore) /
+          9) *
+          10
+      ) / 10;
 
-    let theme = prediction ? prediction.themeTitle : `Age ${age}: Muntha in House ${munthaHouse}`;
+    const theme = prediction ? prediction.themeTitle : `Age ${age}: Muntha in House ${munthaHouse}`;
     let trigger = '';
     if ([10, 11].includes(munthaHouse)) {
-      trigger = `Muntha in H${munthaHouse} activates high professional authority and cash surplus.`;
+      trigger = `Muntha in H${munthaHouse} activates professional authority and surplus.`;
     } else if ([4, 9].includes(munthaHouse)) {
-      trigger = `Jupiter & 9th/4th house harmony elevates education, inner peace, and divine fortune.`;
+      trigger = `Jupiter & 9th/4th house harmony elevates education, peace, and fortune.`;
     } else if ([6, 8, 12].includes(munthaHouse)) {
-      trigger = `Trika House ${munthaHouse} transit prompts health vigilance and spiritual restructuring.`;
+      trigger = `Trika House ${munthaHouse} transit prompts health vigilance and restructuring.`;
     } else {
       trigger = `Balanced Gochar configuration with steady Ashtakavarga energy.`;
     }
@@ -309,19 +261,11 @@ export function YearlyPredictions({
       Overall: overallScore,
       theme,
       trigger,
-      majorTransits: prediction ? prediction.majorTransitsSummary : null,
-      triggeredPlanets: prediction ? prediction.lifePathSynthesis?.triggeredNatalPlanets : [],
     };
   });
 
-  // Find data point for current actual year and score for primary active aspect
-  const currentYearDataPoint = chartData.find((d) => d.year === currentActualYear);
   const primaryAspectKey = activeAspects[0] || 'Overall';
-  const currentYearScore = currentYearDataPoint
-    ? ((currentYearDataPoint as any)[primaryAspectKey] as number) || currentYearDataPoint.Overall || 3.8
-    : 3.8;
 
-  // Filter data points based on 1, 5, or 10 year interval, ensuring current year is always included
   const visibleChartData = useMemo(() => {
     const filtered = chartData.filter((d) => d.age % graphPeriod === 0);
     const hasCurrent = filtered.some((d) => d.year === currentActualYear);
@@ -339,20 +283,19 @@ export function YearlyPredictions({
       const data = payload[0].payload;
       const isMonthly = !!data.monthShort;
       return (
-        <div className="bg-white p-2.5 rounded-lg border border-amber-300 shadow-xl text-[11px] max-w-xs z-50">
+        <div className="bg-white p-2.5 rounded-lg border border-stone-300 shadow-lg text-[11.5px] max-w-xs z-50">
           <div className="flex items-center justify-between border-b border-stone-100 pb-1 mb-1">
-            <span className="font-bold text-stone-900 text-[12px]">
-              {isMonthly ? `${data.monthName}` : `Age ${data.age} (Year ${data.year})`}
+            <span className="font-bold text-stone-900">
+              {isMonthly ? data.monthName : `Age ${data.age} (${data.year})`}
             </span>
-            <span className="font-bold text-amber-800">{`Overall: ${data.Overall}/5`}</span>
+            <span className="font-bold text-[#9E2A33]">{`Overall: ${data.Overall}/5`}</span>
           </div>
-          <p className="text-amber-900 font-semibold mb-1.5 text-[10.5px] leading-tight">
+          <p className="text-stone-700 font-medium mb-1 leading-tight">
             {isMonthly ? data.tagline : data.theme}
           </p>
-          
-          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 mb-1.5 text-[10.5px]">
+          <div className="space-y-0.5 mb-1">
             {payload.map((entry: any, index: number) => (
-              <div key={index} className="flex justify-between items-center space-x-1">
+              <div key={index} className="flex justify-between items-center gap-2">
                 <span style={{ color: entry.color }} className="font-semibold">
                   {entry.name}:
                 </span>
@@ -360,23 +303,9 @@ export function YearlyPredictions({
               </div>
             ))}
           </div>
-
           {!isMonthly && (
-            <div className="border-t border-amber-100 pt-1 text-stone-600 text-[10px] leading-tight">
-              <strong className="text-stone-900">Planetary Driver:</strong> {data.trigger}
-            </div>
-          )}
-          {isMonthly && (
-            <div className="border-t border-amber-100 pt-1 text-stone-700 text-[10px] space-y-0.5">
-              <div>
-                <strong className="text-amber-950">Planetary Driver:</strong>{' '}
-                <span className="text-stone-700">
-                  {data.jobDriver ? data.jobDriver.split(';')[0] : data.tagline}
-                </span>
-              </div>
-              <div className="text-amber-800 text-[9px] font-semibold italic">
-                Click node to select {data.monthShort} Gochar details
-              </div>
+            <div className="border-t border-stone-100 pt-1 text-stone-600 text-[10.5px]">
+              <strong>Driver:</strong> {data.trigger}
             </div>
           )}
         </div>
@@ -398,7 +327,7 @@ export function YearlyPredictions({
 
   const MONTH_NAMES = [
     'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'July', 'August', 'September', 'October', 'November', 'December',
   ];
 
   const SOLAR_INGRESSES = [
@@ -421,7 +350,8 @@ export function YearlyPredictions({
       return monthlyPredictions;
     }
     const list: MonthWiseTransitPrediction[] = [];
-    const source = monthlyPredictions && monthlyPredictions.length > 0 ? monthlyPredictions : ALL_MONTH_WISE_PREDICTIONS;
+    const source =
+      monthlyPredictions && monthlyPredictions.length > 0 ? monthlyPredictions : ALL_MONTH_WISE_PREDICTIONS;
     for (let m = 1; m <= 12; m++) {
       const mm = String(m).padStart(2, '0');
       const key = `${currentYearPred.year}-${mm}`;
@@ -495,12 +425,7 @@ export function YearlyPredictions({
       const yrShort = parts[1] ? `'${parts[1].slice(2)}` : '';
       const shortName = monthScopeMode === 'rolling25' ? `${mNameShort} ${yrShort}` : mNameShort;
 
-      // Authentic, validated Parashari Gochar planetary transit calculation
-      const aspectEffects = calculateMonthGocharAspectScores(
-        natalLagnaRasi,
-        natalMoonRasi,
-        m.monthKey
-      );
+      const aspectEffects = calculateMonthGocharAspectScores(natalLagnaRasi, natalMoonRasi, m.monthKey);
 
       return {
         monthKey: m.monthKey,
@@ -531,17 +456,13 @@ export function YearlyPredictions({
   }, [yearMonths, monthScopeMode, natalLagnaRasi, natalMoonRasi]);
 
   const activeMonthDataPoint = useMemo(() => {
-    return (
-      monthlyChartData.find((d) => d.monthKey === activeMonthData.monthKey) ||
-      monthlyChartData[0]
-    );
+    return monthlyChartData.find((d) => d.monthKey === activeMonthData.monthKey) || monthlyChartData[0];
   }, [monthlyChartData, activeMonthData]);
 
   const selectedMonthScore = activeMonthDataPoint
     ? ((activeMonthDataPoint as any)[primaryAspectKey] as number) || activeMonthDataPoint.Overall
     : 4.0;
 
-  // Reset AI synthesis when year or user changes
   useEffect(() => {
     setAiLifePath(null);
     setAiLifePathError(null);
@@ -591,1428 +512,727 @@ export function YearlyPredictions({
       }
       setAiLifePath(data);
     } catch (err: any) {
-      setAiLifePathError(
-        err.message || 'Unable to generate AI life-path forecast right now. Showing Vedic calculation below.'
-      );
+      setAiLifePathError(err.message || 'Unable to generate life-path forecast right now.');
     } finally {
       setIsLoadingAiLifePath(false);
     }
   };
 
-  return (
-    <div className="bg-white/95 backdrop-blur-sm rounded-lg border border-amber-200/90 shadow-3xs overflow-hidden">
-      {/* Top Controls & Year Selector Bar */}
-      <div className="px-2.5 py-2 bg-gradient-to-r from-amber-50/80 via-[#FAF8F5] to-white border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
-        <div className="w-full flex items-center justify-between gap-2">
-          <span className="font-vedic font-bold text-stone-700 text-[12px] uppercase tracking-wide">
-            Select Year / Forecast Horizon:
-          </span>
+  const monthlyAspectRows = [
+    {
+      key: 'Job',
+      label: 'Career & Work',
+      score: activeMonthDataPoint.Job,
+      driver: activeMonthDataPoint.jobDriver || 'Workplace stability supported by Shani & Surya Gochar.',
+    },
+    {
+      key: 'Wealth',
+      label: 'Wealth & Finance',
+      score: activeMonthDataPoint.Wealth,
+      driver: activeMonthDataPoint.wealthDriver || 'Dhana yoga flow and liquid reserve management.',
+    },
+    {
+      key: 'Health',
+      label: 'Health & Vitality',
+      score: activeMonthDataPoint.Health,
+      driver: activeMonthDataPoint.healthDriver || 'Solar Prana vitality and seasonal Ayurvedic balance.',
+    },
+    {
+      key: 'Relations',
+      label: 'Love & Family',
+      score: activeMonthDataPoint.Relations,
+      driver: activeMonthDataPoint.relationsDriver || 'Shukra-Kalatra harmony and mutual domestic respect.',
+    },
+    {
+      key: 'Education',
+      label: 'Intellect & Study',
+      score: activeMonthDataPoint.Education,
+      driver: activeMonthDataPoint.educationDriver || 'Budha-Buddhi acumen, exam retention, and cognitive agility.',
+    },
+    {
+      key: 'Mental',
+      label: 'Mental Peace',
+      score: activeMonthDataPoint.Mental,
+      driver: activeMonthDataPoint.mentalDriver || 'Composed emotional poise and lunar serenity.',
+    },
+    {
+      key: 'NameFame',
+      label: 'Name & Fame',
+      score: activeMonthDataPoint.NameFame,
+      driver: activeMonthDataPoint.nameFameDriver || 'Public prestige, leadership honor, and Kirti.',
+    },
+    {
+      key: 'Property',
+      label: 'Property & Assets',
+      score: activeMonthDataPoint.Property,
+      driver: activeMonthDataPoint.propertyDriver || 'Bhoomi yoga stability and real estate equity.',
+    },
+    {
+      key: 'Children',
+      label: 'Children & Progeny',
+      score: activeMonthDataPoint.Children,
+      driver: activeMonthDataPoint.childrenDriver || 'Putra-Bhava growth, schooling progress, and harmony.',
+    },
+  ];
 
-          {/* Year Selection Deck of Cards */}
-          <div className="flex items-center gap-1 shrink-0 overflow-x-auto max-w-[400px]" ref={scrollRef}>
-            {yearlyPredictions.map((yp) => {
-              const isSelected = yp.year === currentYearPred.year;
-              return (
-                <div
-                  key={yp.year}
-                  onClick={() => onSelectYear(yp.year)}
-                  className={`rounded-md px-2.5 py-1 text-[12px] font-vedic font-bold transition-all cursor-pointer border ${isSelected ? 'active-year ' : ''} ${
-                    isSelected
-                      ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 text-amber-950 shadow-2xs'
-                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  {yp.year}
-                </div>
-              );
-            })}
+  const scorecardRows = [
+    { label: 'Dharma (Purpose & Luck)', score: lifePath.lifePathScorecard?.dharmaAlignment ?? 88 },
+    { label: 'Artha (Career & Wealth)', score: lifePath.lifePathScorecard?.arthaMomentum ?? 85 },
+    { label: 'Kama (Relationships & Goals)', score: lifePath.lifePathScorecard?.kamaHarmony ?? 82 },
+    { label: 'Moksha (Inner Mastery)', score: lifePath.lifePathScorecard?.mokshaClarity ?? 86 },
+    { label: 'Name & Fame (Kirti / Honor)', score: lifePath.lifePathScorecard?.nameAndFameScore ?? 92 },
+    { label: 'Property & Real Estate (Bhumi)', score: lifePath.lifePathScorecard?.propertyScore ?? 89 },
+    { label: 'Children & Progeny (Santan Sukh)', score: lifePath.lifePathScorecard?.childrenScore ?? 90 },
+  ];
+
+  const purusharthaRows = [
+    { title: 'Dharma (H1 · H5 · H9)', subtitle: 'Life Purpose & Fortune', text: lifePath.purusharthaMatrix.dharma },
+    { title: 'Artha (H2 · H6 · H10)', subtitle: 'Material Rise & Vocation', text: lifePath.purusharthaMatrix.artha },
+    { title: 'Kama (H3 · H7 · H11)', subtitle: 'Alliances & Desires', text: lifePath.purusharthaMatrix.kama },
+    { title: 'Moksha (H4 · H8 · H12)', subtitle: 'Peace & Inner Awakening', text: lifePath.purusharthaMatrix.moksha },
+  ];
+
+  const pillarRows = [
+    { label: 'Career & Job', text: currentYearPred.pillars.careerAndJob },
+    { label: 'Wealth & Business', text: currentYearPred.pillars.wealthAndBusiness },
+    { label: 'Name & Fame', text: currentYearPred.pillars.nameAndFame },
+    { label: 'Property & Assets', text: currentYearPred.pillars.propertyAndAssets },
+    { label: 'Children & Progeny', text: currentYearPred.pillars.childrenAndProgeny },
+    { label: 'Marriage & Family', text: currentYearPred.pillars.marriageAndFamily },
+    { label: 'Health & Vitality', text: currentYearPred.pillars.healthAndVitality },
+    { label: 'Education & Intellect', text: currentYearPred.pillars.educationAndIntellect },
+    { label: 'Mental State & Spirit', text: currentYearPred.pillars.mentalStateAndSpirit },
+  ];
+
+  return (
+    <div className="space-y-6 text-stone-800">
+      {/* Year Selector & Sub-View Folder Tabs */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-vedic font-bold text-stone-900 text-[15px]">
+              {currentYearPred.year} Yearly &amp; Life-Path Forecast — {userName}
+            </h3>
+            <p className="text-[12.5px] text-stone-600">
+              Age {currentYearPred.ageInYear} · Varsheshwara: <strong>{currentYearPred.varsheshwara}</strong> · Muntha: House {currentYearPred.munthaHouse} ({currentYearPred.munthaRasi})
+            </p>
           </div>
+
+          <div className="flex items-center gap-2 text-[13px]">
+            <label htmlFor="yearly-select" className="text-stone-600 font-medium">
+              Year:
+            </label>
+            <select
+              id="yearly-select"
+              value={currentYearPred.year}
+              onChange={(e) => onSelectYear(Number(e.target.value))}
+              className="bg-white border border-stone-300 rounded-md px-2.5 py-1 font-semibold text-stone-900 cursor-pointer"
+            >
+              {yearlyPredictions.map((yp) => (
+                <option key={yp.year} value={yp.year}>
+                  {yp.year}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Folder Tabs */}
+        <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto scrollbar-none text-[13px]">
+          {[
+            { id: 'all', label: 'Complete Forecast' },
+            { id: '1month', label: `Month Focus (${activeMonthData.monthName.split(' ')[0]})` },
+            { id: 'lifepath', label: 'Life-Path & Birth Chart' },
+            { id: 'monthly', label: 'Monthly Breakdown' },
+            { id: 'pillars', label: '9 Pillars & Quarters' },
+          ].map((mode) => {
+            const isActive = activeSubView === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setActiveSubView(mode.id as any)}
+                className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  isActive
+                    ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                    : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+                }`}
+              >
+                {mode.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Main Yearly Dossier Content (Scrollable Container to reduce page length) */}
-      <div className={`p-2.5 space-y-2.5 ${isScrollBounded ? 'max-h-[600px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-amber-300 hover:scrollbar-thumb-amber-400 scrollbar-track-stone-100' : ''}`}>
-        {/* Sub-Module Lens Deck of Cards (Relocated Below) */}
-        <div className="flex flex-wrap items-center justify-between gap-1 p-2 bg-gradient-to-r from-amber-50/70 via-[#FAF8F5] to-white rounded-md border border-amber-200/80">
-          <div className="flex flex-wrap items-center gap-1">
-            {[
-              { id: 'all', label: 'Complete Forecast' },
-              { id: '1month', label: `1-Month Focus (${activeMonthData.monthName.split(' ')[0]})` },
-              { id: 'lifepath', label: 'Life-Path & Birth Chart' },
-              { id: 'monthly', label: 'Monthly Breakdown' },
-              { id: 'pillars', label: '9 Pillars & Quarters' },
-            ].map((mode) => {
-              const isActive = activeSubView === mode.id;
-              return (
-                <div
-                  key={mode.id}
-                  onClick={() => setActiveSubView(mode.id as any)}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-vedic font-bold transition-all cursor-pointer border ${
-                    isActive
-                      ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 text-amber-950 shadow-2xs'
-                      : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                  }`}
-                >
-                  {mode.label}
-                </div>
-              );
-            })}
+      {/* Section 1: Trend Curve Chart + Validated Aspect Score Table */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
             <button
               type="button"
-              onClick={() => setIsScrollBounded(!isScrollBounded)}
-              className={`rounded-md px-2 py-0.5 text-[11px] font-vedic font-bold transition-all cursor-pointer border ${
-                isScrollBounded
-                  ? 'bg-amber-100/90 text-amber-950 border-amber-300 shadow-2xs'
-                  : 'bg-white border-stone-200/80 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
+              onClick={() => {
+                setGraphViewMode('monthly');
+                setMonthScopeMode('rolling25');
+              }}
+              className={`px-2.5 py-1 rounded border cursor-pointer ${
+                graphViewMode === 'monthly' && monthScopeMode === 'rolling25'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-semibold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3]'
               }`}
-              title={isScrollBounded ? 'Scrollable container active (reduces page length). Click to expand.' : 'Page expanded. Click to enable compact scroll view.'}
             >
-              {isScrollBounded ? 'Scroll: 600px' : 'Expanded'}
+              25-Month Rolling Curve
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setGraphViewMode('monthly');
+                setMonthScopeMode('year');
+              }}
+              className={`px-2.5 py-1 rounded border cursor-pointer ${
+                graphViewMode === 'monthly' && monthScopeMode === 'year'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-semibold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3]'
+              }`}
+            >
+              12-Month ({currentYearPred.year})
+            </button>
+            <button
+              type="button"
+              onClick={() => setGraphViewMode('annual')}
+              className={`px-2.5 py-1 rounded border cursor-pointer ${
+                graphViewMode === 'annual'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-semibold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3]'
+              }`}
+            >
+              Annual Trend (Years)
+            </button>
+
+            {graphViewMode === 'annual' && (
+              <div className="flex items-center gap-1 ml-2">
+                <span className="text-stone-600 text-[12px]">Interval:</span>
+                {[1, 5, 10].map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    onClick={() => setGraphPeriod(period as 1 | 5 | 10)}
+                    className={`px-2 py-0.5 rounded border text-[12px] cursor-pointer ${
+                      graphPeriod === period
+                        ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-semibold'
+                        : 'bg-white border-stone-300 text-stone-700'
+                    }`}
+                  >
+                    {period}Y
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 text-[11.5px]">
+            {aspectOptions.map((aspect) => {
+              const isSelected = activeAspects.includes(aspect.key);
+              return (
+                <button
+                  key={aspect.key}
+                  type="button"
+                  onClick={() => toggleAspect(aspect.key)}
+                  className={`px-2 py-0.5 rounded border cursor-pointer ${
+                    isSelected ? 'font-bold text-stone-900' : 'border-stone-200 text-stone-600 bg-white'
+                  }`}
+                  style={{
+                    backgroundColor: isSelected ? `${aspect.color}20` : undefined,
+                    borderColor: isSelected ? aspect.color : undefined,
+                  }}
+                >
+                  {aspect.label}
+                </button>
+              );
+            })}
+            {activeAspects.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setActiveAspects(['Overall'])}
+                className="text-[#9E2A33] hover:text-[#7A1C24] underline px-1 cursor-pointer"
+              >
+                Reset
+              </button>
+            )}
           </div>
         </div>
 
-
-        {/* Dynamic Trends Graph (Responds to Selected Month & Year) */}
-        <div className="h-72 sm:h-80 mt-3 bg-white rounded-lg border border-amber-200/90 p-2.5 shadow-2xs flex flex-col justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-            {/* Graph View Mode Switcher + Aspect Selection Buttons */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {/* Graph View Mode Switcher */}
-              <div className="flex flex-wrap items-center gap-0.5 bg-stone-100 p-0.5 rounded border border-stone-200">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGraphViewMode('monthly');
-                    setMonthScopeMode('rolling25');
-                  }}
-                  className={`text-[10.5px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${
-                    graphViewMode === 'monthly' && monthScopeMode === 'rolling25'
-                      ? 'bg-amber-700 text-white font-black shadow-2xs'
-                      : 'text-stone-700 hover:text-stone-900'
-                  }`}
-                >
-                  🔄 25-Month Rolling Curve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGraphViewMode('monthly');
-                    setMonthScopeMode('year');
-                  }}
-                  className={`text-[10.5px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${
-                    graphViewMode === 'monthly' && monthScopeMode === 'year'
-                      ? 'bg-amber-700 text-white font-black shadow-2xs'
-                      : 'text-stone-700 hover:text-stone-900'
-                  }`}
-                >
-                  📊 12-Month ({currentYearPred.year})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setGraphViewMode('annual')}
-                  className={`text-[10.5px] font-bold px-2 py-0.5 rounded cursor-pointer transition-all ${
-                    graphViewMode === 'annual'
-                      ? 'bg-amber-700 text-white font-black shadow-2xs'
-                      : 'text-stone-700 hover:text-stone-900'
-                  }`}
-                >
-                  📈 Annual Trend (Years)
-                </button>
-              </div>
-
-              {/* Aspect Selection Buttons */}
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-[10.5px] font-bold text-stone-600 ml-1">Aspects:</span>
-                {aspectOptions.map((aspect) => {
-                  const isSelected = activeAspects.includes(aspect.key);
-                  return (
-                    <button
-                      key={aspect.key}
-                      type="button"
-                      onClick={() => toggleAspect(aspect.key)}
-                      className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded transition-all cursor-pointer border ${
-                        isSelected
-                          ? 'border-amber-400 text-amber-950 shadow-2xs'
-                          : 'border-stone-200 text-stone-500 hover:text-stone-800 bg-white'
-                      }`}
-                      style={{
-                        backgroundColor: isSelected ? `${aspect.color}25` : 'transparent',
-                        borderColor: isSelected ? aspect.color : undefined,
-                      }}
-                    >
-                      {aspect.label}
-                    </button>
-                  );
-                })}
-                {activeAspects.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveAspects(['Overall'])}
-                    className="text-[10px] font-semibold text-amber-800 hover:text-amber-950 underline px-1 py-0.5 cursor-pointer ml-0.5"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Interval Control */}
-            <div className="flex items-center space-x-2">
-
-              {graphViewMode === 'annual' && (
-                <div className="flex items-center space-x-1">
-                  <span className="text-[11px] font-bold text-stone-600">Interval:</span>
-                  {[1, 5, 10].map((period) => (
-                    <button
-                      key={period}
-                      type="button"
-                      onClick={() => setGraphPeriod(period as 1 | 5 | 10)}
-                      className={`text-[10.5px] font-bold px-1.5 py-0.5 rounded transition-all cursor-pointer border ${
-                        graphPeriod === period
-                          ? 'bg-amber-100 border-amber-400 text-amber-950 font-black shadow-2xs'
-                          : 'bg-white border-stone-200 text-stone-600 hover:bg-[#FAF8F5]'
-                      }`}
-                    >
-                      {period}Y
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex-1 w-full min-h-[200px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={graphViewMode === 'monthly' ? monthlyChartData : visibleChartData}
-                margin={{ top: 12, right: 10, left: -20, bottom: 0 }}
-                onClick={(e: any) => {
-                  if (graphViewMode === 'monthly' && e && e.activePayload && e.activePayload[0]) {
-                    const mKey = e.activePayload[0].payload.monthKey;
-                    if (mKey) handleMonthSelect(mKey);
-                  }
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#F5F5F4" />
-                <XAxis 
-                  dataKey={graphViewMode === 'monthly' ? 'monthShort' : 'year'} 
-                  tick={{ fontSize: 10, fill: '#57534E', fontWeight: 600 }}
-                  interval="preserveStartEnd"
-                />
-                <YAxis 
-                  domain={[1, 5]} 
-                  ticks={[1, 2, 3, 4, 5]} 
-                  tick={{ fontSize: 10, fill: '#57534E', fontWeight: 600 }}
-                  tickFormatter={(v) => `${v}.0`}
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '2px' }} iconSize={8} />
-
-                {/* VERTICAL REFERENCE LINE AT SELECTED MONTH / YEAR */}
-                <ReferenceLine
-                  x={graphViewMode === 'monthly' ? activeMonthDataPoint.monthShort : selectedYear}
-                  stroke="#D97706"
-                  strokeWidth={2.5}
-                  strokeDasharray="4 4"
-                  label={{
-                    value: graphViewMode === 'monthly'
-                      ? `SELECTED: ${activeMonthDataPoint.monthShort}`
-                      : `SELECTED YEAR: ${selectedYear}`,
-                    fill: '#92400E',
-                    fontSize: 9.5,
-                    fontWeight: 'bold',
-                    position: 'top',
-                  }}
-                />
-
-                {/* HORIZONTAL REFERENCE LINE AT SELECTED MONTH SCORE LEVEL */}
-                <ReferenceLine
-                  y={selectedMonthScore}
-                  stroke="#D97706"
-                  strokeWidth={1.5}
-                  strokeDasharray="4 4"
-                  label={{
-                    value: `${activeMonthDataPoint.monthShort} (${selectedMonthScore.toFixed(1)}/5)`,
-                    fill: '#92400E',
-                    fontSize: 9,
-                    fontWeight: 'bold',
-                    position: 'right',
-                  }}
-                />
-
-                {aspectOptions.map((aspect) => (
+        <div className="h-72 sm:h-80 w-full border border-stone-200 rounded-lg p-3 bg-white">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={graphViewMode === 'monthly' ? monthlyChartData : visibleChartData}
+              margin={{ top: 14, right: 12, left: -16, bottom: 0 }}
+              onClick={(e: any) => {
+                if (graphViewMode === 'monthly' && e && e.activePayload && e.activePayload[0]) {
+                  const mKey = e.activePayload[0].payload.monthKey;
+                  if (mKey) handleMonthSelect(mKey);
+                }
+              }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#F5F5F4" />
+              <XAxis
+                dataKey={graphViewMode === 'monthly' ? 'monthShort' : 'year'}
+                tick={{ fontSize: 11, fill: '#57534E', fontWeight: 600 }}
+                interval="preserveStartEnd"
+              />
+              <YAxis
+                domain={[1, 5]}
+                ticks={[1, 2, 3, 4, 5]}
+                tick={{ fontSize: 11, fill: '#57534E', fontWeight: 600 }}
+                tickFormatter={(v) => `${v}.0`}
+              />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '4px' }} iconSize={8} />
+              <ReferenceLine
+                x={graphViewMode === 'monthly' ? activeMonthDataPoint.monthShort : selectedYear}
+                stroke="#C4554D"
+                strokeWidth={2}
+                strokeDasharray="4 4"
+              />
+              <ReferenceLine
+                y={selectedMonthScore}
+                stroke="#C4554D"
+                strokeWidth={1}
+                strokeDasharray="4 4"
+              />
+              {aspectOptions.map(
+                (aspect) =>
                   activeAspects.includes(aspect.key) && (
-                    <Line 
+                    <Line
                       key={aspect.key}
-                      type="monotone" 
-                      dataKey={aspect.key} 
+                      type="monotone"
+                      dataKey={aspect.key}
                       name={aspect.label}
-                      stroke={aspect.color} 
-                      strokeWidth={aspect.key === 'Overall' ? 3 : 2}
-                      dot={{ r: 3.5, fill: aspect.color }}
-                      activeDot={{ r: 6 }}
+                      stroke={aspect.color}
+                      strokeWidth={aspect.key === 'Overall' ? 2.5 : 1.8}
+                      dot={{ r: 3, fill: aspect.color }}
+                      activeDot={{ r: 5 }}
                       connectNulls={true}
                     />
                   )
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+              )}
+            </LineChart>
+          </ResponsiveContainer>
         </div>
 
-        {/* VALIDATED ASTROLOGICAL GOCHAR EFFECTS BREAKDOWN PANEL */}
+        {/* Clean Validated Aspect Score Table (replaces 9 colored cards) */}
         {graphViewMode === 'monthly' && (
-          <div className="bg-white rounded-lg border border-amber-300/80 p-3 shadow-2xs space-y-2 mt-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-amber-200/70 pb-2">
-              <div className="flex items-center space-x-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-                <div>
-                  <h4 className="font-vedic font-black text-stone-950 text-[13.5px] uppercase tracking-wider">
-                    Validated Transit Effects: {activeMonthData.monthName}
-                  </h4>
-                  <p className="text-[11px] text-stone-600 font-medium">
-                    Brihat Parashara Gochar rules from Janma Moon ({VEDIC_RASIS[natalMoonRasi - 1]?.sanskritName}) &amp; Lagna ({VEDIC_RASIS[natalLagnaRasi - 1]?.sanskritName})
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2 shrink-0">
-                <span className="text-[11px] font-bold text-amber-950 bg-amber-100/90 border border-amber-300 px-2 py-0.5 rounded flex items-center space-x-1">
-                  <span>Overall Gochar Index:</span>
-                  <strong className="text-amber-900 font-black">{activeMonthDataPoint.Overall?.toFixed(1)}/5.0</strong>
-                </span>
-              </div>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-vedic font-bold text-stone-900 text-[14px]">
+                Transit Aspect Scores for {activeMonthData.monthName} (Overall {activeMonthDataPoint.Overall?.toFixed(1)}/5.0)
+              </h4>
+              <span className="text-[12px] text-stone-500">Click any row to toggle its line on the graph</span>
             </div>
-
-            {/* Grid of Validated Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1 text-[11px]">
-              {[
-                {
-                  key: 'Job',
-                  label: 'Career & Work',
-                  score: activeMonthDataPoint.Job,
-                  color: '#059669',
-                  bg: 'bg-emerald-50/70',
-                  border: 'border-emerald-200',
-                  driver: (activeMonthDataPoint as any).jobDriver || 'Workplace stability supported by Shani & Surya Gochar.',
-                  icon: Briefcase,
-                },
-                {
-                  key: 'Wealth',
-                  label: 'Wealth & Finance',
-                  score: activeMonthDataPoint.Wealth,
-                  color: '#CA8A04',
-                  bg: 'bg-yellow-50/70',
-                  border: 'border-yellow-200',
-                  driver: (activeMonthDataPoint as any).wealthDriver || 'Dhana yoga flow and liquid reserve management.',
-                  icon: TrendingUp,
-                },
-                {
-                  key: 'Health',
-                  label: 'Health & Vitality',
-                  score: activeMonthDataPoint.Health,
-                  color: '#0284C7',
-                  bg: 'bg-sky-50/70',
-                  border: 'border-sky-200',
-                  driver: (activeMonthDataPoint as any).healthDriver || 'Solar Prana vitality and seasonal Ayurvedic balance.',
-                  icon: Activity,
-                },
-                {
-                  key: 'Relations',
-                  label: 'Love & Family',
-                  score: activeMonthDataPoint.Relations,
-                  color: '#E11D48',
-                  bg: 'bg-rose-50/70',
-                  border: 'border-rose-200',
-                  driver: (activeMonthDataPoint as any).relationsDriver || 'Shukra-Kalatra harmony and mutual domestic respect.',
-                  icon: Heart,
-                },
-                {
-                  key: 'Education',
-                  label: 'Intellect & Study',
-                  score: activeMonthDataPoint.Education,
-                  color: '#6366F1',
-                  bg: 'bg-indigo-50/70',
-                  border: 'border-indigo-200',
-                  driver: (activeMonthDataPoint as any).educationDriver || 'Budha-Buddhi acumen, exam retention, and cognitive agility.',
-                  icon: GraduationCap,
-                },
-                {
-                  key: 'Mental',
-                  label: 'Mental Peace',
-                  score: activeMonthDataPoint.Mental,
-                  color: '#9333EA',
-                  bg: 'bg-purple-50/70',
-                  border: 'border-purple-200',
-                  driver: (activeMonthDataPoint as any).mentalDriver || 'Composed emotional poise and lunar serenity.',
-                  icon: Brain,
-                },
-                {
-                  key: 'NameFame',
-                  label: 'Name & Fame',
-                  score: activeMonthDataPoint.NameFame,
-                  color: '#B45309',
-                  bg: 'bg-amber-50/70',
-                  border: 'border-amber-200',
-                  driver: (activeMonthDataPoint as any).nameFameDriver || 'Public prestige, leadership honor, and Kirti.',
-                  icon: Award,
-                },
-                {
-                  key: 'Property',
-                  label: 'Property & Assets',
-                  score: activeMonthDataPoint.Property,
-                  color: '#0D9488',
-                  bg: 'bg-teal-50/70',
-                  border: 'border-teal-200',
-                  driver: (activeMonthDataPoint as any).propertyDriver || 'Bhoomi yoga stability and real estate equity.',
-                  icon: Home,
-                },
-                {
-                  key: 'Children',
-                  label: 'Children & Progeny',
-                  score: activeMonthDataPoint.Children,
-                  color: '#EA580C',
-                  bg: 'bg-orange-50/70',
-                  border: 'border-orange-200',
-                  driver: (activeMonthDataPoint as any).childrenDriver || 'Putra-Bhava growth, schooling progress, and harmony.',
-                  icon: Baby,
-                },
-              ].map((item) => {
-                const isAspectActive = activeAspects.includes(item.key);
-                return (
-                  <div
-                    key={item.key}
-                    onClick={() => toggleAspect(item.key)}
-                    className={`rounded-md p-2 border transition-all cursor-pointer ${item.bg} ${item.border} ${
-                      isAspectActive ? 'ring-2 ring-amber-400 shadow-2xs' : 'hover:border-amber-400 opacity-90'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold flex items-center space-x-1" style={{ color: item.color }}>
-                        <item.icon className="w-3.5 h-3.5" />
-                        <span>{item.label}</span>
-                      </span>
-                      <span
-                        className="px-1.5 py-0.2 rounded font-black text-[10px] text-white"
-                        style={{ backgroundColor: item.color }}
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[12.5px] border-collapse">
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3 w-44">Life Aspect</th>
+                    <th className="py-2 px-3 w-24">Score</th>
+                    <th className="py-2 px-3 w-24">Curve</th>
+                    <th className="py-2 px-3">Astrological Driver</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {monthlyAspectRows.map((row) => {
+                    const isAspectActive = activeAspects.includes(row.key);
+                    return (
+                      <tr
+                        key={row.key}
+                        onClick={() => toggleAspect(row.key)}
+                        className={`cursor-pointer ${isAspectActive ? 'bg-[#FFF1EE]' : 'hover:bg-[#FFF8F6]'}`}
                       >
-                        {item.score?.toFixed(1)}/5
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-stone-700 leading-snug line-clamp-3">
-                      {item.driver}
-                    </p>
-                    <div className="mt-1 pt-1 border-t border-stone-200/50 flex items-center justify-between text-[9px] text-stone-500">
-                      <span>Click to toggle graph line</span>
-                      <span className="font-bold">{isAspectActive ? '● ON' : '○ OFF'}</span>
-                    </div>
-                  </div>
-                );
-              })}
+                        <td className="py-2 px-3 font-semibold text-stone-900 whitespace-nowrap">{row.label}</td>
+                        <td className="py-2 px-3 font-mono font-bold text-stone-900 whitespace-nowrap">
+                          {row.score?.toFixed(1)} / 5
+                        </td>
+                        <td className="py-2 px-3 whitespace-nowrap text-[#9E2A33] font-semibold">
+                          {isAspectActive ? 'Shown' : 'Hidden'}
+                        </td>
+                        <td className="py-2 px-3 text-stone-700 leading-relaxed">{row.driver}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
+      </section>
 
-        {/* =====================================================================
-            YEARLY MONTH-BY-MONTH GOCHAR & TRANSIT PREDICTIONS (CURRENT MONTH DEFAULT)
-            ===================================================================== */}
-        {(activeSubView === 'all' || activeSubView === 'monthly' || activeSubView === '1month') && (
-          <div className="bg-gradient-to-br from-[#FAF8F5] via-white to-amber-50/40 rounded-lg border border-amber-300/90 p-2.5 space-y-2.5 shadow-3xs">
-            {/* Section Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/80 pb-2">
-              <div className="space-y-0.5">
-                <div className="flex items-center space-x-1.5">
-                  <Calendar className="w-4 h-4 text-amber-800" />
-                  <h4 className="font-vedic font-black text-stone-950 text-[14px] uppercase tracking-wider">
-                    {monthScopeMode === 'rolling25' ? '25-Month Rolling Transit Stream' : `${currentYearPred.year} Month-by-Month Gochar & Transit Predictions`}
-                  </h4>
-                </div>
-                <p className="text-[12px] text-stone-600 font-medium">
-                  {monthScopeMode === 'rolling25'
-                    ? `Showing 12 Months Back ◀ Selected Focus (${activeMonthData.monthName}) ▶ 12 Months Forward`
-                    : `Comprehensive 12-month Gochar stream for ${currentYearPred.year} • Planetary ingresses and Vedic remedies`}
-                </p>
-              </div>
-
-              {/* Controls & Active Month Indicator */}
-              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setMonthScopeMode(monthScopeMode === 'rolling25' ? 'year' : 'rolling25')}
-                  className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded border bg-amber-50 text-amber-950 border-amber-300 hover:bg-amber-100 cursor-pointer shadow-3xs"
-                >
-                  {monthScopeMode === 'rolling25' ? '🔄 25-Month Window' : `📅 Year ${currentYearPred.year}`}
-                </button>
-
-                <span className="px-2.5 py-1 rounded-md bg-amber-100/90 text-amber-950 border border-amber-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-3xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
-                  <span>Selected: <strong>{activeMonthData.monthName}</strong></span>
-                  {activeMonthData.monthKey === currentActualMonthKey && (
-                    <span className="ml-1 px-1.5 py-0.2 rounded bg-amber-700 text-white text-[9px] font-black uppercase tracking-wider">
-                      Current Month
-                    </span>
-                  )}
-                </span>
-              </div>
+      {/* Section 2: Month-by-Month Details */}
+      {(activeSubView === 'all' || activeSubView === 'monthly' || activeSubView === '1month') && (
+        <section className="space-y-4 border-t border-stone-200 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="font-vedic font-bold text-stone-900 text-[15px]">
+                Monthly Gochar Reading — {activeMonthData.monthName}
+              </h4>
+              <p className="text-[12.5px] text-stone-600">
+                {'★'.repeat(activeMonthData.overallRating)} · Auspicious: <strong>{activeMonthData.favorableDays}</strong> · Caution: <strong>{activeMonthData.cautionDays}</strong>
+              </p>
             </div>
 
-            {/* Horizontal Month Jump Navigator Strip */}
-            <div className="overflow-x-auto pb-1 scrollbar-thin">
-              <div className="flex items-center gap-1 min-w-max">
-                {yearMonths.map((m) => {
-                  const isSelected = m.monthKey === activeMonthData.monthKey;
-                  const isTodayMonth = m.monthKey === currentActualMonthKey;
-                  const parts = m.monthName.split(' ');
-                  const monthDisplay = monthScopeMode === 'rolling25' ? `${parts[0]} '${parts[1]?.slice(2)}` : parts[0];
-                  return (
-                    <button
-                      key={m.monthKey}
-                      type="button"
-                      onClick={() => handleMonthSelect(m.monthKey)}
-                      className={`px-2.5 py-1 rounded text-center transition-all cursor-pointer border text-[11px] font-bold ${
-                        isSelected
-                          ? 'bg-amber-100/95 border-amber-500 ring-1 ring-amber-300 text-amber-950 shadow-2xs font-black'
-                          : isTodayMonth
-                          ? 'bg-amber-50/70 border-amber-300 text-amber-900 hover:bg-amber-100/60'
-                          : 'bg-white border-stone-200 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
-                      }`}
-                    >
-                      <div className="flex items-center space-x-1 justify-center">
-                        <span>{monthDisplay}</span>
-                        {isTodayMonth && (
-                          <span className="px-1 py-0.2 rounded bg-amber-600 text-white text-[8px] font-black tracking-tight">
-                            NOW
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[9.5px] font-normal text-amber-700">
-                        {'★'.repeat(m.overallRating)}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Active Month Detailed Dossier Card */}
-            <div className="bg-white rounded-md border border-amber-200/90 p-2.5 space-y-2.5 shadow-2xs">
-              {/* Month Header Banner */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-stone-100 pb-2">
-                <div className="space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-vedic font-black text-stone-950 text-[15px] tracking-tight">
-                      {activeMonthData.monthName} — {activeMonthData.tagline}
-                    </span>
-                    <span className="text-amber-500 text-[13px] font-bold">
-                      {'★'.repeat(activeMonthData.overallRating)}
-                    </span>
-                    {activeMonthData.monthKey === currentActualMonthKey && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-black uppercase tracking-wider">
-                        Active Current Month
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[12px] text-stone-600">
-                    Gochar configuration aligned with Varsheshwara {currentYearPred.varsheshwara} and Muntha in House {currentYearPred.munthaHouse}
-                  </p>
-                </div>
-
-                {/* Favorable vs Caution Days Badges */}
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0 text-[11px]">
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-950 border border-emerald-200 font-bold">
-                    Auspicious: {activeMonthData.favorableDays}
-                  </span>
-                  <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-950 border border-rose-200 font-bold">
-                    Caution: {activeMonthData.cautionDays}
-                  </span>
-                </div>
-              </div>
-
-              {/* Planetary Movements & Ingresses during this month */}
-              {activeMonthData.planetaryMovements && activeMonthData.planetaryMovements.length > 0 && (
-                <div className="space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center space-x-1.5">
-                    <Sun className="w-3.5 h-3.5 text-amber-700" />
-                    <span>Key Planetary Movements &amp; Celestial Ingresses ({activeMonthData.monthName})</span>
-                  </span>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
-                    {activeMonthData.planetaryMovements.map((pm, pidx) => (
-                      <div
-                        key={pidx}
-                        className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5 text-[11px]"
-                      >
-                        <div className="flex items-center justify-between text-stone-900 font-bold">
-                          <span className="text-amber-950 font-black">{pm.planet}</span>
-                          <span className="text-[10px] text-stone-500 font-semibold">{pm.date}</span>
-                        </div>
-                        <div className="font-bold text-stone-800 text-[11.5px] leading-tight">
-                          {pm.event}
-                        </div>
-                        <p className="text-[11px] text-stone-600 leading-snug">
-                          {pm.impactSummary}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 4 Life Domain Pulses for the Month */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center space-x-1">
-                    <Briefcase className="w-3 h-3 text-amber-700" />
-                    <span>Career &amp; Wealth Pulse</span>
-                  </span>
-                  <p className="text-[12px] text-stone-800 leading-snug">
-                    {activeMonthData.careerWealthForecast}
-                  </p>
-                </div>
-
-                <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-rose-900 flex items-center space-x-1">
-                    <Heart className="w-3 h-3 text-rose-700" />
-                    <span>Love &amp; Family Harmony</span>
-                  </span>
-                  <p className="text-[12px] text-stone-800 leading-snug">
-                    {activeMonthData.loveFamilyForecast}
-                  </p>
-                </div>
-
-                <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-sky-900 flex items-center space-x-1">
-                    <Activity className="w-3 h-3 text-sky-700" />
-                    <span>Health &amp; Vitality</span>
-                  </span>
-                  <p className="text-[12px] text-stone-800 leading-snug">
-                    {activeMonthData.healthVitalityForecast}
-                  </p>
-                </div>
-
-                <div className="bg-[#FAF8F5] rounded p-2 border border-stone-200/80 space-y-0.5">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-purple-900 flex items-center space-x-1">
-                    <Brain className="w-3 h-3 text-purple-700" />
-                    <span>Spiritual &amp; Festivals</span>
-                  </span>
-                  <p className="text-[12px] text-stone-800 leading-snug">
-                    {activeMonthData.spiritualForecast}
-                  </p>
-                </div>
-              </div>
-
-              {/* Do's, Don'ts and Monthly Vedic Remedy */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 border-t border-stone-100 text-[11.5px]">
-                {/* Do's */}
-                <div className="bg-emerald-50/40 rounded p-2 border border-emerald-200/70 space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-950 flex items-center space-x-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Monthly Do&apos;s (Karya Siddhi)</span>
-                  </span>
-                  <ul className="space-y-0.5 text-stone-800">
-                    {activeMonthData.dos.map((d, didx) => (
-                      <li key={didx} className="flex items-start space-x-1 leading-snug">
-                        <span className="text-emerald-700 font-bold">•</span>
-                        <span>{d}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Don'ts */}
-                <div className="bg-rose-50/40 rounded p-2 border border-rose-200/70 space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-rose-950 flex items-center space-x-1">
-                    <XCircle className="w-3.5 h-3.5 text-rose-700" />
-                    <span>Monthly Don&apos;ts (Varjya)</span>
-                  </span>
-                  <ul className="space-y-0.5 text-stone-800">
-                    {activeMonthData.donts.map((d, didx) => (
-                      <li key={didx} className="flex items-start space-x-1 leading-snug">
-                        <span className="text-rose-700 font-bold">•</span>
-                        <span>{d}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Monthly Vedic Remedy */}
-                <div className="bg-amber-50/60 rounded p-2 border border-amber-300/80 space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-950 flex items-center space-x-1">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-                    <span>Sacred Monthly Upay ({activeMonthData.monthName})</span>
-                  </span>
-                  <p className="text-[12px] text-stone-900 leading-snug font-medium">
-                    {activeMonthData.remedyOfMonth}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* =====================================================================
-            NEW YEARLY LIFE-PATH FORECAST MODULE (TRANSITS × BIRTH CHART DATA)
-            ===================================================================== */}
-        {(activeSubView === 'all' || activeSubView === 'lifepath') && (
-          <div className="bg-gradient-to-br from-[#FAF8F5] via-white to-amber-50/30 rounded-lg border border-amber-200/90 p-2.5 space-y-2.5 shadow-3xs">
-            {/* Module Header + AI Synthesis Trigger */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-200/60 pb-2">
-              <div className="space-y-0.5">
-                <div className="flex items-center space-x-1.5">
-                  <Compass className="w-4 h-4 text-amber-700" />
-                  <h4 className="font-vedic font-black text-stone-950 text-[14px] uppercase tracking-wider">
-                    {currentYearPred.year} Comprehensive Life-Path Forecast (Birth Chart × Transits)
-                  </h4>
-                </div>
-                <p className="text-[12px] text-stone-600 font-medium">
-                  Synthesizes Natal Lagna ({lagnaName}), Janma Rashi ({moonName}), Bhrigu Age {currentYearPred.ageInYear} Progression, and Guru–Shani Double-Transit
-                </p>
-              </div>
-
+            <div className="flex items-center gap-2 text-[12.5px]">
               <button
                 type="button"
-                onClick={handleGenerateAiLifePath}
-                disabled={isLoadingAiLifePath}
-                className="inline-flex items-center space-x-1.5 bg-stone-900 hover:bg-stone-800 text-white text-[12px] font-bold py-1.5 px-3 rounded transition-colors cursor-pointer disabled:opacity-50 shrink-0 self-start sm:self-auto"
+                onClick={() => setMonthScopeMode(monthScopeMode === 'rolling25' ? 'year' : 'rolling25')}
+                className="px-2.5 py-1 rounded border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-medium cursor-pointer"
               >
-                {isLoadingAiLifePath ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                    <span>Synthesizing {currentYearPred.year} Life-Path...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    <span>AI Life-Path Synthesis ({currentYearPred.year})</span>
-                  </>
-                )}
+                {monthScopeMode === 'rolling25' ? '25-Month Window' : `Year ${currentYearPred.year}`}
               </button>
-            </div>
-
-            {aiLifePathError && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-800 text-[12px] px-2.5 py-1.5 rounded">
-                {aiLifePathError}
-              </div>
-            )}
-
-            {/* AI-Generated Life-Path Dossier (When Triggered) */}
-            {aiLifePath && (
-              <div className="bg-amber-50/70 border border-amber-300 rounded-md p-2.5 space-y-2">
-                <div className="flex items-center justify-between border-b border-amber-200/80 pb-1">
-                  <div className="flex items-center space-x-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-                    <span className="font-vedic font-black text-amber-950 text-[14px]">
-                      {aiLifePath.destinyHeadline}
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-200/70 text-amber-950">
-                    AI Natal-Transit Context
-                  </span>
-                </div>
-
-                <p className="text-[13px] text-stone-900 leading-snug">
-                  {aiLifePath.lifePathOverview}
-                </p>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  <div className="bg-white/90 rounded p-2 border border-amber-200/80 space-y-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 block flex items-center space-x-1">
-                      <Briefcase className="w-3 h-3 text-amber-700" />
-                      <span>Career &amp; Wealth Trajectory</span>
-                    </span>
-                    <p className="text-[12px] text-stone-800 leading-snug">
-                      {aiLifePath.careerWealthTrajectory}
-                    </p>
-                  </div>
-                  <div className="bg-white/90 rounded p-2 border border-amber-200/80 space-y-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-rose-900 block flex items-center space-x-1">
-                      <Heart className="w-3 h-3 text-rose-700" />
-                      <span>Relationships &amp; Family Path</span>
-                    </span>
-                    <p className="text-[12px] text-stone-800 leading-snug">
-                      {aiLifePath.relationshipsFamilyPath}
-                    </p>
-                  </div>
-                  <div className="bg-white/90 rounded p-2 border border-amber-200/80 space-y-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-purple-900 block flex items-center space-x-1">
-                      <Brain className="w-3 h-3 text-purple-700" />
-                      <span>Spiritual &amp; Karmic Lesson</span>
-                    </span>
-                    <p className="text-[12px] text-stone-800 leading-snug">
-                      {aiLifePath.spiritualKarmicLesson}
-                    </p>
-                  </div>
-
-                  {/* Specific AI Trajectories for Name & Fame, Property, Children */}
-                  <div className="bg-amber-100/50 rounded p-2 border border-amber-300/80 space-y-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-950 block flex items-center space-x-1">
-                      <Award className="w-3 h-3 text-amber-800" />
-                      <span>Name &amp; Fame Trajectory</span>
-                    </span>
-                    <p className="text-[12px] text-stone-800 leading-snug">
-                      {aiLifePath.nameAndFameTrajectory || currentYearPred.pillars.nameAndFame}
-                    </p>
-                  </div>
-                  <div className="bg-teal-50/60 rounded p-2 border border-teal-300/80 space-y-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-teal-950 block flex items-center space-x-1">
-                      <Home className="w-3 h-3 text-teal-800" />
-                      <span>Property &amp; Real Estate</span>
-                    </span>
-                    <p className="text-[12px] text-stone-800 leading-snug">
-                      {aiLifePath.propertyAssetsTrajectory || currentYearPred.pillars.propertyAndAssets}
-                    </p>
-                  </div>
-                  <div className="bg-orange-50/60 rounded p-2 border border-orange-300/80 space-y-0.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-orange-950 block flex items-center space-x-1">
-                      <Baby className="w-3 h-3 text-orange-800" />
-                      <span>Children &amp; Progeny Path</span>
-                    </span>
-                    <p className="text-[12px] text-stone-800 leading-snug">
-                      {aiLifePath.childrenProgenyTrajectory || currentYearPred.pillars.childrenAndProgeny}
-                    </p>
-                  </div>
-                </div>
-
-                {aiLifePath.keyMilestones && aiLifePath.keyMilestones.length > 0 && (
-                  <div className="bg-white/90 rounded p-2 border border-amber-200/80 space-y-1">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-stone-800 block">
-                      Key {currentYearPred.year} Life-Path Milestones &amp; Directives
-                    </span>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
-                      {aiLifePath.keyMilestones.map((ms, i) => (
-                        <div key={i} className="flex items-start space-x-1.5 text-[12px] text-stone-800">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
-                          <span className="leading-snug">{ms}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Core Life-Path Narrative & Double-Transit Box */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
-              <div className="lg:col-span-2 bg-white rounded-md p-2.5 border border-stone-200/90 space-y-1">
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-800">
-                    Bhrigu / Sudarshana Progression &amp; Natal Activation
-                  </span>
-                  <span className="text-[11px] font-bold text-stone-600">
-                    Progressed Lord: <strong className="text-stone-900">{lifePath.progressedLord}</strong>
-                  </span>
-                </div>
-                <div className="font-vedic font-bold text-stone-950 text-[14px]">
-                  {lifePath.lifePathHeadline}
-                </div>
-                <p className="text-[13px] text-stone-800 leading-snug">
-                  {lifePath.lifePathNarrative}
-                </p>
-              </div>
-
-              {/* Expanded 7-Dimension Purushartha & Life-Path Alignment Scorecard */}
-              <div className="bg-white rounded-md p-2.5 border border-stone-200/90 space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-wider text-stone-800 block">
-                  {currentYearPred.year} Life-Path Alignment Index
-                </span>
-                {[
-                  {
-                    label: 'Dharma (Purpose & Luck)',
-                    score: lifePath.lifePathScorecard?.dharmaAlignment ?? 88,
-                    barColor: 'bg-amber-600',
-                  },
-                  {
-                    label: 'Artha (Career & Wealth)',
-                    score: lifePath.lifePathScorecard?.arthaMomentum ?? 85,
-                    barColor: 'bg-emerald-600',
-                  },
-                  {
-                    label: 'Kama (Relationships & Goals)',
-                    score: lifePath.lifePathScorecard?.kamaHarmony ?? 82,
-                    barColor: 'bg-rose-600',
-                  },
-                  {
-                    label: 'Moksha (Inner Mastery)',
-                    score: lifePath.lifePathScorecard?.mokshaClarity ?? 86,
-                    barColor: 'bg-purple-600',
-                  },
-                  {
-                    label: 'Name & Fame (Kirti / Honor)',
-                    score: lifePath.lifePathScorecard?.nameAndFameScore ?? 92,
-                    barColor: 'bg-amber-700',
-                  },
-                  {
-                    label: 'Property & Real Estate (Bhumi)',
-                    score: lifePath.lifePathScorecard?.propertyScore ?? 89,
-                    barColor: 'bg-teal-600',
-                  },
-                  {
-                    label: 'Children & Progeny (Santan Sukh)',
-                    score: lifePath.lifePathScorecard?.childrenScore ?? 90,
-                    barColor: 'bg-orange-600',
-                  },
-                ].map((item) => (
-                  <div key={item.label} className="space-y-0.5">
-                    <div className="flex items-center justify-between text-[10.5px] font-bold text-stone-800">
-                      <span>{item.label}</span>
-                      <span className="font-black text-stone-950">{item.score}%</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full ${item.barColor} rounded-full`}
-                        style={{ width: `${item.score}%` }}
-                      />
-                    </div>
-                  </div>
+              <select
+                value={activeMonthData.monthKey}
+                onChange={(e) => handleMonthSelect(e.target.value)}
+                className="bg-white border border-stone-300 rounded px-2.5 py-1 font-semibold text-stone-900 cursor-pointer"
+              >
+                {yearMonths.map((m) => (
+                  <option key={m.monthKey} value={m.monthKey}>
+                    {m.monthName}
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
+          </div>
 
-            {/* Chatur-Purushartha Matrix (Dharma, Artha, Kama, Moksha) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              {[
-                {
-                  title: 'Dharma (H1 • H5 • H9)',
-                  subtitle: 'Life Purpose & Fortune',
-                  text: lifePath.purusharthaMatrix.dharma,
-                  badgeBg: 'bg-amber-50 border-amber-200 text-amber-900',
-                },
-                {
-                  title: 'Artha (H2 • H6 • H10)',
-                  subtitle: 'Material Rise & Vocation',
-                  text: lifePath.purusharthaMatrix.artha,
-                  badgeBg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-                },
-                {
-                  title: 'Kama (H3 • H7 • H11)',
-                  subtitle: 'Alliances & Desires',
-                  text: lifePath.purusharthaMatrix.kama,
-                  badgeBg: 'bg-rose-50 border-rose-200 text-rose-900',
-                },
-                {
-                  title: 'Moksha (H4 • H8 • H12)',
-                  subtitle: 'Peace & Inner Awakening',
-                  text: lifePath.purusharthaMatrix.moksha,
-                  badgeBg: 'bg-purple-50 border-purple-200 text-purple-900',
-                },
-              ].map((p) => (
-                <div
-                  key={p.title}
-                  className="bg-white rounded-md p-2 border border-stone-200/90 space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className={`text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border ${p.badgeBg}`}>
-                      {p.title}
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-bold text-stone-500">{p.subtitle}</div>
-                  <p className="text-[12px] text-stone-800 leading-snug">{p.text}</p>
-                </div>
-              ))}
-            </div>
+          <div className="space-y-1.5 text-[13.5px] text-stone-700 leading-relaxed">
+            <p className="font-semibold text-stone-900">{activeMonthData.tagline}</p>
+            <p>
+              <strong>Monthly Upay:</strong> {activeMonthData.remedyOfMonth}
+            </p>
+          </div>
 
-            {/* Natal Birth Chart Planets Triggered by Annual Transits */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-black uppercase tracking-wider text-stone-800 flex items-center space-x-1.5">
-                  <Star className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Birth Chart Grahas Activated by {currentYearPred.year} Transits</span>
-                </span>
-                {lifePath.doubleTransitHouses.length > 0 && (
-                  <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                    Double-Transit Houses: {lifePath.doubleTransitHouses.map((h) => `H${h}`).join(', ')}
-                  </span>
-                )}
-              </div>
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[13px] border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <tr>
+                  <th className="py-2 px-3 w-48">Life Domain</th>
+                  <th className="py-2 px-3">Forecast for {activeMonthData.monthName}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                <tr>
+                  <td className="py-2 px-3 font-semibold text-stone-900 align-top">Career &amp; Wealth</td>
+                  <td className="py-2 px-3 text-stone-700">{activeMonthData.careerWealthForecast}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-semibold text-stone-900 align-top">Love &amp; Family</td>
+                  <td className="py-2 px-3 text-stone-700">{activeMonthData.loveFamilyForecast}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-semibold text-stone-900 align-top">Health &amp; Vitality</td>
+                  <td className="py-2 px-3 text-stone-700">{activeMonthData.healthVitalityForecast}</td>
+                </tr>
+                <tr>
+                  <td className="py-2 px-3 font-semibold text-stone-900 align-top">Spiritual &amp; Festivals</td>
+                  <td className="py-2 px-3 text-stone-700">{activeMonthData.spiritualForecast}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                {lifePath.triggeredNatalPlanets.map((tp, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-white rounded-md p-2 border border-stone-200/90 space-y-1 shadow-3xs"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-vedic font-bold text-stone-950 text-[13px]">
-                        {tp.planet}
-                      </span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-200">
-                        {tp.natalPlacement}
-                      </span>
-                    </div>
-                    <div className="text-[11px] font-bold text-amber-800">
-                      {tp.transitTrigger}
-                    </div>
-                    <p className="text-[12px] text-stone-700 leading-snug">
-                      {tp.lifePathImpact}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 3 Annual Karmic Turning Points & Life-Path Windows */}
-            {lifePath.karmicTurningPoints && lifePath.karmicTurningPoints.length > 0 && (
-              <div className="space-y-1.5 pt-1 border-t border-amber-200/60">
-                <span className="text-[12px] font-black uppercase tracking-wider text-stone-800 flex items-center space-x-1.5">
-                  <Flame className="w-3.5 h-3.5 text-amber-700" />
-                  <span>{currentYearPred.year} Key Life-Path Turning Points &amp; Timing Windows</span>
-                </span>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  {lifePath.karmicTurningPoints.map((ktp, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-white rounded-md p-2 border border-amber-200/80 space-y-0.5"
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-                          {ktp.window}
-                        </span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200">
-                          {ktp.activatedHouse}
-                        </span>
-                      </div>
-                      <div className="font-vedic font-bold text-stone-950 text-[13px]">
-                        {ktp.title}
-                      </div>
-                      <p className="text-[12px] text-stone-700 leading-snug">
-                        {ktp.guidance}
-                      </p>
-                    </div>
+          {activeMonthData.planetaryMovements && activeMonthData.planetaryMovements.length > 0 && (
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[12.5px] border-collapse">
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3 w-28">Planet</th>
+                    <th className="py-2 px-3 w-36">Date</th>
+                    <th className="py-2 px-3">Event</th>
+                    <th className="py-2 px-3">Impact</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {activeMonthData.planetaryMovements.map((pm, pidx) => (
+                    <tr key={pidx}>
+                      <td className="py-2 px-3 font-semibold text-stone-900">{pm.planet}</td>
+                      <td className="py-2 px-3 text-stone-600">{pm.date}</td>
+                      <td className="py-2 px-3 text-stone-800">{pm.event}</td>
+                      <td className="py-2 px-3 text-stone-700">{pm.impactSummary}</td>
+                    </tr>
                   ))}
-                </div>
-              </div>
-            )}
+                </tbody>
+              </table>
+            </div>
+          )}
 
-            {/* Specific Life-Path Forecasts: Name & Fame, Property & Real Estate, Children & Progeny */}
-            <div className="space-y-1.5 pt-1.5 border-t border-amber-200/70">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-black uppercase tracking-wider text-stone-900 flex items-center space-x-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Key Life-Path Trajectories: Name &amp; Fame • Property &amp; Real Estate • Children &amp; Progeny</span>
-                </span>
-                <span className="text-[10.5px] font-bold text-amber-900 bg-amber-100/80 border border-amber-300 px-2 py-0.5 rounded">
-                  Natal × Gochar Analysis
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                {/* 1. Name & Fame */}
-                <div className="bg-white rounded-md p-2.5 border border-amber-300/80 space-y-1.5 shadow-3xs hover:border-amber-400 transition-all">
-                  <div className="flex items-center justify-between gap-1 border-b border-amber-100 pb-1">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-amber-950 flex items-center space-x-1.5">
-                      <div className="w-5 h-5 rounded bg-amber-100 text-amber-800 flex items-center justify-center">
-                        <Award className="w-3.5 h-3.5" />
-                      </div>
-                      <span>Name &amp; Fame (Kirti &amp; Yash)</span>
-                    </span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-950 border border-amber-200">
-                      {lifePath.domainForecasts?.nameAndFame?.score ?? lifePath.lifePathScorecard?.nameAndFameScore ?? 92}% Index
-                    </span>
-                  </div>
-
-                  <div className="inline-block text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-50/80 px-1.5 py-0.2 rounded border border-amber-200/60">
-                    {lifePath.domainForecasts?.nameAndFame?.status ?? 'High Prominence & Authority'}
-                  </div>
-
-                  <p className="text-[12.5px] text-stone-800 leading-snug">
-                    {lifePath.domainForecasts?.nameAndFame?.analysis ?? currentYearPred.pillars.nameAndFame}
-                  </p>
-
-                  <div className="bg-[#FAF8F5] rounded p-1.5 border border-stone-200/70 space-y-1 text-[11px]">
-                    <div>
-                      <strong className="text-amber-950 font-bold">Auspicious Window:</strong>{' '}
-                      <span className="text-stone-700">
-                        {lifePath.domainForecasts?.nameAndFame?.auspiciousWindows ?? `April – June ${currentYearPred.year} (Solar Exaltation) & Navratri`}
-                      </span>
-                    </div>
-                    <div>
-                      <strong className="text-amber-950 font-bold">Vedic Remedy:</strong>{' '}
-                      <span className="text-stone-700">
-                        {lifePath.domainForecasts?.nameAndFame?.remedy ?? 'Offer Arghya (water) to Lord Surya at sunrise in a copper vessel; chant Aditya Hridaya Stotram on Sundays.'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. Property & Real Estate */}
-                <div className="bg-white rounded-md p-2.5 border border-teal-300/80 space-y-1.5 shadow-3xs hover:border-teal-400 transition-all">
-                  <div className="flex items-center justify-between gap-1 border-b border-teal-100 pb-1">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-teal-950 flex items-center space-x-1.5">
-                      <div className="w-5 h-5 rounded bg-teal-100 text-teal-800 flex items-center justify-center">
-                        <Home className="w-3.5 h-3.5" />
-                      </div>
-                      <span>Property &amp; Real Estate (Bhumi)</span>
-                    </span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-50 text-teal-950 border border-teal-200">
-                      {lifePath.domainForecasts?.property?.score ?? lifePath.lifePathScorecard?.propertyScore ?? 89}% Index
-                    </span>
-                  </div>
-
-                  <div className="inline-block text-[10px] font-black uppercase tracking-wider text-teal-800 bg-teal-50/80 px-1.5 py-0.2 rounded border border-teal-200/60">
-                    {lifePath.domainForecasts?.property?.status ?? 'Prime Acquisition & Asset Growth'}
-                  </div>
-
-                  <p className="text-[12.5px] text-stone-800 leading-snug">
-                    {lifePath.domainForecasts?.property?.analysis ?? currentYearPred.pillars.propertyAndAssets}
-                  </p>
-
-                  <div className="bg-[#FAF8F5] rounded p-1.5 border border-stone-200/70 space-y-1 text-[11px]">
-                    <div>
-                      <strong className="text-teal-950 font-bold">Auspicious Window:</strong>{' '}
-                      <span className="text-stone-700">
-                        {lifePath.domainForecasts?.property?.auspiciousWindows ?? `May – July ${currentYearPred.year} & Festive Property Muhurtas`}
-                      </span>
-                    </div>
-                    <div>
-                      <strong className="text-teal-950 font-bold">Vedic Remedy:</strong>{' '}
-                      <span className="text-stone-700">
-                        {lifePath.domainForecasts?.property?.remedy ?? 'Recite Hanuman Chalisa on Tuesdays and offer jaggery/gram; pay respect to Mother Earth (Bhoomi Vandana).'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Children & Progeny */}
-                <div className="bg-white rounded-md p-2.5 border border-orange-300/80 space-y-1.5 shadow-3xs hover:border-orange-400 transition-all">
-                  <div className="flex items-center justify-between gap-1 border-b border-orange-100 pb-1">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-orange-950 flex items-center space-x-1.5">
-                      <div className="w-5 h-5 rounded bg-orange-100 text-orange-800 flex items-center justify-center">
-                        <Baby className="w-3.5 h-3.5" />
-                      </div>
-                      <span>Children &amp; Progeny (Santan Sukh)</span>
-                    </span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-950 border border-orange-200">
-                      {lifePath.domainForecasts?.children?.score ?? lifePath.lifePathScorecard?.childrenScore ?? 90}% Index
-                    </span>
-                  </div>
-
-                  <div className="inline-block text-[10px] font-black uppercase tracking-wider text-orange-800 bg-orange-50/80 px-1.5 py-0.2 rounded border border-orange-200/60">
-                    {lifePath.domainForecasts?.children?.status ?? 'Joyous Milestones & Family Harmony'}
-                  </div>
-
-                  <p className="text-[12.5px] text-stone-800 leading-snug">
-                    {lifePath.domainForecasts?.children?.analysis ?? currentYearPred.pillars.childrenAndProgeny}
-                  </p>
-
-                  <div className="bg-[#FAF8F5] rounded p-1.5 border border-stone-200/70 space-y-1 text-[11px]">
-                    <div>
-                      <strong className="text-orange-950 font-bold">Auspicious Window:</strong>{' '}
-                      <span className="text-stone-700">
-                        {lifePath.domainForecasts?.children?.auspiciousWindows ?? `February – April ${currentYearPred.year} & September – November ${currentYearPred.year}`}
-                      </span>
-                    </div>
-                    <div>
-                      <strong className="text-orange-950 font-bold">Vedic Remedy:</strong>{' '}
-                      <span className="text-stone-700">
-                        {lifePath.domainForecasts?.children?.remedy ?? 'Recite Santana Gopala Mantra or Brihaspati Kavacham on Thursdays; donate educational items to needy students.'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* =====================================================================
-                  MONTHLY LIFE-PATH MILESTONES & TRANSIT TIMING (CURRENT MONTH DEFAULT)
-                  ===================================================================== */}
-              <div className="bg-white rounded-md p-2.5 border border-amber-300/80 space-y-2 shadow-2xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-amber-200/70 pb-1.5">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center space-x-1.5">
-                      <Compass className="w-4 h-4 text-amber-800" />
-                      <span className="font-vedic font-black text-stone-950 text-[13.5px] uppercase tracking-wider">
-                        {currentYearPred.year} Monthly Life-Path Trajectory &amp; Milestone Timing
-                      </span>
-                    </div>
-                    <p className="text-[11.5px] text-stone-600 font-medium">
-                      How monthly transits activate your Age {currentYearPred.ageInYear} Sudarshana House {lifePath.progressedHouse} ({lifePath.progressedRasi}) • Showing current month by default
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[10.5px] font-bold flex items-center space-x-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse" />
-                      <span>Selected: <strong>{activeMonthData.monthName}</strong></span>
-                      {activeMonthData.monthKey === currentActualMonthKey && (
-                        <span className="ml-1 px-1 py-0.2 rounded bg-amber-700 text-white text-[8.5px] font-black uppercase">
-                          Current Month
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Month Selector Pills inside Life-Path */}
-                <div className="overflow-x-auto pb-1 scrollbar-thin">
-                  <div className="flex items-center gap-1 min-w-max">
-                    {yearMonths.map((m) => {
-                      const isSelected = m.monthKey === activeMonthData.monthKey;
-                      const isCurrent = m.monthKey === currentActualMonthKey;
-                      const parts = m.monthName.split(' ');
-                      const mLabel = monthScopeMode === 'rolling25' ? `${parts[0]} '${parts[1]?.slice(2)}` : parts[0];
-                      return (
-                        <button
-                          key={m.monthKey}
-                          type="button"
-                          onClick={() => handleMonthSelect(m.monthKey)}
-                          className={`px-2 py-0.5 rounded text-center transition-all cursor-pointer border text-[10.5px] font-bold ${
-                            isSelected
-                              ? 'bg-amber-100/90 border-amber-500 ring-1 ring-amber-300 text-amber-950 font-black shadow-2xs'
-                              : isCurrent
-                              ? 'bg-amber-50/70 border-amber-300 text-amber-900'
-                              : 'bg-white border-stone-200 text-stone-600 hover:bg-[#FAF8F5]'
-                          }`}
-                        >
-                          <span>{mLabel}</span>
-                          {isCurrent && <span className="ml-0.5 text-[8.5px] text-amber-700 font-black">•NOW</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Monthly Life-Path Card */}
-                <div className="bg-[#FAF8F5] rounded p-2 border border-amber-200/80 space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <div className="flex items-center space-x-1.5">
-                      <Flame className="w-3.5 h-3.5 text-amber-700" />
-                      <span className="font-vedic font-bold text-stone-950 text-[13px]">
-                        {activeMonthData.monthName} Life-Path Pulse: {activeMonthData.tagline}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-200 text-amber-950">
-                      Rating: {activeMonthData.overallRating}/5
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[12px]">
-                    <div className="bg-white rounded p-2 border border-stone-200/80 space-y-0.5">
-                      <span className="text-[10.5px] font-black uppercase tracking-wider text-amber-900 block flex items-center space-x-1">
-                        <Briefcase className="w-3 h-3 text-amber-700" />
-                        <span>Career &amp; Vocation Milestone</span>
-                      </span>
-                      <p className="text-stone-800 leading-snug">
-                        {activeMonthData.careerWealthForecast}
-                      </p>
-                    </div>
-
-                    <div className="bg-white rounded p-2 border border-stone-200/80 space-y-0.5">
-                      <span className="text-[10.5px] font-black uppercase tracking-wider text-rose-900 block flex items-center space-x-1">
-                        <Heart className="w-3 h-3 text-rose-700" />
-                        <span>Relationships &amp; Karma</span>
-                      </span>
-                      <p className="text-stone-800 leading-snug">
-                        {activeMonthData.loveFamilyForecast}
-                      </p>
-                    </div>
-
-                    <div className="bg-white rounded p-2 border border-stone-200/80 space-y-0.5">
-                      <span className="text-[10.5px] font-black uppercase tracking-wider text-purple-900 block flex items-center space-x-1">
-                        <Brain className="w-3 h-3 text-purple-700" />
-                        <span>Inner Clarity &amp; Spirit</span>
-                      </span>
-                      <p className="text-stone-800 leading-snug">
-                        {activeMonthData.spiritualForecast}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-1 border-t border-amber-200/60 text-[11px]">
-                    <div>
-                      <strong className="text-amber-950 font-bold">Favorable Alignment Days in {activeMonthData.monthName.split(' ')[0]}:</strong>{' '}
-                      <span className="text-stone-700">{activeMonthData.favorableDays}</span>
-                    </div>
-                    <div>
-                      <strong className="text-amber-950 font-bold">Monthly Life-Path Upay:</strong>{' '}
-                      <span className="text-stone-800 font-medium">{activeMonthData.remedyOfMonth}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
+            <div>
+              <strong className="text-stone-900 block mb-1">Monthly Do&apos;s:</strong>
+              <ul className="list-disc pl-5 space-y-1">
+                {activeMonthData.dos.map((d, didx) => (
+                  <li key={didx}>{d}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <strong className="text-stone-900 block mb-1">Monthly Don&apos;ts:</strong>
+              <ul className="list-disc pl-5 space-y-1">
+                {activeMonthData.donts.map((d, didx) => (
+                  <li key={didx}>{d}</li>
+                ))}
+              </ul>
             </div>
           </div>
-        )}
+        </section>
+      )}
 
-        {/* Major Annual Transits (Guru, Shani, Rahu-Ketu) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="bg-amber-50/40 rounded-md p-2 border border-amber-200/70 space-y-0.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 block">
-              Guru (Jupiter) Annual Transit
-            </span>
-            <p className="text-[12px] text-stone-800 leading-snug">
-              {currentYearPred.majorTransitsSummary.guruTransit}
-            </p>
+      {/* Section 3: Comprehensive Life-Path Forecast */}
+      {(activeSubView === 'all' || activeSubView === 'lifepath') && (
+        <section className="space-y-4 border-t border-stone-200 pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="font-vedic font-bold text-stone-900 text-[15px]">
+                {currentYearPred.year} Life-Path Forecast (Birth Chart × Transits)
+              </h4>
+              <p className="text-[12.5px] text-stone-600">
+                Lagna {lagnaName} · Moon {moonName} · Progressed House {lifePath.progressedHouse} ({lifePath.progressedRasi}) · Progressed Lord {lifePath.progressedLord}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleGenerateAiLifePath}
+              disabled={isLoadingAiLifePath}
+              className="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white text-[12.5px] font-semibold py-1.5 px-3 rounded cursor-pointer disabled:opacity-50"
+            >
+              {isLoadingAiLifePath ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFDCD5]" />
+                  <span>Generating...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5 text-[#FFDCD5]" />
+                  <span>AI Life-Path Synthesis ({currentYearPred.year})</span>
+                </>
+              )}
+            </button>
           </div>
 
-          <div className="bg-stone-50/90 rounded-md p-2 border border-stone-200/80 space-y-0.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-stone-800 block">
-              Shani (Saturn) Annual Transit
-            </span>
-            <p className="text-[12px] text-stone-800 leading-snug">
-              {currentYearPred.majorTransitsSummary.shaniTransit}
-            </p>
+          {aiLifePathError && <p className="text-[13px] text-rose-700">{aiLifePathError}</p>}
+
+          {aiLifePath && (
+            <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
+              <p className="font-semibold text-stone-900">{aiLifePath.destinyHeadline}</p>
+              <p>{aiLifePath.lifePathOverview}</p>
+              <p><strong>Career &amp; Wealth:</strong> {aiLifePath.careerWealthTrajectory}</p>
+              <p><strong>Relationships &amp; Family:</strong> {aiLifePath.relationshipsFamilyPath}</p>
+              <p><strong>Spiritual &amp; Karmic Lesson:</strong> {aiLifePath.spiritualKarmicLesson}</p>
+              {aiLifePath.nameAndFameTrajectory && (
+                <p><strong>Name &amp; Fame:</strong> {aiLifePath.nameAndFameTrajectory}</p>
+              )}
+              {aiLifePath.propertyAssetsTrajectory && (
+                <p><strong>Property &amp; Assets:</strong> {aiLifePath.propertyAssetsTrajectory}</p>
+              )}
+              {aiLifePath.childrenProgenyTrajectory && (
+                <p><strong>Children &amp; Progeny:</strong> {aiLifePath.childrenProgenyTrajectory}</p>
+              )}
+              {aiLifePath.keyMilestones && aiLifePath.keyMilestones.length > 0 && (
+                <div>
+                  <strong className="text-stone-900 block mb-1">Key {currentYearPred.year} Milestones:</strong>
+                  <ul className="list-disc pl-5 space-y-1">
+                    {aiLifePath.keyMilestones.map((ms, i) => (
+                      <li key={i}>{ms}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-1.5 text-[13.5px] text-stone-700 leading-relaxed">
+            <p className="font-semibold text-stone-900">{lifePath.lifePathHeadline}</p>
+            <p>{lifePath.lifePathNarrative}</p>
+            {lifePath.doubleTransitHouses.length > 0 && (
+              <p>
+                <strong>Double-Transit Houses Active:</strong> {lifePath.doubleTransitHouses.map((h) => `H${h}`).join(', ')}
+              </p>
+            )}
           </div>
 
-          <div className="bg-purple-50/40 rounded-md p-2 border border-purple-200/70 space-y-0.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-purple-900 block">
-              Rahu–Ketu Nodal Axis
-            </span>
-            <p className="text-[12px] text-stone-800 leading-snug">
-              {currentYearPred.majorTransitsSummary.rahuKetuTransit}
+          {/* Alignment Scorecard + Chatur-Purushartha Matrix */}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[12.5px] border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <tr>
+                  <th className="py-2 px-3">Life-Path Dimension</th>
+                  <th className="py-2 px-3 w-28">Alignment</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {scorecardRows.map((item) => (
+                  <tr key={item.label}>
+                    <td className="py-2 px-3 font-medium text-stone-900">{item.label}</td>
+                    <td className="py-2 px-3 font-mono font-bold text-stone-900">{item.score}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[12.5px] border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <tr>
+                  <th className="py-2 px-3 w-48">Purushartha Pillar</th>
+                  <th className="py-2 px-3 w-44">Focus</th>
+                  <th className="py-2 px-3">Reading</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {purusharthaRows.map((p) => (
+                  <tr key={p.title}>
+                    <td className="py-2 px-3 font-semibold text-stone-900 align-top">{p.title}</td>
+                    <td className="py-2 px-3 text-stone-600 align-top">{p.subtitle}</td>
+                    <td className="py-2 px-3 text-stone-700 leading-relaxed">{p.text}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Activated Natal Planets */}
+          <div className="overflow-x-auto border border-stone-200 rounded-lg">
+            <table className="w-full text-left text-[12.5px] border-collapse">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                <tr>
+                  <th className="py-2 px-3 w-32">Natal Graha</th>
+                  <th className="py-2 px-3 w-36">Placement</th>
+                  <th className="py-2 px-3 w-44">Transit Trigger</th>
+                  <th className="py-2 px-3">Life-Path Impact</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {lifePath.triggeredNatalPlanets.map((tp, idx) => (
+                  <tr key={idx}>
+                    <td className="py-2 px-3 font-semibold text-stone-900 align-top">{tp.planet}</td>
+                    <td className="py-2 px-3 text-stone-700 align-top">{tp.natalPlacement}</td>
+                    <td className="py-2 px-3 text-[#9E2A33] font-medium align-top">{tp.transitTrigger}</td>
+                    <td className="py-2 px-3 text-stone-700 leading-relaxed">{tp.lifePathImpact}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Turning Points */}
+          {lifePath.karmicTurningPoints && lifePath.karmicTurningPoints.length > 0 && (
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[12.5px] border-collapse">
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3 w-40">Window</th>
+                    <th className="py-2 px-3 w-28">House</th>
+                    <th className="py-2 px-3 w-48">Turning Point</th>
+                    <th className="py-2 px-3">Guidance</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {lifePath.karmicTurningPoints.map((ktp, idx) => (
+                    <tr key={idx}>
+                      <td className="py-2 px-3 font-semibold text-stone-900 align-top">{ktp.window}</td>
+                      <td className="py-2 px-3 text-stone-600 align-top">{ktp.activatedHouse}</td>
+                      <td className="py-2 px-3 font-semibold text-stone-900 align-top">{ktp.title}</td>
+                      <td className="py-2 px-3 text-stone-700 leading-relaxed">{ktp.guidance}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Special Trajectories: Name & Fame, Property, Children */}
+          <div className="space-y-2 text-[13.5px] text-stone-700 leading-relaxed">
+            <p>
+              <strong>Name &amp; Fame ({lifePath.domainForecasts?.nameAndFame?.score ?? 92}%):</strong>{' '}
+              {lifePath.domainForecasts?.nameAndFame?.analysis ?? currentYearPred.pillars.nameAndFame}{' '}
+              <em>Upay: {lifePath.domainForecasts?.nameAndFame?.remedy ?? 'Offer water to Lord Surya at sunrise.'}</em>
+            </p>
+            <p>
+              <strong>Property &amp; Assets ({lifePath.domainForecasts?.property?.score ?? 89}%):</strong>{' '}
+              {lifePath.domainForecasts?.property?.analysis ?? currentYearPred.pillars.propertyAndAssets}{' '}
+              <em>Upay: {lifePath.domainForecasts?.property?.remedy ?? 'Recite Hanuman Chalisa on Tuesdays.'}</em>
+            </p>
+            <p>
+              <strong>Children &amp; Progeny ({lifePath.domainForecasts?.children?.score ?? 90}%):</strong>{' '}
+              {lifePath.domainForecasts?.children?.analysis ?? currentYearPred.pillars.childrenAndProgeny}{' '}
+              <em>Upay: {lifePath.domainForecasts?.children?.remedy ?? 'Recite Santana Gopala Mantra on Thursdays.'}</em>
             </p>
           </div>
+        </section>
+      )}
+
+      {/* Section 4: Annual Slow-Planet Transits, 9 Core Pillars & Quarterly Roadmap */}
+      <section className="space-y-4 border-t border-stone-200 pt-5">
+        <h4 className="font-vedic font-bold text-stone-900 text-[15px]">
+          {currentYearPred.year} Annual Planetary Overview &amp; Pillars
+        </h4>
+
+        <div className="space-y-1.5 text-[13.5px] text-stone-700 leading-relaxed">
+          <p><strong>Guru (Jupiter) Transit:</strong> {currentYearPred.majorTransitsSummary.guruTransit}</p>
+          <p><strong>Shani (Saturn) Transit:</strong> {currentYearPred.majorTransitsSummary.shaniTransit}</p>
+          <p><strong>Rahu–Ketu Axis:</strong> {currentYearPred.majorTransitsSummary.rahuKetuTransit}</p>
         </div>
 
-        {/* 9 Core Life Pillars & Quarterly Roadmap */}
         {(activeSubView === 'all' || activeSubView === 'pillars') && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {[
-                {
-                  label: 'Career & Job',
-                  text: currentYearPred.pillars.careerAndJob,
-                  icon: Briefcase,
-                  textColor: 'text-amber-800',
-                },
-                {
-                  label: 'Wealth & Business',
-                  text: currentYearPred.pillars.wealthAndBusiness,
-                  icon: TrendingUp,
-                  textColor: 'text-emerald-800',
-                },
-                {
-                  label: 'Name & Fame',
-                  text: currentYearPred.pillars.nameAndFame,
-                  icon: Award,
-                  textColor: 'text-amber-900',
-                },
-                {
-                  label: 'Property & Assets',
-                  text: currentYearPred.pillars.propertyAndAssets,
-                  icon: Home,
-                  textColor: 'text-teal-800',
-                },
-                {
-                  label: 'Children & Progeny',
-                  text: currentYearPred.pillars.childrenAndProgeny,
-                  icon: Baby,
-                  textColor: 'text-orange-800',
-                },
-                {
-                  label: 'Marriage & Family',
-                  text: currentYearPred.pillars.marriageAndFamily,
-                  icon: Heart,
-                  textColor: 'text-rose-800',
-                },
-                {
-                  label: 'Health & Vitality',
-                  text: currentYearPred.pillars.healthAndVitality,
-                  icon: Activity,
-                  textColor: 'text-sky-800',
-                },
-                {
-                  label: 'Education & Intellect',
-                  text: currentYearPred.pillars.educationAndIntellect,
-                  icon: GraduationCap,
-                  textColor: 'text-indigo-800',
-                },
-                {
-                  label: 'Mental State & Spirit',
-                  text: currentYearPred.pillars.mentalStateAndSpirit,
-                  icon: Brain,
-                  textColor: 'text-purple-800',
-                },
-              ].map((pillar, idx) => (
-                <div
-                  key={idx}
-                  className="bg-[#FAF8F5]/80 rounded-md p-2 border border-stone-200/80 space-y-1 shadow-3xs"
-                >
-                  <span
-                    className={`text-[12px] font-black uppercase tracking-wider ${pillar.textColor} flex items-center space-x-1.5`}
-                  >
-                    <pillar.icon className="w-3.5 h-3.5" />
-                    <span>{pillar.label}</span>
-                  </span>
-                  <p className="text-[13px] text-stone-800 leading-snug">{pillar.text}</p>
-                </div>
-              ))}
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3 w-48">Annual Pillar</th>
+                    <th className="py-2 px-3">Forecast for {currentYearPred.year}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {pillarRows.map((pillar) => (
+                    <tr key={pillar.label}>
+                      <td className="py-2 px-3 font-semibold text-stone-900 align-top whitespace-nowrap">
+                        {pillar.label}
+                      </td>
+                      <td className="py-2 px-3 text-stone-700 leading-relaxed">{pillar.text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            {/* Quarterly Roadmap (Q1 to Q4) */}
-            <div className="space-y-1 pt-1 border-t border-stone-100">
-              <span className="text-[12px] font-black uppercase tracking-wider text-stone-700 block">
-                {currentYearPred.year} Quarterly Progression Roadmap
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
-                {currentYearPred.quarterlyBreakdown.map((q) => {
-                  const currentQuarterNum = Math.floor(now.getMonth() / 3) + 1;
-                  const isCurrentQuarter =
-                    currentYearPred.year === currentActualYear &&
-                    q.quarter.startsWith(`Q${currentQuarterNum}`);
-                  return (
-                    <div
-                      key={q.quarter}
-                      className={`bg-white rounded border p-2 space-y-0.5 ${
-                        isCurrentQuarter
-                          ? 'border-amber-400 ring-1 ring-amber-300 shadow-2xs bg-amber-50/30'
-                          : 'border-stone-200/90'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <div className="flex items-center space-x-1.5">
-                          <span className="font-vedic font-bold text-stone-950 text-[13px]">
-                            {q.quarter}
-                          </span>
-                          {isCurrentQuarter && (
-                            <span className="text-[9.5px] font-bold px-1.5 py-0.2 rounded bg-amber-200/80 text-amber-950 border border-amber-300">
-                              Now ({currentMonthYearLabel})
-                            </span>
-                          )}
-                        </div>
-                        <span
-                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-                            q.tone === 'Peak Auspicious'
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : q.tone === 'Progressive'
-                              ? 'bg-amber-50 text-amber-900 border-amber-200'
-                              : q.tone === 'Caution & Discipline'
-                              ? 'bg-rose-50 text-rose-800 border-rose-200'
-                              : 'bg-stone-50 text-stone-700 border-stone-200'
-                          }`}
-                        >
-                          {q.tone}
-                        </span>
-                      </div>
-                      <p className="text-[12px] text-stone-700 leading-snug">{q.summary}</p>
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="overflow-x-auto border border-stone-200 rounded-lg">
+              <table className="w-full text-left text-[13px] border-collapse">
+                <thead className="bg-[#FAF8F5] border-b border-stone-200 text-stone-700 font-semibold">
+                  <tr>
+                    <th className="py-2 px-3 w-36">Quarter</th>
+                    <th className="py-2 px-3 w-40">Tone</th>
+                    <th className="py-2 px-3">Quarterly Progression</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {currentYearPred.quarterlyBreakdown.map((q) => (
+                    <tr key={q.quarter}>
+                      <td className="py-2 px-3 font-semibold text-stone-900 align-top">{q.quarter}</td>
+                      <td className="py-2 px-3 font-medium text-stone-800 align-top">{q.tone}</td>
+                      <td className="py-2 px-3 text-stone-700 leading-relaxed">{q.summary}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </>
         )}
 
-        {/* Peak Months, Caution Windows & Annual Varshaphal Upay */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 pt-1 border-t border-stone-100 text-[12px]">
-          <div className="bg-emerald-50/50 rounded p-2 border border-emerald-200/70">
-            <strong className="text-emerald-900 uppercase tracking-wider block">
-              Peak Auspicious Months ({currentYearPred.year})
-            </strong>
-            <span className="text-stone-800 font-semibold">{currentYearPred.bestMonths}</span>
-          </div>
-          <div className="bg-rose-50/50 rounded p-2 border border-rose-200/70">
-            <strong className="text-rose-900 uppercase tracking-wider block">
-              Mindful Caution Windows ({currentYearPred.year})
-            </strong>
-            <span className="text-stone-800 font-semibold">{currentYearPred.cautionMonths}</span>
-          </div>
-          <div className="bg-amber-50/50 rounded p-2 border border-amber-200/70">
-            <strong className="text-amber-900 uppercase tracking-wider block">
-              Varshaphal Remedy (Upay)
-            </strong>
-            <span className="text-stone-800">{currentYearPred.annualRemedy}</span>
-          </div>
+        <div className="space-y-1 text-[13.5px] text-stone-700 leading-relaxed">
+          <p><strong>Peak Auspicious Months ({currentYearPred.year}):</strong> {currentYearPred.bestMonths}</p>
+          <p><strong>Mindful Caution Windows:</strong> {currentYearPred.cautionMonths}</p>
+          <p><strong>Annual Varshaphal Remedy (Upay):</strong> {currentYearPred.annualRemedy}</p>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -167,145 +167,102 @@ export function MarkeshTab({
   }, [natalPlanets]);
 
   return (
-    <div className="space-y-3 font-sans">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-stone-900 via-stone-950 to-amber-950 rounded-lg p-3 text-white border border-amber-900/50 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center space-x-2.5">
-            <div className="p-2 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-400">
-              <Shield className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-vedic font-black text-[16px] text-amber-200 tracking-wide uppercase">
-                Markesh &amp; Maraka Analysis ({marakaInfo.lagnaName})
-              </h2>
-              <p className="text-[12px] text-stone-300">
-                Understanding Death-Inflicting Houses (2nd &amp; 7th Sthanas), Functional Malefics &amp; Vitality Protection
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {onNavigateToDasha && (
-              <button
-                type="button"
-                onClick={onNavigateToDasha}
-                className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-stone-950 font-bold text-[11.5px] transition-all cursor-pointer shadow-2xs flex items-center space-x-1"
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>Check Dasha Timing</span>
-              </button>
-            )}
-            {onNavigateToUpay && (
-              <button
-                type="button"
-                onClick={onNavigateToUpay}
-                className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white font-bold text-[11.5px] transition-all cursor-pointer border border-white/20 flex items-center space-x-1"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>Remedies &amp; Upay</span>
-              </button>
-            )}
-          </div>
+    <div className="bg-white rounded-xl border border-stone-200 p-4 space-y-4">
+      {/* Minimal Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+        <div>
+          <h2 className="font-vedic font-bold text-stone-900">
+            Markesh &amp; Maraka ({marakaInfo.lagnaName})
+          </h2>
+          <p className="text-stone-600 text-[12.5px]">
+            {activeProfile?.name || 'Seeker'} · Lagna Lord: <strong>{marakaInfo.lord}</strong>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 text-[12.5px]">
+          {onNavigateToDasha && (
+            <button
+              type="button"
+              onClick={onNavigateToDasha}
+              className="font-semibold text-[#9E2A33] hover:text-[#7A1C24] cursor-pointer"
+            >
+              Check Dasha Timing →
+            </button>
+          )}
+          {onNavigateToUpay && (
+            <button
+              type="button"
+              onClick={onNavigateToUpay}
+              className="font-semibold text-[#9E2A33] hover:text-[#7A1C24] cursor-pointer"
+            >
+              Remedies &amp; Upay →
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Core Concepts Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-        {/* 2nd House Maraka */}
-        <div className="bg-white/90 rounded-lg border border-amber-200/90 p-2.5 space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-stone-100 pb-1.5">
-            <span className="font-vedic font-black text-amber-950 text-[13px] uppercase">
-              2nd House (Dhana &amp; Maraka)
-            </span>
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
-              Sign: {marakaInfo.house2Sign}
-            </span>
-          </div>
-          <p className="text-[12px] text-stone-700 leading-snug">
-            Ruled by <strong className="text-amber-950">{marakaInfo.lord2}</strong>. The 2nd house governs accumulated wealth, speech, family, and primary sustenance. As a Maraka sthana, its lord and occupant planets carry death-inflicting or severe exhaustion potential during unfavorable dasha periods.
-          </p>
-          <div className="pt-1 border-t border-stone-100">
-            <span className="text-[11px] font-bold text-stone-900 block mb-0.5">Planets Occupying 2nd House:</span>
-            {planetsInH2.length > 0 ? (
-              <div className="flex flex-wrap gap-1">
-                {planetsInH2.map((p: any) => (
-                  <span key={p.name} className="px-1.5 py-0.5 rounded bg-amber-100/80 text-amber-950 text-[11px] font-bold">
-                    {p.name} ({p.rasiName})
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <span className="text-[11px] text-stone-500 italic">No planets occupying the 2nd house natively.</span>
-            )}
-          </div>
-        </div>
-
-        {/* 7th House Maraka */}
-        <div className="bg-white/90 rounded-lg border border-amber-200/90 p-2.5 space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-stone-100 pb-1.5">
-            <span className="font-vedic font-black text-amber-950 text-[13px] uppercase">
-              7th House (Kalatra &amp; Primary Maraka)
-            </span>
-            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold">
-              Sign: {marakaInfo.house7Sign}
-            </span>
-          </div>
-          <p className="text-[12px] text-stone-700 leading-snug">
-            Ruled by <strong className="text-amber-950">{marakaInfo.lord7}</strong>. The 7th house is the strongest Maraka house in Vedic Astrology, representing partnerships, public dealings, and life expiration factors. Its lord requires careful pacification if afflicted.
-          </p>
-          <div className="pt-1 border-t border-stone-100">
-            <span className="text-[11px] font-bold text-stone-900 block mb-0.5">Planets Occupying 7th House:</span>
-            {planetsInH7.length > 0 ? (
-              <div className="flex flex-wrap gap-1">
-                {planetsInH7.map((p: any) => (
-                  <span key={p.name} className="px-1.5 py-0.5 rounded bg-amber-100/80 text-amber-950 text-[11px] font-bold">
-                    {p.name} ({p.rasiName})
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <span className="text-[11px] text-stone-500 italic">No planets occupying the 7th house natively.</span>
-            )}
-          </div>
-        </div>
-
-        {/* Astrological Synthesis */}
-        <div className="bg-gradient-to-br from-amber-50/90 via-[#FAF8F5] to-amber-100/50 rounded-lg border border-amber-300/80 p-2.5 space-y-2 shadow-2xs">
-          <div className="flex items-center space-x-1.5 border-b border-amber-200/80 pb-1.5">
-            <AlertTriangle className="w-4 h-4 text-amber-800" />
-            <span className="font-vedic font-black text-amber-950 text-[13px] uppercase">
-              Maraka Synthesis &amp; Timing
-            </span>
-          </div>
-          <p className="text-[11.5px] text-stone-800 leading-snug">
-            {marakaInfo.marakaSignificance}
-          </p>
-          <div className="text-[11px] text-amber-900 font-semibold bg-amber-200/50 p-1.5 rounded border border-amber-300">
-            💡 <span className="underline">Rule</span>: Maraka effects manifest primarily when the Dasha of the Maraka lord (or occupant) operates concurrently with afflictions in transit (such as Saturn or Rahu transiting over natal Maraka points).
-          </div>
-        </div>
+      {/* Maraka Summary Table */}
+      <div className="overflow-x-auto rounded-lg border border-stone-200">
+        <table className="w-full text-left border-collapse">
+          <thead className="bg-[#FAF8F5] border-b border-stone-200">
+            <tr>
+              <th className="px-3 py-2">House</th>
+              <th className="px-3 py-2">Sign</th>
+              <th className="px-3 py-2">Maraka Lord</th>
+              <th className="px-3 py-2">Planets Occupying</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100 text-stone-800">
+            <tr>
+              <td className="px-3 py-2 font-bold">2nd House (Dhana &amp; Maraka)</td>
+              <td className="px-3 py-2">{marakaInfo.house2Sign}</td>
+              <td className="px-3 py-2 font-semibold text-[#9E2A33]">{marakaInfo.lord2}</td>
+              <td className="px-3 py-2">
+                {planetsInH2.length > 0
+                  ? planetsInH2.map((p: any) => `${p.name} (${p.rasiName})`).join(', ')
+                  : 'None'}
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3 py-2 font-bold">7th House (Primary Maraka)</td>
+              <td className="px-3 py-2">{marakaInfo.house7Sign}</td>
+              <td className="px-3 py-2 font-semibold text-[#9E2A33]">{marakaInfo.lord7}</td>
+              <td className="px-3 py-2">
+                {planetsInH7.length > 0
+                  ? planetsInH7.map((p: any) => `${p.name} (${p.rasiName})`).join(', ')
+                  : 'None'}
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      {/* Recommended Upay & Pacification */}
-      <div className="bg-white/95 rounded-lg border border-amber-200/90 p-3 space-y-2 shadow-2xs">
-        <div className="flex items-center space-x-1.5 border-b border-stone-100 pb-1.5">
-          <Sparkles className="w-4 h-4 text-amber-700" />
-          <h3 className="font-vedic font-black text-stone-950 text-[13.5px] uppercase tracking-wider">
-            Vedic Pacification &amp; Protection Upay for {marakaInfo.lagnaName}
-          </h3>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          {marakaInfo.remedies.map((rem, idx) => (
-            <div key={idx} className="bg-amber-50/60 rounded p-2 border border-amber-200/80 flex items-start space-x-2">
-              <span className="w-5 h-5 rounded-full bg-amber-700 text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                {idx + 1}
-              </span>
-              <p className="text-[11.5px] text-stone-800 font-medium leading-snug">
-                {rem}
-              </p>
-            </div>
-          ))}
-        </div>
+      {/* Plain Synthesis & Rule */}
+      <div className="space-y-1 text-stone-800 px-1">
+        <p><strong>Summary:</strong> {marakaInfo.marakaSignificance}</p>
+        <p className="text-stone-600">
+          <strong>Rule:</strong> Maraka effects activate mainly when the Dasha of a Maraka lord or occupant coincides with difficult transits (such as Saturn or Rahu over natal Maraka points).
+        </p>
+      </div>
+
+      {/* Remedies Table */}
+      <div className="overflow-x-auto rounded-lg border border-stone-200">
+        <table className="w-full text-left border-collapse">
+          <thead className="bg-[#FAF8F5] border-b border-stone-200">
+            <tr>
+              <th className="px-3 py-2 w-12">#</th>
+              <th className="px-3 py-2">Recommended Pacification &amp; Protection Upay</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100 text-stone-800">
+            {marakaInfo.remedies.map((rem, idx) => (
+              <tr key={idx}>
+                <td className="px-3 py-2 font-bold text-[#9E2A33]">{idx + 1}</td>
+                <td className="px-3 py-2">{rem}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

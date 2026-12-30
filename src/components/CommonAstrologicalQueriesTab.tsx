@@ -1,19 +1,5 @@
 import React, { useState } from 'react';
-import {
-  BookOpen,
-  Sparkles,
-  Search,
-  HelpCircle,
-  CheckCircle2,
-  Loader2,
-  Award,
-  Layers,
-  Compass,
-  ArrowRight,
-  ShieldCheck,
-  Flame,
-  Brain,
-} from 'lucide-react';
+import { Sparkles, Loader2 } from 'lucide-react';
 
 interface ResearchQueryResult {
   question: string;
@@ -223,39 +209,19 @@ export function CommonAstrologicalQueriesTab() {
   };
 
   return (
-    <div className="w-full space-y-3">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-amber-50/90 via-[#FFFDF9] to-amber-50/80 border border-amber-300/80 rounded-lg p-3 shadow-3xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="space-y-0.5">
-          <div className="flex items-center space-x-1.5">
-            <BookOpen className="w-4 h-4 text-amber-800" />
-            <h2 className="text-[15px] font-black text-stone-950 uppercase tracking-wider font-vedic leading-tight">
-              Common Astrological Queries (AI Research Portal)
-            </h2>
-          </div>
-          <p className="text-[12px] text-stone-700 font-medium">
-            Concise, research-backed answers grounded in classical texts (Parashara, Phaladeepika, B.V. Raman, Cheiro, K.N. Rao)
-          </p>
-        </div>
-
-        <span className="px-2.5 py-1 rounded bg-amber-100 text-amber-950 border border-amber-300 font-bold text-[11px] shrink-0 self-start sm:self-auto flex items-center space-x-1">
-          <Sparkles className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
-          <span>Gemini 3.8 Research Engine</span>
-        </span>
+    <div className="bg-white rounded-xl border border-stone-200 p-4 sm:p-5 space-y-5 text-stone-800">
+      {/* Header */}
+      <div className="pb-3 border-b border-stone-200">
+        <h2 className="text-[18px] font-vedic font-bold text-stone-950">
+          Common Astrological Queries
+        </h2>
+        <p className="text-[13px] text-stone-600">
+          Research-backed answers grounded in classical Jyotish texts (Parashara, Phaladeepika, B.V. Raman, K.N. Rao)
+        </p>
       </div>
 
-      {/* Interactive Custom Question Bar */}
-      <div className="bg-white rounded-lg border border-amber-200 p-2.5 shadow-3xs space-y-2">
-        <div className="flex items-center justify-between">
-          <label htmlFor="custom-astrology-question" className="text-[12px] font-black uppercase tracking-wider text-amber-950 flex items-center space-x-1.5">
-            <Search className="w-3.5 h-3.5 text-amber-700" />
-            <span>Ask Any Vedic Astrology Concept or Custom Query</span>
-          </label>
-          <span className="text-[10.5px] font-semibold text-stone-500">
-            Type any question regarding Yogas, Dashas, Transits, or Remedies
-          </span>
-        </div>
-
+      {/* Ask Question Input */}
+      <div className="space-y-3">
         <div className="flex flex-col sm:flex-row gap-2">
           <input
             id="custom-astrology-question"
@@ -265,33 +231,31 @@ export function CommonAstrologicalQueriesTab() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleAskCustomQuery();
             }}
-            placeholder="e.g. What is Ashtakavarga and how is it used in Gochar? Or Explain Bhrigu Bindu..."
-            className="flex-1 px-3 py-1.5 rounded border border-stone-300 text-[12.5px] focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-300"
+            placeholder="Ask any Vedic astrology question (e.g. How does Ashtakavarga work in transits?)"
+            className="flex-1 px-3 py-2 rounded-lg border border-stone-300 text-[13px] focus:outline-none focus:border-[#D46B62]"
           />
-
           <button
             type="button"
             onClick={() => handleAskCustomQuery()}
             disabled={isLoadingAi || !customQuestion.trim()}
-            className="px-4 py-1.5 rounded bg-amber-800 hover:bg-amber-900 text-white font-bold text-[12px] transition-all cursor-pointer disabled:opacity-50 shrink-0 flex items-center justify-center space-x-1.5 shadow-2xs"
+            className="px-4 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold text-[13px] transition-colors cursor-pointer disabled:opacity-50 shrink-0 inline-flex items-center justify-center gap-1.5"
           >
             {isLoadingAi ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-300" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFDCD5]" />
                 <span>Researching...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FFDCD5]" />
                 <span>Ask AI Scholar</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Category Pill Filters */}
-        <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-stone-100">
-          <span className="text-[11px] font-bold text-stone-600 mr-1">Categories:</span>
+        {/* Folder-style Category Tabs */}
+        <div className="flex items-end gap-1.5 border-b border-stone-300 overflow-x-auto">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
             return (
@@ -299,10 +263,10 @@ export function CommonAstrologicalQueriesTab() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-2.5 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer border ${
+                className={`px-3 py-1.5 text-[12.5px] border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap cursor-pointer transition-colors ${
                   isSelected
-                    ? 'bg-amber-100 border-amber-400 text-amber-950 shadow-2xs'
-                    : 'bg-white border-stone-200 text-stone-600 hover:bg-[#FAF8F5]'
+                    ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                    : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                 }`}
               >
                 {cat}
@@ -312,127 +276,84 @@ export function CommonAstrologicalQueriesTab() {
         </div>
       </div>
 
-      {aiError && (
-        <div className="bg-rose-50 border border-rose-200 text-rose-800 text-[12px] px-3 py-2 rounded">
-          {aiError}
-        </div>
-      )}
+      {aiError && <p className="text-[13px] text-rose-700">{aiError}</p>}
 
-      {/* Main Content Layout: Prebuilt Query Library (Left) + AI/Selected Answer View (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
-        {/* Left Column: List of Common Prebuilt Queries */}
-        <div className="lg:col-span-1 space-y-2">
-          <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-2">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-1.5">
-              <span className="text-[12px] font-black uppercase tracking-wider text-stone-900 flex items-center space-x-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-amber-700" />
-                <span>Core Vedic Concepts ({filteredQueries.length})</span>
-              </span>
-            </div>
-
-            <div className="space-y-1.5 max-h-[580px] overflow-y-auto pr-1 scrollbar-thin">
-              {filteredQueries.map((q) => {
-                const isSelected = activeQuery?.id === q.id && !aiResponse;
-                return (
-                  <div
-                    key={q.id}
-                    onClick={() => handleSelectQuery(q)}
-                    className={`p-2 rounded border cursor-pointer transition-all space-y-1 ${
-                      isSelected
-                        ? 'bg-amber-50/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                        : 'bg-[#FAF8F5]/80 border-stone-200 hover:border-amber-300 hover:bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 border border-amber-200">
-                        {q.category}
-                      </span>
-                    </div>
-                    <div className="font-vedic font-bold text-stone-950 text-[12.5px] leading-tight">
-                      {q.question}
-                    </div>
-                    <p className="text-[11px] text-stone-600 leading-snug line-clamp-2">
-                      {q.snippet}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+      {/* Two-Column Content: Query List + Answer */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Clean Topic List */}
+        <div className="lg:col-span-4 border border-stone-200 rounded-lg divide-y divide-stone-200">
+          {filteredQueries.map((q) => {
+            const isSelected = activeQuery?.id === q.id && !aiResponse;
+            return (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => handleSelectQuery(q)}
+                className={`w-full text-left p-3 cursor-pointer transition-colors block ${
+                  isSelected ? 'bg-[#FFF1EE]' : 'hover:bg-[#FFF8F6]'
+                }`}
+              >
+                <div className="text-[11px] font-semibold text-[#9E2A33]">{q.category}</div>
+                <div className={`text-[13.5px] leading-snug mt-0.5 ${isSelected ? 'font-bold text-stone-950' : 'font-medium text-stone-800'}`}>
+                  {q.question}
+                </div>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Right Column: Active Answer Display (AI Custom or Selected Query) */}
-        <div className="lg:col-span-2 space-y-2">
+        {/* Right: Clean Unboxed Reading View */}
+        <div className="lg:col-span-8 space-y-4">
           {aiResponse ? (
-            /* Custom AI Answer View */
-            <div className="bg-white rounded-lg border border-amber-300 p-3 shadow-3xs space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-amber-200 pb-2">
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2 border-b border-stone-200">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300">
-                    {aiResponse.category} • AI Research Synthesis
-                  </span>
-                  <h3 className="font-vedic font-black text-stone-950 text-[16px] tracking-tight mt-1 leading-snug">
+                  <div className="text-[12px] font-semibold text-[#9E2A33]">
+                    {aiResponse.category} · AI Research
+                  </div>
+                  <h3 className="font-vedic font-bold text-stone-950 text-[17px] mt-0.5">
                     {aiResponse.question}
                   </h3>
                 </div>
-
                 <button
                   type="button"
                   onClick={() => setAiResponse(null)}
-                  className="text-[11px] font-bold text-amber-800 hover:text-amber-950 underline self-start sm:self-auto cursor-pointer"
+                  className="text-[12px] font-semibold text-[#9E2A33] hover:text-[#7A1C24] underline cursor-pointer shrink-0"
                 >
                   Clear AI Answer
                 </button>
               </div>
 
-              {/* Research Answer Text */}
-              <div className="text-[13px] text-stone-800 leading-relaxed whitespace-pre-line space-y-2">
+              <div className="text-[14px] text-stone-800 leading-relaxed whitespace-pre-line">
                 {aiResponse.answer}
               </div>
 
-              {/* Key Takeaways */}
               {aiResponse.keyTakeaways && aiResponse.keyTakeaways.length > 0 && (
-                <div className="bg-emerald-50/50 rounded-md p-2.5 border border-emerald-200/80 space-y-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-950 flex items-center space-x-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Core Practical Insights</span>
-                  </span>
-                  <ul className="space-y-1 text-[12px] text-stone-800">
+                <div className="space-y-1.5 pt-2 border-t border-stone-100">
+                  <strong className="text-[13.5px] text-stone-950 block">Key Takeaways</strong>
+                  <ul className="list-disc pl-5 space-y-1 text-[13.5px] text-stone-700">
                     {aiResponse.keyTakeaways.map((t, tidx) => (
-                      <li key={tidx} className="flex items-start space-x-1.5 leading-snug">
-                        <span className="text-emerald-700 font-bold mt-0.5">•</span>
-                        <span>{t}</span>
-                      </li>
+                      <li key={tidx}>{t}</li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              {/* Citations */}
               {aiResponse.researchCitations && aiResponse.researchCitations.length > 0 && (
-                <div className="bg-amber-50/60 rounded-md p-2 border border-amber-200/80 space-y-0.5 text-[11px]">
-                  <strong className="text-amber-950 uppercase tracking-wider block font-bold">
-                    Research Sources &amp; Classical Citations:
-                  </strong>
-                  <div className="flex flex-wrap gap-1.5 text-stone-700">
-                    {aiResponse.researchCitations.map((c, cidx) => (
-                      <span key={cidx} className="px-2 py-0.5 bg-white rounded border border-amber-200 text-amber-900 font-semibold">
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                <p className="text-[12.5px] text-stone-600 pt-1">
+                  <strong className="text-stone-900">Classical Sources:</strong>{' '}
+                  {aiResponse.researchCitations.join(' · ')}
+                </p>
               )}
             </div>
           ) : activeQuery ? (
-            /* Selected Prebuilt Query Answer View */
-            <div className="bg-white rounded-lg border border-amber-200/90 p-3 shadow-3xs space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-amber-200/80 pb-2">
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2 border-b border-stone-200">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300">
+                  <div className="text-[12px] font-semibold text-[#9E2A33]">
                     {activeQuery.category}
-                  </span>
-                  <h3 className="font-vedic font-black text-stone-950 text-[16px] tracking-tight mt-1 leading-snug">
+                  </div>
+                  <h3 className="font-vedic font-bold text-stone-950 text-[17px] mt-0.5">
                     {activeQuery.question}
                   </h3>
                 </div>
@@ -441,55 +362,35 @@ export function CommonAstrologicalQueriesTab() {
                   type="button"
                   onClick={() => handleAskCustomQuery(activeQuery.question, activeQuery.category)}
                   disabled={isLoadingAi}
-                  className="inline-flex items-center space-x-1 bg-stone-900 hover:bg-stone-800 text-white text-[11px] font-bold py-1 px-2.5 rounded transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white text-[12px] font-semibold py-1.5 px-3 rounded-lg transition-colors cursor-pointer shrink-0"
                 >
-                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#FFDCD5]" />
                   <span>Deep AI Research</span>
                 </button>
               </div>
 
-              {/* Research Answer Text */}
-              <div className="text-[13px] text-stone-800 leading-relaxed whitespace-pre-line space-y-2">
+              <div className="text-[14px] text-stone-800 leading-relaxed whitespace-pre-line">
                 {activeQuery.defaultAnswer}
               </div>
 
-              {/* Key Takeaways */}
-              <div className="bg-emerald-50/50 rounded-md p-2.5 border border-emerald-200/80 space-y-1">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-950 flex items-center space-x-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>Core Practical Takeaways</span>
-                </span>
-                <ul className="space-y-1 text-[12px] text-stone-800">
+              <div className="space-y-1.5 pt-2 border-t border-stone-100">
+                <strong className="text-[13.5px] text-stone-950 block">Key Takeaways</strong>
+                <ul className="list-disc pl-5 space-y-1 text-[13.5px] text-stone-700">
                   {activeQuery.takeaways.map((t, tidx) => (
-                    <li key={tidx} className="flex items-start space-x-1.5 leading-snug">
-                      <span className="text-emerald-700 font-bold mt-0.5">•</span>
-                      <span>{t}</span>
-                    </li>
+                    <li key={tidx}>{t}</li>
                   ))}
                 </ul>
               </div>
 
-              {/* Citations */}
-              <div className="bg-amber-50/60 rounded-md p-2 border border-amber-200/80 space-y-0.5 text-[11px]">
-                <strong className="text-amber-950 uppercase tracking-wider block font-bold">
-                  Classical Vedic Research Citations:
-                </strong>
-                <div className="flex flex-wrap gap-1.5 text-stone-700">
-                  {activeQuery.citations.map((c, cidx) => (
-                    <span key={cidx} className="px-2 py-0.5 bg-white rounded border border-amber-200 text-amber-900 font-semibold">
-                      {c}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white rounded-lg border border-stone-200 p-6 text-center space-y-2">
-              <BookOpen className="w-8 h-8 text-amber-700 mx-auto opacity-80" />
-              <p className="text-stone-600 text-[13px] font-semibold">
-                Select a concept from the left library or ask a custom question above.
+              <p className="text-[12.5px] text-stone-600 pt-1">
+                <strong className="text-stone-900">Classical Sources:</strong>{' '}
+                {activeQuery.citations.join(' · ')}
               </p>
             </div>
+          ) : (
+            <p className="text-stone-600 text-[13.5px] py-6">
+              Select a topic from the list or ask a custom question above.
+            </p>
           )}
         </div>
       </div>

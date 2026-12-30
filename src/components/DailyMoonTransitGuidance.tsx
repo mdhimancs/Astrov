@@ -493,249 +493,104 @@ export function DailyMoonTransitGuidance({
   const isUpachaya = [3, 6, 10, 11].includes(chandraGocharHouse);
 
   return (
-    <div className="bg-[#FAF6EE] rounded-xl border border-sky-300/80 p-3 sm:p-4 shadow-xs space-y-3 break-words text-[11px] animate-in fade-in duration-150">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-200/80 pb-2.5">
-        <div className="space-y-0.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1">
-              <Moon className="w-3 h-3 text-sky-700" />
-              <span>Chandra Gochar (Lunar Transit)</span>
-            </span>
-            <span className="text-stone-400 text-xs">•</span>
-            <span className="text-[11px] text-stone-600 font-medium">
-              Daily Emotional &amp; Mental Guidance for {seekerName}
-            </span>
-          </div>
-
-          <h2 className="font-vedic font-black text-[15px] sm:text-[16px] text-amber-950 flex items-center space-x-2">
-            <span>Current Moon Transit vs. Natal Moon Sign</span>
-          </h2>
+    <div className="bg-white rounded-xl border border-stone-200 p-4 space-y-3">
+      {/* Minimal Header & Day Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+        <div>
+          <h3 className="font-vedic font-bold text-stone-900">
+            Daily Moon Transit ({seekerName})
+          </h3>
         </div>
 
-        {/* Interactive Day Switcher: Yesterday, Today, Tomorrow */}
-        <div className="flex items-center space-x-1 bg-white p-0.5 rounded-md border border-stone-200 shadow-3xs self-start sm:self-center">
+        <div className="flex items-center border border-stone-200 rounded-md overflow-hidden text-[12.5px]">
           <button
             type="button"
             onClick={() => setDayOffset((prev) => prev - 1)}
-            className="p-1 rounded text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+            className="px-2.5 py-1 bg-white hover:bg-stone-50 text-stone-700 cursor-pointer"
             title="Previous Day"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
-
           <button
             type="button"
             onClick={() => setDayOffset(0)}
-            className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${
-              dayOffset === 0
-                ? 'bg-amber-800 text-white'
-                : 'text-stone-700 hover:bg-amber-50'
+            className={`px-3 py-1 font-semibold border-x border-stone-200 cursor-pointer ${
+              dayOffset === 0 ? 'bg-[#C4554D] text-white' : 'bg-white text-stone-800 hover:bg-[#FFF5F3]'
             }`}
           >
-            {dayOffset === 0 ? 'Today (Live)' : targetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            {dayOffset === 0
+              ? 'Today'
+              : targetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           </button>
-
           <button
             type="button"
             onClick={() => setDayOffset((prev) => prev + 1)}
-            className="p-1 rounded text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
+            className="px-2.5 py-1 bg-white hover:bg-stone-50 text-stone-700 cursor-pointer"
             title="Next Day"
           >
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Chandrashtama Alert Banner (If in 8th house) */}
-      {isChandrashtama && (
-        <div className="bg-rose-50 border-2 border-rose-400 rounded-lg p-2.5 sm:p-3 text-rose-950 space-y-1 animate-pulse">
-          <div className="flex items-center space-x-2 font-vedic font-black text-[13px] text-rose-900">
-            <ShieldAlert className="w-4 h-4 text-rose-700 shrink-0" />
-            <span>⚠️ CHANDRASHTAMA IN EFFECT TODAY (8th House Transit from Natal Moon)</span>
-          </div>
-          <p className="text-[11px] text-rose-900 leading-snug">
-            In Vedic astrology, when the transiting Moon enters the 8th house from your Janma Rasi ({natalMoonRasiObj?.sanskritName}),
-            the subconscious mind is sensitive to anxiety, impulsive remarks, and temporary fatigue.
-            <strong className="block mt-0.5 font-bold text-rose-950">
-              Golden Advice: Defer major financial investments, avoid ego arguments, drive mindfully, and chant Maha Mrityunjaya Mantra.
-            </strong>
-          </p>
-        </div>
-      )}
-
-      {/* Upachaya Victory Banner (If 3, 6, 10, 11) */}
-      {isUpachaya && (
-        <div className="bg-emerald-50 border border-emerald-300 rounded-lg p-2 sm:p-2.5 text-emerald-950 flex items-center justify-between gap-2">
-          <div className="flex items-center space-x-2">
-            <Zap className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span className="font-vedic font-bold text-[12px] text-emerald-950">
-              Upachaya Growth Day ({chandraGocharHouse}th from Moon): Supreme Mental Energy &amp; High Productivity!
-            </span>
-          </div>
-          <span className="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 text-[9.5px] font-bold shrink-0">
-            Favorable Day
-          </span>
-        </div>
-      )}
-
-      {/* Core Telemetry Cards: Natal Moon vs Transiting Moon */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        {/* Natal Moon Box */}
-        <div className="bg-white p-2.5 rounded-lg border border-stone-200 shadow-3xs space-y-1">
-          <div className="flex justify-between items-center text-[10px] text-stone-500 font-semibold uppercase">
-            <span>Natal Moon (Janma Rasi)</span>
-            <span className="text-amber-800 font-bold">Birth Matrix</span>
-          </div>
-          <div className="flex items-baseline space-x-1.5">
-            <span className="font-vedic font-bold text-[14px] text-stone-950">
-              {natalMoonRasiObj?.sanskritName} ({natalMoonRasiObj?.westernEquivalent})
-            </span>
-          </div>
-          <p className="text-[10px] text-stone-600">
-            Nakshatra: <strong>{natalMoon.nakshatra}</strong> • Lord: {natalMoonRasiObj?.lord}
-          </p>
-        </div>
-
-        {/* Transiting Moon Box */}
-        <div className="bg-white p-2.5 rounded-lg border border-stone-200 shadow-3xs space-y-1">
-          <div className="flex justify-between items-center text-[10px] text-stone-500 font-semibold uppercase">
-            <span>Transiting Moon (Gochar)</span>
-            <span className="text-sky-700 font-bold">{dayOffset === 0 ? 'Live Now' : 'Target Day'}</span>
-          </div>
-          <div className="flex items-baseline space-x-1.5">
-            <span className="font-vedic font-bold text-[14px] text-sky-950">
-              {transitMoonRasiObj?.sanskritName} ({transitMoonRasiObj?.westernEquivalent})
-            </span>
-            <span className="text-[10px] text-stone-500 font-medium">
-              {transitingMoon?.degree}°{transitingMoon?.minute}&apos;
-            </span>
-          </div>
-          <p className="text-[10px] text-stone-600">
-            Nakshatra: <strong>{transitingMoon?.nakshatra || 'Rohini'}</strong> • {lunarPhase.phaseName}
-          </p>
-        </div>
-
-        {/* Angular Chandra Bala Relationship */}
-        <div className={`p-2.5 rounded-lg border shadow-3xs space-y-1 ${
-          isChandrashtama
-            ? 'bg-rose-100/70 border-rose-300 text-rose-950'
-            : isUpachaya
-            ? 'bg-emerald-100/70 border-emerald-300 text-emerald-950'
-            : 'bg-amber-100/70 border-amber-300 text-amber-950'
-        }`}>
-          <div className="flex justify-between items-center text-[10px] font-semibold uppercase">
-            <span>Chandra Bala Alignment</span>
-            <span className="font-bold">House {chandraGocharHouse} from Moon</span>
-          </div>
-          <div className="text-[13px] font-vedic font-black leading-tight">
-            {dailyGuidanceData.title}
-          </div>
-          <p className="text-[10px] opacity-90 truncate">
-            {dailyGuidanceData.sanskrit} • Lagna H{lagnaGocharHouse}
-          </p>
-        </div>
-      </div>
-
-      {/* Deep Daily Psychological & Emotional Narrative */}
-      <div className="bg-white p-3 rounded-xl border border-sky-200 shadow-3xs space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-1 border-b border-stone-100 pb-1.5">
-          <div className="flex items-center space-x-2">
-            <Heart className="w-3.5 h-3.5 text-rose-600" />
-            <h3 className="font-vedic font-bold text-[12.5px] text-amber-950">
-              Daily Emotional Mindset &amp; Psychological Climate
-            </h3>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <span className="text-[10px] text-stone-500 font-semibold">Cognitive Focus Index:</span>
-            <div className="w-20 bg-stone-200 h-2 rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full ${
-                  dailyGuidanceData.mentalFocusIndex >= 85
-                    ? 'bg-emerald-600'
-                    : dailyGuidanceData.mentalFocusIndex >= 70
-                    ? 'bg-amber-500'
-                    : 'bg-rose-500'
+      {/* Single Clean Summary Table */}
+      <div className="overflow-x-auto rounded-lg border border-stone-200">
+        <table className="w-full text-left border-collapse">
+          <tbody className="divide-y divide-stone-100">
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600 w-1/4">Status</td>
+              <td
+                className={`px-3.5 py-2.5 font-bold ${
+                  isChandrashtama
+                    ? 'text-rose-800'
+                    : isUpachaya
+                    ? 'text-emerald-800'
+                    : 'text-stone-900'
                 }`}
-                style={{ width: `${dailyGuidanceData.mentalFocusIndex}%` }}
-              />
-            </div>
-            <span className="text-[10px] font-bold text-stone-800">{dailyGuidanceData.mentalFocusIndex}%</span>
-          </div>
-        </div>
-
-        <p className="text-stone-800 leading-relaxed text-[11px]">
-          {dailyGuidanceData.mindsetTheme}
-        </p>
-
-        {/* 2-Column Actionable Focus vs Triggers Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[10.5px]">
-          <div className="bg-emerald-50/70 p-2 rounded-lg border border-emerald-200 space-y-1">
-            <span className="font-bold text-emerald-900 flex items-center space-x-1">
-              <CheckCircle2 className="w-3 h-3 text-emerald-700" />
-              <span>Recommended Focus Today</span>
-            </span>
-            <ul className="space-y-0.5 text-stone-700">
-              {dailyGuidanceData.recommendedFocus.map((item, idx) => (
-                <li key={idx} className="flex items-start space-x-1">
-                  <span className="text-emerald-700 leading-none">•</span>
-                  <span className="leading-tight">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-amber-50/70 p-2 rounded-lg border border-amber-200 space-y-1">
-            <span className="font-bold text-amber-900 flex items-center space-x-1">
-              <AlertTriangle className="w-3 h-3 text-amber-700" />
-              <span>Stress &amp; Reaction Triggers to Avoid</span>
-            </span>
-            <ul className="space-y-0.5 text-stone-700">
-              {dailyGuidanceData.stressTriggers.map((item, idx) => (
-                <li key={idx} className="flex items-start space-x-1">
-                  <span className="text-amber-700 leading-none">•</span>
-                  <span className="leading-tight">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Daily Dos and Don'ts */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[10.5px]">
-          <div className="bg-white p-2 rounded-lg border border-stone-200 space-y-0.5">
-            <span className="font-bold text-emerald-800 block text-[10px] uppercase tracking-wider">
-              Daily Mental Do&apos;s
-            </span>
-            {dailyGuidanceData.dos.map((d, i) => (
-              <p key={i} className="text-stone-700 leading-tight">
-                ✓ {d}
-              </p>
-            ))}
-          </div>
-
-          <div className="bg-white p-2 rounded-lg border border-stone-200 space-y-0.5">
-            <span className="font-bold text-rose-800 block text-[10px] uppercase tracking-wider">
-              Daily Mental Don&apos;ts
-            </span>
-            {dailyGuidanceData.donts.map((d, i) => (
-              <p key={i} className="text-stone-700 leading-tight">
-                ✗ {d}
-              </p>
-            ))}
-          </div>
-        </div>
-
-        {/* Ayurvedic & Mind Balance Remedy (Chandra Shanti) */}
-        <div className="bg-[#FAF2E1] p-2 rounded-lg border border-amber-800/30 text-[10.5px] flex items-start space-x-2 text-stone-800">
-          <ShieldCheck className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
-          <div>
-            <span className="font-bold text-amber-950">Vedic Mind Harmony (Chandra Shanti): </span>
-            <span>{dailyGuidanceData.ayurvedicRemedy}</span>
-          </div>
-        </div>
+              >
+                {dailyGuidanceData.title} — {dailyGuidanceData.quality} (Focus: {dailyGuidanceData.mentalFocusIndex}%)
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Natal vs. Transit Moon</td>
+              <td className="px-3.5 py-2.5 text-stone-900">
+                Natal: <strong>{natalMoonRasiObj?.sanskritName}</strong> ({natalMoon.nakshatra}) · Transit:{' '}
+                <strong>{transitMoonRasiObj?.sanskritName}</strong> ({transitingMoon?.degree}°{transitingMoon?.minute}&apos;,{' '}
+                {lunarPhase.phaseName}) · Lagna H{lagnaGocharHouse}
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Overview</td>
+              <td className="px-3.5 py-2.5 text-stone-800">{dailyGuidanceData.mindsetTheme}</td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Recommended Focus</td>
+              <td className="px-3.5 py-2.5 text-stone-800">
+                {dailyGuidanceData.recommendedFocus.join(' · ')}
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Avoid / Triggers</td>
+              <td className="px-3.5 py-2.5 text-stone-800">
+                {dailyGuidanceData.stressTriggers.join(' · ')}
+              </td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Do&apos;s</td>
+              <td className="px-3.5 py-2.5 text-stone-800">{dailyGuidanceData.dos.join(' · ')}</td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Don&apos;ts</td>
+              <td className="px-3.5 py-2.5 text-stone-800">{dailyGuidanceData.donts.join(' · ')}</td>
+            </tr>
+            <tr>
+              <td className="px-3.5 py-2.5 font-semibold text-stone-600">Remedy</td>
+              <td className="px-3.5 py-2.5 text-stone-800">{dailyGuidanceData.ayurvedicRemedy}</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   );
 }
+

@@ -296,7 +296,7 @@ export function calculateNorthIndianAllLifeAspects(
 
   // House classification metadata
   const bhavaClasses = [
-    { type: 'Kendra & Trikona' as const, desc: 'Supreme Pillar of Life, Soul, Vitality & Physical Constitution (Lagna Sthana)', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
+    { type: 'Kendra & Trikona' as const, desc: 'Supreme Pillar of Life, Soul, Vitality & Physical Constitution (Lagna Sthana)', badge: 'bg-[#FFE6E0] text-[#7A1C24] border-[#EAB1A8]' },
     { type: 'Dhana & Maraka' as const, desc: 'Treasury of Liquid Wealth, Eloquent Speech, Family Lineage & Face (Dhana Sthana)', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
     { type: 'Upachaya' as const, desc: 'House of Valor, Younger Siblings, Short Journeys, Arts & Enterprise (Parakrama Sthana)', badge: 'bg-blue-100 text-blue-900 border-blue-300' },
     { type: 'Kendra' as const, desc: 'Pillar of Domestic Peace, Landed Real Estate, Vehicles & Mother (Sukha Sthana)', badge: 'bg-teal-100 text-teal-900 border-teal-300' },
@@ -304,7 +304,7 @@ export function calculateNorthIndianAllLifeAspects(
     { type: 'Upachaya' as const, desc: 'House of Overcoming Enemies, Debt Management, Litigation & Immunity (Shatru/Roga Sthana)', badge: 'bg-rose-100 text-rose-900 border-rose-300' },
     { type: 'Kendra' as const, desc: 'Pillar of Marriage, Spouse Nature, Business Partnerships & Foreign Trade (Kalatra Sthana)', badge: 'bg-pink-100 text-pink-900 border-pink-300' },
     { type: 'Dusthana & Moksha' as const, desc: 'House of Longevity, Sudden Windfalls, Secret Research, In-Laws & Transformation (Ayu Sthana)', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
-    { type: 'Trikona' as const, desc: 'Supreme Trine of Fortune, Father, Guru, Divine Grace & Pilgrimages (Bhagya Sthana)', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
+    { type: 'Trikona' as const, desc: 'Supreme Trine of Fortune, Father, Guru, Divine Grace & Pilgrimages (Bhagya Sthana)', badge: 'bg-[#FFE6E0] text-[#7A1C24] border-[#EAB1A8]' },
     { type: 'Kendra' as const, desc: 'Supreme Zenith of Career, Executive Power, Government Favor & Fame (Karma Sthana)', badge: 'bg-blue-100 text-blue-900 border-blue-300' },
     { type: 'Upachaya' as const, desc: 'House of Abundant Inflows, Desire Fulfillment, Networks & Elder Siblings (Labha Sthana)', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
     { type: 'Dusthana & Moksha' as const, desc: 'House of Foreign Settlement, Expenditures, Bed Comforts & Spiritual Liberation (Vyaya/Moksha Sthana)', badge: 'bg-violet-100 text-violet-900 border-violet-300' },

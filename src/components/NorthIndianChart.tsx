@@ -129,11 +129,11 @@ export function NorthIndianChart({
             const isTrikona = [5, 9].includes(h.houseNumber);
 
             const fillColor = isSelected
-              ? '#FEF3C7'
+              ? '#FFE6E0'
               : isKendra
-              ? '#FFFDF5'
+              ? '#FFFDF9'
               : isTrikona
-              ? '#FAF6EB'
+              ? '#FAF6F4'
               : '#FFFFFF';
 
             return (
@@ -141,9 +141,9 @@ export function NorthIndianChart({
                 key={h.houseNumber}
                 d={pathData}
                 fill={fillColor}
-                stroke="#C27837"
+                stroke={isSelected ? '#D46B62' : '#C88D84'}
                 strokeWidth={isSelected ? '2.5' : '1.25'}
-                className="cursor-pointer transition-colors duration-150 hover:fill-amber-100/60"
+                className="cursor-pointer transition-colors duration-150 hover:fill-[#FFF1EE]"
                 onClick={() => onSelectHouse?.(h)}
               />
             );
@@ -338,7 +338,7 @@ export function NorthIndianChart({
                         dominantBaseline="central"
                         fontSize={fontSize}
                         fontWeight="700"
-                        fill={item.isTransitItem ? '#B45309' : '#1C1917'}
+                        fill={item.isTransitItem ? '#9E2A33' : '#1C1917'}
                         fontFamily="sans-serif"
                       >
                         <title>
@@ -347,7 +347,7 @@ export function NorthIndianChart({
                         </title>
                         {item.isTransitItem ? (
                           <>
-                            <tspan fontSize={Math.max(8, fontSize - 1.5)} fill="#D97706">[G]</tspan>
+                            <tspan fontSize={Math.max(8, fontSize - 1.5)} fill="#C4554D">[G]</tspan>
                             {p.symbol}
                           </>
                         ) : (
@@ -387,7 +387,7 @@ export function NorthIndianChart({
             <span>= Grahas</span>
           </span>
           {showTransitsTogether && (
-            <span className="flex items-center space-x-1 text-amber-800 font-semibold">
+            <span className="flex items-center space-x-1 text-[#9E2A33] font-semibold">
               <span>[G] = Gochar (Transit)</span>
             </span>
           )}

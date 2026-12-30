@@ -309,7 +309,7 @@ export function VedicKundaliTab() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded pl-7 pr-2 py-1 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white text-[14px] transition-all"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded pl-7 pr-2 py-1 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[14px] transition-all"
                   placeholder="Enter full name"
                   required
                 />
@@ -329,7 +329,7 @@ export function VedicKundaliTab() {
                   type="date"
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded pl-7 pr-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[14px] transition-all"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded pl-7 pr-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[14px] transition-all"
                   required
                 />
               </div>
@@ -348,7 +348,7 @@ export function VedicKundaliTab() {
                   type="time"
                   value={birthTime}
                   onChange={(e) => setBirthTime(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded pl-7 pr-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[14px] transition-all"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded pl-7 pr-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[14px] transition-all"
                   required
                 />
               </div>
@@ -378,7 +378,7 @@ export function VedicKundaliTab() {
 
             <button
               type="submit"
-              className="w-full sm:w-auto bg-amber-700 hover:bg-amber-800 text-white font-medium py-1 px-3 rounded shadow-2xs transition-colors flex items-center justify-center space-x-1.5 text-[14px] cursor-pointer shrink-0"
+              className="w-full sm:w-auto bg-[#C4554D] hover:bg-[#AA433C] text-white font-medium py-1 px-3 rounded shadow-2xs transition-colors flex items-center justify-center space-x-1.5 text-[14px] cursor-pointer shrink-0"
             >
               <span>Recalculate</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -391,7 +391,7 @@ export function VedicKundaliTab() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         {/* Lagna */}
         <div className="bg-white rounded-md border border-stone-200 px-2.5 py-1.5 shadow-3xs">
-          <span className="text-[12px] font-bold text-amber-800 uppercase tracking-wider block">
+          <span className="text-[12px] font-bold text-[#9E2A33] uppercase tracking-wider block">
             Lagna (Ascendant)
           </span>
           <div className="flex items-baseline space-x-1 mt-0.5">
@@ -448,7 +448,7 @@ export function VedicKundaliTab() {
                 onClick={() => setChartViewMode('natal')}
                 className={`px-2.5 py-1 rounded text-[14px] font-semibold transition-all cursor-pointer ${
                   chartViewMode === 'natal'
-                    ? 'bg-amber-700 text-white shadow-3xs'
+                    ? 'bg-[#FFE6E0] border border-[#DF8A7E] text-[#7A1C24] shadow-3xs'
                     : 'text-stone-700 hover:bg-stone-100'
                 }`}
               >
@@ -460,7 +460,7 @@ export function VedicKundaliTab() {
                 onClick={() => setChartViewMode('transit')}
                 className={`px-2.5 py-1 rounded text-[14px] font-semibold transition-all cursor-pointer ${
                   chartViewMode === 'transit'
-                    ? 'bg-amber-700 text-white shadow-3xs'
+                    ? 'bg-[#FFE6E0] border border-[#DF8A7E] text-[#7A1C24] shadow-3xs'
                     : 'text-stone-700 hover:bg-stone-100'
                 }`}
               >
@@ -472,7 +472,7 @@ export function VedicKundaliTab() {
                 onClick={() => setChartViewMode('dual')}
                 className={`px-2.5 py-1 rounded text-[14px] font-semibold transition-all cursor-pointer ${
                   chartViewMode === 'dual'
-                    ? 'bg-amber-700 text-white shadow-3xs'
+                    ? 'bg-[#FFE6E0] border border-[#DF8A7E] text-[#7A1C24] shadow-3xs'
                     : 'text-stone-700 hover:bg-stone-100'
                 }`}
               >
@@ -484,7 +484,7 @@ export function VedicKundaliTab() {
                 onClick={() => setChartViewMode('wheel')}
                 className={`px-2.5 py-1 rounded text-[14px] font-semibold transition-all cursor-pointer ${
                   chartViewMode === 'wheel'
-                    ? 'bg-amber-700 text-white shadow-3xs'
+                    ? 'bg-[#FFE6E0] border border-[#DF8A7E] text-[#7A1C24] shadow-3xs'
                     : 'text-stone-700 hover:bg-stone-100'
                 }`}
               >
@@ -531,7 +531,7 @@ export function VedicKundaliTab() {
             <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs space-y-1.5">
               <div className="flex items-center justify-between border-b border-stone-100 pb-1">
                 <div className="flex items-center space-x-1.5">
-                  <div className="w-6 h-6 rounded bg-amber-50 border border-amber-300 text-amber-800 font-vedic font-bold flex items-center justify-center text-[14px]">
+                  <div className="w-6 h-6 rounded bg-[#FFE6E0] border border-[#EAB1A8] text-[#9E2A33] font-vedic font-bold flex items-center justify-center text-[14px]">
                     H{selectedHouse.houseNumber}
                   </div>
                   <div>
@@ -578,7 +578,7 @@ export function VedicKundaliTab() {
 
               {/* Current Transiting Planets */}
               <div className="space-y-1">
-                <span className="text-[12px] font-bold text-amber-900 uppercase tracking-wider block">
+                <span className="text-[12px] font-bold text-[#9E2A33] uppercase tracking-wider block">
                   Transits:
                 </span>
                 {(!selectedHouse.transitPlanets || selectedHouse.transitPlanets.length === 0) ? (
@@ -588,12 +588,12 @@ export function VedicKundaliTab() {
                     {selectedHouse.transitPlanets.map((tp) => (
                       <div
                         key={`t-${tp.name}`}
-                        className="flex items-center justify-between text-[13px] bg-amber-50/80 px-2 py-1 rounded border border-amber-200"
+                        className="flex items-center justify-between text-[13px] bg-[#FFF1EE] px-2 py-1 rounded border border-[#F1BEB6]"
                       >
-                        <span className="font-semibold text-amber-950">
+                        <span className="font-semibold text-[#7A1C24]">
                           {tp.englishName}
                         </span>
-                        <span className="text-amber-900 text-[12px]">
+                        <span className="text-[#9E2A33] text-[12px]">
                           {tp.degree}°{tp.minute}'
                         </span>
                       </div>
@@ -607,7 +607,7 @@ export function VedicKundaliTab() {
           {/* Shani Sade Sati Card */}
           <div className="bg-[#FAF5EC] rounded-lg border border-[#E8DEC8] p-2.5 shadow-3xs space-y-1">
             <div className="flex items-center space-x-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+              <ShieldAlert className="w-3.5 h-3.5 text-[#9E2A33] shrink-0" />
               <h4 className="font-vedic font-bold text-stone-900 text-[14px]">
                 Sade Sati
               </h4>
@@ -648,7 +648,7 @@ export function VedicKundaliTab() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="font-vedic font-bold text-stone-900 text-[14px] flex items-center space-x-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <Sparkles className="w-3.5 h-3.5 text-[#C4554D]" />
               <span>Vedic AI Synthesis</span>
             </h3>
           </div>
@@ -661,12 +661,12 @@ export function VedicKundaliTab() {
           >
             {isLoadingAi ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFDCD5]" />
                 <span>Synthesizing...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <Sparkles className="w-3.5 h-3.5 text-[#FFDCD5]" />
                 <span>Deep Reading</span>
               </>
             )}
@@ -674,7 +674,7 @@ export function VedicKundaliTab() {
         </div>
 
         {aiReading && (
-          <div className="bg-[#FAF8F5] rounded-md border border-amber-300/80 p-2 text-stone-800 text-[14px] leading-snug space-y-1">
+          <div className="bg-[#FAF8F5] rounded-md border border-[#EAB1A8] p-2 text-stone-800 text-[14px] leading-snug space-y-1">
             {aiReading.split('\n').map((para, idx) =>
               para.trim() ? <p key={idx}>{para}</p> : null
             )}
@@ -685,7 +685,7 @@ export function VedicKundaliTab() {
       {/* Planetary Coordinates Table (Sidereal Lahiri) */}
       <div className="bg-white rounded-lg border border-stone-200 p-2.5 shadow-3xs">
         <div className="flex items-center space-x-1.5 mb-1">
-          <BookOpen className="w-3.5 h-3.5 text-amber-700" />
+          <BookOpen className="w-3.5 h-3.5 text-[#9E2A33]" />
           <h3 className="text-[14px] font-vedic font-bold text-stone-900">
             Sidereal Lahiri Positions
           </h3>
@@ -707,7 +707,7 @@ export function VedicKundaliTab() {
               {natalPlanets.map((planet) => (
                 <tr key={planet.name} className="hover:bg-stone-50/80 transition-colors">
                   <td className="py-1 px-2 font-semibold text-stone-950 flex items-center space-x-1.5">
-                    <span className="w-4 text-center font-bold text-amber-800">{planet.symbol}</span>
+                    <span className="w-4 text-center font-bold text-[#9E2A33]">{planet.symbol}</span>
                     <span>{planet.name}</span>
                   </td>
                   <td className="py-1 px-2 text-stone-900">

@@ -223,102 +223,55 @@ export function MonthWisePredictionsTab({
   };
 
   return (
-    <div className="w-full space-y-2">
-      {/* Quick Switch Header with Lagna & Moon on Same Bar */}
-      <div className="bg-amber-50/50 border border-amber-200/80 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-3xs">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center space-x-1.5">
-            <Calendar className="w-3.5 h-3.5 text-amber-700" />
-            <span className="text-[12.5px] font-black text-stone-800 uppercase tracking-wider font-vedic leading-tight break-words">
-              Monthly &amp; Yearly Readings
-            </span>
-          </div>
-
-          <div className="h-3 w-px bg-amber-300/80 hidden sm:block" />
-
-          {/* Lagna & Moon Sign Badges on the Same Header Bar */}
-          <div className="flex items-center space-x-2.5 text-[11.5px] font-bold uppercase tracking-wider">
-            <div className="text-amber-800">
-              Lagna <span className="text-stone-950 font-black">{VEDIC_RASIS[natalLagnaRasi - 1]?.sanskritName}</span>
-            </div>
-            <div className="text-sky-800">
-              Moon <span className="text-stone-950 font-black">{VEDIC_RASIS[natalMoonRasi - 1]?.sanskritName}</span>
-            </div>
-          </div>
+    <div className="bg-white rounded-xl border border-stone-200 p-4 space-y-4">
+      {/* Minimal Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+        <div>
+          <h2 className="font-vedic font-bold text-stone-900">
+            Monthly &amp; Yearly Readings
+          </h2>
+          <p className="text-stone-600 text-[12.5px]">
+            {name} · Lagna: <strong>{VEDIC_RASIS[natalLagnaRasi - 1]?.sanskritName}</strong> · Moon: <strong>{VEDIC_RASIS[natalMoonRasi - 1]?.sanskritName}</strong>
+          </p>
         </div>
 
-        <div className="flex items-center space-x-3">
-          {onNavigateToBirthTime && (
-            <button
-              type="button"
-              onClick={onNavigateToBirthTime}
-              className="text-[11.5px] font-black uppercase tracking-wider text-amber-800 hover:text-amber-950 flex items-center space-x-1 transition-colors cursor-pointer"
-            >
-              <span>Birth Charts</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
+        {onNavigateToBirthTime && (
+          <button
+            type="button"
+            onClick={onNavigateToBirthTime}
+            className="text-[12.5px] font-semibold text-[#9E2A33] hover:text-[#7A1C24] flex items-center gap-1 cursor-pointer"
+          >
+            <span>Birth Charts</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
 
-      {/* READINGS SELECTOR DECK */}
-      <div className="bg-white/85 backdrop-blur-sm rounded-lg border border-stone-200/90 px-2 py-1 shadow-3xs">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
-          {[
-            {
-              id: 'weekly',
-              title: 'Weekly Forecast',
-              icon: Sparkles,
-            },
-            {
-              id: 'monthly',
-              title: 'Monthly Reading',
-              icon: Calendar,
-            },
-            {
-              id: 'yearly',
-              title: 'Yearly & Life-Path',
-              icon: Clock,
-            },
-            {
-              id: 'observations',
-              title: 'Readings & Observations',
-              icon: BookOpen,
-            },
-            {
-              id: 'impacts',
-              title: 'Planetary Impacts',
-              icon: Compass,
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            const isActive = readingScope === card.id;
-            return (
-              <div
-                key={card.id}
-                onClick={() => setReadingScope(card.id as any)}
-                className={`group relative rounded-md px-2.5 py-1 min-h-[28px] transition-all duration-150 cursor-pointer border flex items-center justify-between gap-1.5 ${
-                  isActive
-                    ? 'bg-amber-100/90 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                    : 'bg-white border-stone-200/80 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-3xs'
-                }`}
-              >
-                <span
-                  className={`font-vedic font-bold text-[12px] leading-none truncate ${
-                    isActive ? 'text-amber-950 font-black' : 'text-stone-900'
-                  }`}
-                >
-                  {card.title}
-                </span>
-                <Icon
-                  className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? 'text-amber-800' : 'text-stone-400 group-hover:text-amber-600'
-                  }`}
-                />
-              </div>
-            );
-          })}
-        </div>
+      {/* Folder-Style Tab Bar */}
+      <div className="flex flex-nowrap items-end gap-1 overflow-x-auto scrollbar-none border-b border-stone-300 text-[13px]">
+        {[
+          { id: 'weekly', title: 'Weekly Forecast' },
+          { id: 'monthly', title: 'Monthly Reading' },
+          { id: 'yearly', title: 'Yearly & Life-Path' },
+          { id: 'observations', title: 'Observations' },
+          { id: 'impacts', title: 'Planetary Impacts' },
+        ].map((card) => {
+          const isActive = readingScope === card.id;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => setReadingScope(card.id as any)}
+              className={`px-3.5 py-2 border rounded-t-lg rounded-b-none -mb-px whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                isActive
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
+              }`}
+            >
+              {card.title}
+            </button>
+          );
+        })}
       </div>
 
       {/* CARD 0: WEEKLY PREDICTIONS COMPONENT */}

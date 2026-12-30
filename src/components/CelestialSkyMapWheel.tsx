@@ -3,23 +3,12 @@ import {
   Globe,
   Compass,
   Layers,
-  Info,
   Maximize2,
   Minimize2,
-  Star,
   Activity,
-  ArrowRight,
-  ArrowLeft,
-  ChevronRight,
-  Eye,
-  CheckCircle2,
-  Sun,
-  Moon,
-  Shield,
-  Zap,
 } from 'lucide-react';
 import { PlanetPosition, GrahaName } from '../types';
-import { VEDIC_RASIS, NAKSHATRAS, BHAVA_DETAILS } from '../data';
+import { VEDIC_RASIS, NAKSHATRAS } from '../data';
 import { getFixedStarForNakshatra } from '../utils/ephemerisHelper';
 import { getPlanetDirectionInfo, getRasiDirection } from '../utils/planetDirection';
 
@@ -185,7 +174,7 @@ export function CelestialSkyMapWheel({
     });
 
     // Multi-pass Euclidean + angular repulsion so circles & degree tags never collide
-    const minPxDist = 40;
+    const minPxDist = 46;
     for (let iter = 0; iter < 18; iter++) {
       let moved = false;
       for (let i = 0; i < sorted.length; i++) {
@@ -286,44 +275,31 @@ export function CelestialSkyMapWheel({
   }, [activePlanetsList, lagnaRasi]);
 
   return (
-    <div className={`bg-white rounded-2xl border border-amber-200/90 shadow-xl transition-all duration-300 overflow-hidden ${
-      isExpanded ? 'fixed inset-2 z-50 overflow-y-auto p-4 bg-[#FFFCF7]' : 'p-3 sm:p-5 space-y-4'
+    <div className={`w-full bg-white rounded-2xl border border-stone-200 shadow-sm transition-all duration-300 overflow-hidden ${
+      isExpanded ? 'fixed inset-2 z-50 overflow-y-auto p-4 bg-[#FFFEFC]' : 'p-3 sm:p-4 space-y-4'
     }`}>
-      {/* Header Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 border-b border-amber-200/70 pb-2" style={{ minHeight: '76.8px' }}>
-        <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 text-white shadow-md">
-            <Globe className="w-5 h-5 sm:w-5 sm:h-5" />
+      {/* Minimal Header Toolbar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 border-b border-stone-200 pb-3">
+        <div className="flex items-center space-x-2.5">
+          <div className="p-2 rounded-lg bg-[#FFE6E0] text-[#7A1C24] border border-[#EAB1A8]">
+            <Globe className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="font-vedic font-black text-stone-900 text-[14px] tracking-wide flex items-center gap-1.5">
-                <span style={{ fontSize: '14px' }}>360° Sidereal Celestial Wheel</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold uppercase">
-                  Vedic Coordinate System
-                </span>
-              </h3>
-            </div>
-            <p className="text-[12px] text-stone-600 mt-0.5">
-              Precision 360° degree graduations, 27 Nakshatras with pada divisions, 12 Rasis with elements, planetary motion vectors, and classical Drishti chords.
-            </p>
-          </div>
+          <h3 className="font-vedic font-black text-stone-900 text-[18px] tracking-wide">
+            360° Sidereal Celestial Wheel
+          </h3>
         </div>
 
         {/* Toolbar Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Wheel Mode Switcher */}
-          <div
-            className="bg-stone-100 border border-stone-300/80 rounded-lg p-0.5 flex items-center space-x-1 text-[11px] shadow-2xs"
-            style={{ height: '23.8px' }}
-          >
+          <div className="flex items-end gap-1 text-[11px]">
             <button
               type="button"
               onClick={() => setWheelMode('live')}
-              className={`px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer text-[10.5px] leading-none ${
+              className={`px-2.5 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap leading-none ${
                 wheelMode === 'live'
-                  ? 'bg-amber-700 text-white shadow-xs font-black'
-                  : 'text-stone-700 hover:text-stone-900 hover:bg-stone-200/60'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                  : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
               }`}
             >
               Live Sky (Gochar)
@@ -333,10 +309,10 @@ export function CelestialSkyMapWheel({
                 <button
                   type="button"
                   onClick={() => setWheelMode('natal')}
-                  className={`px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer text-[10.5px] leading-none ${
+                  className={`px-2.5 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap leading-none ${
                     wheelMode === 'natal'
-                      ? 'bg-amber-700 text-white shadow-xs font-black'
-                      : 'text-stone-700 hover:text-stone-900 hover:bg-stone-200/60'
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                   }`}
                 >
                   Birth Wheel (D1)
@@ -344,10 +320,10 @@ export function CelestialSkyMapWheel({
                 <button
                   type="button"
                   onClick={() => setWheelMode('dual')}
-                  className={`px-2 py-0.5 rounded-md font-bold transition-all cursor-pointer text-[10.5px] leading-none ${
+                  className={`px-2.5 py-1 border rounded-t-lg rounded-b-none cursor-pointer transition-colors whitespace-nowrap leading-none ${
                     wheelMode === 'dual'
-                      ? 'bg-amber-700 text-white shadow-xs font-black'
-                      : 'text-stone-700 hover:text-stone-900 hover:bg-stone-200/60'
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] font-bold'
+                      : 'bg-white border-stone-300 text-stone-700 hover:bg-[#FFF5F3] hover:text-stone-900 font-medium'
                   }`}
                 >
                   Dual Overlay
@@ -380,12 +356,12 @@ export function CelestialSkyMapWheel({
               onClick={() => setShowMotionPaths(!showMotionPaths)}
               className={`px-2 py-0.5 rounded border text-[10px] leading-none font-bold flex items-center space-x-1 transition-all cursor-pointer shadow-2xs h-full ${
                 showMotionPaths
-                  ? 'bg-amber-50 border-amber-400 text-amber-900'
+                  ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24]'
                   : 'bg-stone-50 border-stone-200 text-stone-500 hover:text-stone-700'
               }`}
               title="Toggle Transit Vectors & Direct/Retrograde Motion"
             >
-              <Compass className="w-3 h-3 text-amber-700" />
+              <Compass className="w-3 h-3 text-[#9E2A33]" />
               <span className="hidden sm:inline">Motion</span>
             </button>
 
@@ -428,41 +404,15 @@ export function CelestialSkyMapWheel({
         </div>
       </div>
 
-      {/* Main Wheel Viewport & Inspector Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* SVG Graphic Map Column */}
-        <div className="lg:col-span-8 flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF6ED] to-[#F5ECE0] rounded-2xl border-2 border-amber-300/80 p-2 sm:p-4 shadow-lg">
-          {/* Quick Legend Bar Top */}
-          <div className="w-full flex flex-wrap items-center justify-between text-[11px] font-semibold text-stone-600 mb-2 px-2 border-b border-amber-200/50 pb-1.5">
-            <div className="flex items-center space-x-3">
-              <span className="flex items-center space-x-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
-                <span>Agni (Fire)</span>
-              </span>
-              <span className="flex items-center space-x-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-                <span>Prithvi (Earth)</span>
-              </span>
-              <span className="flex items-center space-x-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-                <span>Vayu (Air)</span>
-              </span>
-              <span className="flex items-center space-x-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
-                <span>Jala (Water)</span>
-              </span>
-            </div>
-
-            <div className="flex items-center space-x-2 text-[11px]">
-              <span className="text-amber-800 font-bold">Lagna: {VEDIC_RASIS[lagnaRasi - 1]?.sanskritName}</span>
-              <span>•</span>
-              <span className="text-stone-500">Ayanamsha: Chitra Paksha (Lahiri)</span>
-            </div>
-          </div>
-
+      {/* Main Layout: Full-Width 360° Wheel + Selected Planet Details Below */}
+      <div className="space-y-4">
+        {/* SVG Wheel (+20% horizontally & vertically) */}
+        <div className="w-full flex flex-col items-center justify-center relative overflow-hidden py-1">
           <svg
             viewBox={`0 0 ${size} ${size}`}
-            className="w-full max-w-[490px] aspect-square select-none drop-shadow-md"
+            className={`w-full aspect-square select-none drop-shadow-md ${
+              isExpanded ? 'max-w-[1056px]' : 'max-w-[864px]'
+            }`}
           >
             <defs>
               {/* Radial Gradients */}
@@ -480,7 +430,7 @@ export function CelestialSkyMapWheel({
                 <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodColor="#78350F" floodOpacity="0.2" />
               </filter>
               <filter id="glowGold" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#F59E0B" floodOpacity="0.6" />
+                <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#D96B62" floodOpacity="0.65" />
               </filter>
 
               <style>{`
@@ -539,7 +489,7 @@ export function CelestialSkyMapWheel({
                               x={numPos.x}
                               y={numPos.y}
                               fill="#92400E"
-                              fontSize="8"
+                              fontSize="10.5"
                               fontWeight="bold"
                               fontFamily="monospace"
                               textAnchor="middle"
@@ -580,7 +530,7 @@ export function CelestialSkyMapWheel({
                 >
                   <path
                     d={arcPath}
-                    fill={isHovered ? '#FED7AA' : idx % 2 === 0 ? '#FAF4E8' : '#F4ECE0'}
+                    fill={isHovered ? '#FFE6E0' : idx % 2 === 0 ? '#FAF4E8' : '#F4ECE0'}
                     stroke="#D97706"
                     strokeWidth="0.8"
                     opacity={isHovered ? 1 : 0.95}
@@ -595,12 +545,12 @@ export function CelestialSkyMapWheel({
                   })()}
 
                   {/* Nakshatra Number Badge */}
-                  <circle cx={numPos.x} cy={numPos.y} r="5" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.75" />
+                  <circle cx={numPos.x} cy={numPos.y} r="7" fill="#FFF1EE" stroke="#D46B62" strokeWidth="0.9" />
                   <text
                     x={numPos.x}
                     y={numPos.y}
-                    fill="#92400E"
-                    fontSize="6.5"
+                    fill="#7A1C24"
+                    fontSize="8.5"
                     fontWeight="bold"
                     textAnchor="middle"
                     dominantBaseline="central"
@@ -613,7 +563,7 @@ export function CelestialSkyMapWheel({
                     x={labelPos.x}
                     y={labelPos.y}
                     fill={isHovered ? '#78350F' : '#451A03'}
-                    fontSize="8.5"
+                    fontSize="10.5"
                     fontWeight="bold"
                     textAnchor="middle"
                     dominantBaseline="central"
@@ -652,8 +602,8 @@ export function CelestialSkyMapWheel({
                 >
                   <path
                     d={arcPath}
-                    fill={isLagna ? '#FEF08A' : isHovered ? '#FDE68A' : elemStyle.bg}
-                    stroke={elemStyle.border}
+                    fill={isLagna ? '#FFE6E0' : isHovered ? '#FFF1EE' : elemStyle.bg}
+                    stroke={isLagna ? '#D46B62' : elemStyle.border}
                     strokeWidth={isLagna ? 2.5 : 1.2}
                     className="transition-colors"
                   />
@@ -669,8 +619,8 @@ export function CelestialSkyMapWheel({
                   <text
                     x={namePos.x}
                     y={namePos.y}
-                    fill={isLagna ? '#78350F' : elemStyle.text}
-                    fontSize="11.5"
+                    fill={isLagna ? '#7A1C24' : elemStyle.text}
+                    fontSize="14.5"
                     fontWeight="900"
                     textAnchor="middle"
                     dominantBaseline="central"
@@ -684,12 +634,12 @@ export function CelestialSkyMapWheel({
                     x={degRangePos.x}
                     y={degRangePos.y}
                     fill="#92400E"
-                    fontSize="7"
+                    fontSize="9.5"
                     fontFamily="monospace"
                     fontWeight="bold"
                     textAnchor="middle"
                     dominantBaseline="central"
-                    className="pointer-events-none select-none opacity-80"
+                    className="pointer-events-none select-none opacity-85"
                   >
                     {idx * 30}° - {(idx + 1) * 30}°
                   </text>
@@ -697,11 +647,11 @@ export function CelestialSkyMapWheel({
                   {/* Lagna / Ascendant Banner Badge */}
                   {isLagna && (
                     (() => {
-                      const badgePos = degToXY(midAngle, rRasiOuter - 8);
+                      const badgePos = degToXY(midAngle, rRasiOuter - 9);
                       return (
                         <g transform={`translate(${badgePos.x}, ${badgePos.y})`}>
-                          <rect x="-16" y="-6" width="32" height="12" rx="3" fill="#B45309" stroke="#FFFBEB" strokeWidth="1" />
-                          <text fill="#FFFFFF" fontSize="7.5" fontWeight="black" textAnchor="middle" dominantBaseline="central">
+                          <rect x="-20" y="-7.5" width="40" height="15" rx="3.5" fill="#C4554D" stroke="#FFF1EE" strokeWidth="1" />
+                          <text fill="#FFFFFF" fontSize="9.5" fontWeight="black" textAnchor="middle" dominantBaseline="central">
                             LAGNA
                           </text>
                         </g>
@@ -746,18 +696,18 @@ export function CelestialSkyMapWheel({
                   {/* Centered House Number Pill (dedicated outer ring clear of planets) */}
                   <g transform={`translate(${labelPos.x}, ${labelPos.y})`}>
                     <rect
-                      x="-10"
-                      y="-7"
-                      width="20"
-                      height="14"
+                      x="-13"
+                      y="-8.5"
+                      width="26"
+                      height="17"
                       rx="4"
                       fill="#FFFDF7"
                       stroke={isKendra ? '#FCA5A5' : isTrikona ? '#6EE7B7' : '#FCD34D'}
-                      strokeWidth="0.9"
+                      strokeWidth="1"
                     />
                     <text
                       fill={isKendra ? '#991B1B' : isTrikona ? '#065F46' : '#92400E'}
-                      fontSize="8.5"
+                      fontSize="10.5"
                       fontWeight="800"
                       textAnchor="middle"
                       dominantBaseline="central"
@@ -894,7 +844,7 @@ export function CelestialSkyMapWheel({
                   <circle
                     cx={pos.x}
                     cy={pos.y}
-                    r={isSelected ? 14 : 11.5}
+                    r={isSelected ? 16 : 13.5}
                     fill="#FFFFFF"
                     stroke={colors.line}
                     strokeWidth={isSelected ? 3 : 2}
@@ -904,7 +854,7 @@ export function CelestialSkyMapWheel({
                     x={pos.x}
                     y={pos.y}
                     fill={colors.ring}
-                    fontSize={isSelected ? '10.5' : '9'}
+                    fontSize={isSelected ? '12.5' : '11'}
                     fontWeight="black"
                     textAnchor="middle"
                     dominantBaseline="central"
@@ -912,9 +862,9 @@ export function CelestialSkyMapWheel({
                     {p.symbol}
                   </text>
                   {/* Transit Pill Tag */}
-                  <g transform={`translate(${pos.x + 9}, ${pos.y - 9})`}>
-                    <rect x="-6" y="-5" width="12" height="10" rx="3" fill="#0284C7" stroke="#FFFFFF" strokeWidth="0.75" />
-                    <text fill="#FFFFFF" fontSize="6.5" fontWeight="bold" textAnchor="middle" dominantBaseline="central">
+                  <g transform={`translate(${pos.x + 11}, ${pos.y - 11})`}>
+                    <rect x="-7" y="-6" width="14" height="12" rx="3" fill="#0284C7" stroke="#FFFFFF" strokeWidth="0.75" />
+                    <text fill="#FFFFFF" fontSize="8" fontWeight="bold" textAnchor="middle" dominantBaseline="central">
                       G
                     </text>
                   </g>
@@ -931,7 +881,7 @@ export function CelestialSkyMapWheel({
               const isSelected = selectedGraha === p.name || (!selectedGraha && p.name === 'Surya');
               const isHovered = hoveredPlanet === p.name;
 
-              const nodeRadius = isSelected ? 15 : isHovered ? 14 : 12.5;
+              const nodeRadius = isSelected ? 17.5 : isHovered ? 16 : 14.5;
 
               return (
                 <g
@@ -962,7 +912,7 @@ export function CelestialSkyMapWheel({
                     cy={nodePos.y}
                     r={nodeRadius}
                     fill={colors.bg}
-                    stroke={isSelected ? '#78350F' : '#FFFFFF'}
+                    stroke={isSelected ? '#7A1C24' : '#FFFFFF'}
                     strokeWidth={isSelected ? 3 : 2}
                     filter={isSelected ? 'url(#glowGold)' : 'url(#shadowFilter)'}
                     className="transition-all"
@@ -973,7 +923,7 @@ export function CelestialSkyMapWheel({
                     x={nodePos.x}
                     y={nodePos.y}
                     fill={colors.text}
-                    fontSize={isSelected ? '12.5' : '11'}
+                    fontSize={isSelected ? '14.5' : '12.5'}
                     fontWeight="900"
                     textAnchor="middle"
                     dominantBaseline="central"
@@ -982,16 +932,16 @@ export function CelestialSkyMapWheel({
                   </text>
 
                   {/* Motion Direction Badge: → (Direct) or ← (Retrograde / Vakri) */}
-                  <g transform={`translate(${nodePos.x + 11}, ${nodePos.y - 11})`}>
+                  <g transform={`translate(${nodePos.x + 13}, ${nodePos.y - 13})`}>
                     <circle
-                      r="7.5"
-                      fill={p.isRetrograde ? '#FEE2E2' : '#FEF3C7'}
-                      stroke={p.isRetrograde ? '#DC2626' : '#D97706'}
+                      r="8.5"
+                      fill={p.isRetrograde ? '#FEE2E2' : '#FFF1EE'}
+                      stroke={p.isRetrograde ? '#DC2626' : '#D46B62'}
                       strokeWidth="1.2"
                     />
                     <text
-                      fill={p.isRetrograde ? '#DC2626' : '#92400E'}
-                      fontSize="8.5"
+                      fill={p.isRetrograde ? '#DC2626' : '#7A1C24'}
+                      fontSize="10"
                       fontWeight="black"
                       textAnchor="middle"
                       dominantBaseline="central"
@@ -1001,20 +951,20 @@ export function CelestialSkyMapWheel({
                   </g>
 
                   {/* Planet Degree Tag underneath */}
-                  <g transform={`translate(${nodePos.x}, ${nodePos.y + nodeRadius + 8})`}>
+                  <g transform={`translate(${nodePos.x}, ${nodePos.y + nodeRadius + 9})`}>
                     <rect
-                      x="-17"
-                      y="-6"
-                      width="34"
-                      height="12"
-                      rx="3"
-                      fill={isSelected ? '#78350F' : '#FFFFFF'}
-                      stroke={isSelected ? '#F59E0B' : '#E5D6BD'}
+                      x="-21"
+                      y="-7.5"
+                      width="42"
+                      height="15"
+                      rx="3.5"
+                      fill={isSelected ? '#C4554D' : '#FFFFFF'}
+                      stroke={isSelected ? '#7A1C24' : '#E5D6BD'}
                       strokeWidth="1"
                     />
                     <text
                       fill={isSelected ? '#FFFFFF' : '#451A03'}
-                      fontSize="7.5"
+                      fontSize="9.5"
                       fontWeight="bold"
                       fontFamily="monospace"
                       textAnchor="middle"
@@ -1032,243 +982,177 @@ export function CelestialSkyMapWheel({
             <circle cx={center} cy={center} r={rCenterHub - 6} fill="none" stroke="#D97706" strokeWidth="1" strokeDasharray="3 2" />
 
             {/* Sacred Vedic Emblem in Hub */}
-            <text x={center} y={center - 20} fill="#B45309" fontSize="16" fontWeight="bold" textAnchor="middle">
+            <text x={center} y={center - 20} fill="#B45309" fontSize="19" fontWeight="bold" textAnchor="middle">
               ॐ
             </text>
-            <text x={center} y={center - 4} fill="#78350F" fontSize="11" fontWeight="900" textAnchor="middle">
+            <text x={center} y={center - 2} fill="#78350F" fontSize="13.5" fontWeight="900" textAnchor="middle">
               ASTROV
             </text>
-            <text x={center} y={center + 10} fill="#92400E" fontSize="8.5" fontWeight="black" textAnchor="middle">
+            <text x={center} y={center + 14} fill="#92400E" fontSize="10" fontWeight="black" textAnchor="middle">
               360° WHEEL
             </text>
-            <text x={center} y={center + 24} fill="#B45309" fontSize="7.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+            <text x={center} y={center + 28} fill="#B45309" fontSize="9.5" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
               {wheelMode === 'natal' ? 'NATAL D1' : wheelMode === 'dual' ? 'DUAL SKY' : 'GOCHAR'}
             </text>
           </svg>
 
-          {/* Quick Planet Selector Bar at bottom of map */}
-          <div className="w-full mt-3 pt-2.5 border-t border-amber-200/70 flex flex-wrap items-center justify-center gap-1.5">
-            <span className="text-[11px] font-black uppercase text-amber-900 tracking-wider mr-1">
-              Focus Graha:
-            </span>
-            {activePlanetsList.map((p) => {
-              const isSelected = selectedGraha === p.name;
-              return (
-                <button
-                  key={p.name}
-                  type="button"
-                  onClick={() => setSelectedGraha(p.name as any)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer transition-all border flex items-center space-x-1 shadow-2xs ${
-                    isSelected
-                      ? 'bg-amber-700 text-white border-amber-800 font-black shadow-xs ring-1 ring-amber-400'
-                      : 'bg-white text-stone-800 border-amber-200/80 hover:bg-amber-50 hover:border-amber-400'
-                  }`}
-                >
-                  <span className="font-bold">{p.symbol}</span>
-                  <span>{p.name}</span>
-                  <span className={`text-[10px] font-black ${p.isRetrograde ? 'text-rose-600' : 'text-amber-600'}`}>
-                    {p.isRetrograde ? '←' : '→'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Selected Planet Inspector Panel Column */}
-        <div className="lg:col-span-4 bg-[#FAF7F0] rounded-2xl border-2 border-amber-300/80 p-4 space-y-3.5 shadow-sm">
-          {activeDetailPlanet ? (
-            <div className="space-y-3.5">
-              {/* Header Box: Name, English, Motion Status */}
-              <div className="flex items-center justify-between border-b border-amber-200 pb-3">
-                <div className="flex items-center space-x-2.5">
-                  <span
-                    className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-[18px] shadow-sm text-white"
-                    style={{ backgroundColor: getGrahaColor(activeDetailPlanet.name).bg }}
-                  >
-                    {activeDetailPlanet.symbol}
-                  </span>
-                  <div>
-                    <h4 className="font-vedic font-black text-stone-900 text-[18px] leading-tight">
-                      {activeDetailPlanet.name} ({activeDetailPlanet.englishName})
-                    </h4>
-                    <span className="text-[11.5px] text-amber-900 font-bold">
-                      {wheelMode === 'natal' ? 'Natal Janam Placement' : 'Current Sky Transit (Gochar)'}
-                    </span>
-                  </div>
+        {/* Selected Planet Table */}
+        <div className="space-y-4">
+          {activeDetailPlanet ? (() => {
+            const houseNum =
+              activeDetailPlanet.house ||
+              Math.floor((activeDetailPlanet.rasiNumber - lagnaRasi + 12) % 12) + 1;
+            const dirInfo = getPlanetDirectionInfo(activeDetailPlanet.name);
+            const rasiDir = getRasiDirection(activeDetailPlanet.rasiNumber);
+
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div className={`${planetAspects.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'} overflow-x-auto rounded-xl border border-stone-200 bg-white`}>
+                  <table className="w-full text-left text-[13px] border-collapse">
+                    <thead>
+                      <tr className="bg-stone-50 border-b border-stone-200">
+                        <th colSpan={2} className="px-3.5 py-2.5 font-vedic font-black text-stone-900 text-[15px]">
+                          {activeDetailPlanet.symbol} {activeDetailPlanet.name} ({activeDetailPlanet.englishName})
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100 text-stone-800">
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500 w-2/5">Motion</td>
+                        <td className="px-3.5 py-2 font-bold">
+                          <span className={activeDetailPlanet.isRetrograde ? 'text-rose-700' : 'text-emerald-700'}>
+                            {activeDetailPlanet.isRetrograde ? '← Retrograde (Vakri)' : '→ Direct'}
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">Sign &amp; Degree</td>
+                        <td className="px-3.5 py-2 font-bold">
+                          {activeDetailPlanet.rasiName} — {activeDetailPlanet.degree}°{String(activeDetailPlanet.minute).padStart(2, '0')}&apos;
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">360° Longitude</td>
+                        <td className="px-3.5 py-2 font-mono font-semibold">
+                          {Math.round((activeDetailPlanet.totalDeg || 0) * 100) / 100}°
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">House (Bhava)</td>
+                        <td className="px-3.5 py-2 font-bold">House {houseNum}</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">Dignity</td>
+                        <td className="px-3.5 py-2 font-semibold">{activeDetailPlanet.dignity || '—'}</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">Nakshatra</td>
+                        <td className="px-3.5 py-2 font-semibold">
+                          {activeDetailPlanet.nakshatra} (Pada {activeDetailPlanet.pada})
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">Star / Sub-Lord</td>
+                        <td className="px-3.5 py-2">
+                          {activeDetailPlanet.nakshatraLord || '—'} / {activeDetailPlanet.subLord || '—'}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-stone-500">Direction</td>
+                        <td className="px-3.5 py-2">
+                          {rasiDir.direction} (Digbala: H{dirInfo.digbalaHouse})
+                        </td>
+                      </tr>
+                      {activeFixedStar && (
+                        <tr>
+                          <td className="px-3.5 py-2 font-semibold text-stone-500">Fixed Star</td>
+                          <td className="px-3.5 py-2">
+                            {activeFixedStar.fixedStar} ({activeFixedStar.constellation})
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
 
-                <div className="shrink-0">
-                  {activeDetailPlanet.isRetrograde ? (
-                    <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-black uppercase flex items-center space-x-1 shadow-2xs">
-                      <span>← Vakri (Retrograde)</span>
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-black uppercase flex items-center space-x-1 shadow-2xs">
-                      <span>→ Direct Motion</span>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Exact Coordinate Cards */}
-              <div className="grid grid-cols-2 gap-2 text-[12px]">
-                <div className="bg-white rounded-xl p-2.5 border border-amber-200/90 shadow-2xs space-y-0.5">
-                  <span className="text-[10px] font-bold text-amber-800 uppercase block">Sidereal Rashi</span>
-                  <div className="font-bold text-stone-950 text-[14px]">
-                    {activeDetailPlanet.rasiName}
-                  </div>
-                  <div className="text-[12px] text-stone-700 font-mono font-semibold">
-                    {activeDetailPlanet.degree}° {activeDetailPlanet.minute}&apos;
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl p-2.5 border border-amber-200/90 shadow-2xs space-y-0.5">
-                  <span className="text-[10px] font-bold text-amber-800 uppercase block">Absolute 360° Longitude</span>
-                  <div className="font-bold text-stone-950 text-[14px] font-mono">
-                    {Math.round((activeDetailPlanet.totalDeg || 0) * 100) / 100}°
-                  </div>
-                  <div className="text-[11px] text-stone-600">0° Mesha Reference</div>
-                </div>
-              </div>
-
-              {/* Dignity & House Placement Card */}
-              <div className="bg-white rounded-xl p-3 border border-amber-200/90 shadow-2xs space-y-2 text-[12px]">
-                <div className="flex items-center justify-between pb-1.5 border-b border-amber-100">
-                  <span className="font-bold text-stone-700">Bhava / House Placement:</span>
-                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold border border-amber-300 text-[11px]">
-                    House {activeDetailPlanet.house || Math.floor((activeDetailPlanet.rasiNumber - lagnaRasi + 12) % 12) + 1}
-                  </span>
-                </div>
-                {activeDetailPlanet.dignity && (
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-stone-700">Vedic Dignity:</span>
-                    <span className="px-2 py-0.5 rounded font-bold text-[11px] bg-purple-100 text-purple-900 border border-purple-300">
-                      {activeDetailPlanet.dignity}
-                    </span>
+                {planetAspects.length > 0 && (
+                  <div className="lg:col-span-5 overflow-x-auto rounded-xl border border-stone-200 bg-white">
+                    <table className="w-full text-left text-[13px] border-collapse">
+                      <thead>
+                        <tr className="bg-stone-50 border-b border-stone-200 text-stone-700 font-bold">
+                          <th className="px-3.5 py-2">Aspect Target</th>
+                          <th className="px-3.5 py-2">Aspect</th>
+                          <th className="px-3.5 py-2 text-right">Angle</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100 text-stone-800">
+                        {planetAspects.map((asp, idx) => (
+                          <tr key={idx}>
+                            <td className="px-3.5 py-2 font-bold">{asp.targetName}</td>
+                            <td className="px-3.5 py-2 font-semibold" style={{ color: asp.color }}>
+                              {asp.type}
+                            </td>
+                            <td className="px-3.5 py-2 text-right font-mono">{asp.exactDiff}°</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </div>
-
-              {/* Nakshatra & Astronomical Fixed Star Box */}
-              <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2.5 text-[12px]">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-stone-900">
-                    Nakshatra: <strong className="text-amber-950">{activeDetailPlanet.nakshatra}</strong>
-                  </span>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300">
-                    Pada {activeDetailPlanet.pada}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5 text-[11.5px] pt-1 border-t border-amber-200/60">
-                  <div>
-                    <span className="text-stone-500 text-[10.5px]">Nakshatra Lord:</span>
-                    <div className="font-bold text-stone-900">{activeDetailPlanet.nakshatraLord || '—'}</div>
-                  </div>
-                  <div>
-                    <span className="text-stone-500 text-[10.5px]">KP Sub-Lord:</span>
-                    <div className="font-bold text-amber-900">{activeDetailPlanet.subLord || '—'}</div>
-                  </div>
-                </div>
-
-                {activeFixedStar && (
-                  <div className="bg-white rounded-lg p-2.5 border border-amber-200/80 text-[11.5px] space-y-1 shadow-2xs">
-                    <div className="flex items-center space-x-1.5 text-amber-800 font-bold">
-                      <Star className="w-4 h-4 text-amber-600 fill-amber-500" />
-                      <span>Astronomical Fixed Star:</span>
-                    </div>
-                    <p className="text-stone-900 font-bold">
-                      {activeFixedStar.fixedStar} ({activeFixedStar.constellation})
-                    </p>
-                    <p className="text-[11px] text-stone-600">
-                      Deity: {activeFixedStar.deity} • Element: {activeFixedStar.element}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* Digbala & Direction Card */}
-              {(() => {
-                const dirInfo = getPlanetDirectionInfo(activeDetailPlanet.name);
-                const rasiDir = getRasiDirection(activeDetailPlanet.rasiNumber);
-                return (
-                  <div className="bg-white rounded-xl p-3 border border-amber-200/90 text-[11.5px] space-y-1.5 shadow-2xs">
-                    <div className="flex items-center justify-between text-amber-900 font-bold border-b border-amber-200/70 pb-1.5">
-                      <div className="flex items-center space-x-1.5">
-                        <Compass className="w-4 h-4 text-amber-600" />
-                        <span>Directional Strength (Digbala):</span>
-                      </div>
-                      <span className="text-[10.5px] text-amber-800 font-black uppercase">
-                        {dirInfo.compassDirection}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5 text-[11.5px]">
-                      <div>
-                        <span className="text-stone-500 text-[10px]">Rashi Direction:</span>
-                        <div className="font-bold text-stone-900">{rasiDir.direction}</div>
-                      </div>
-                      <div>
-                        <span className="text-stone-500 text-[10px]">Digbala House:</span>
-                        <div className="font-bold text-amber-800">House {dirInfo.digbalaHouse} ({dirInfo.digbalaDirection})</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Active Aspects Cast & Received */}
-              <div className="bg-white rounded-xl p-3 border border-amber-200/90 text-[11.5px] space-y-2 shadow-2xs">
-                <div className="flex items-center justify-between font-bold text-stone-900 border-b border-amber-100 pb-1">
-                  <div className="flex items-center space-x-1.5">
-                    <Activity className="w-4 h-4 text-emerald-700" />
-                    <span>Planetary Aspects &amp; Drishti:</span>
-                  </div>
-                  <span className="text-[10px] text-stone-500 font-mono">
-                    {planetAspects.length} Active
-                  </span>
-                </div>
-
-                {planetAspects.length > 0 ? (
-                  <div className="space-y-1">
-                    {planetAspects.map((asp, idx) => (
-                      <div key={idx} className="flex items-center justify-between py-0.5 text-[11.5px]">
-                        <span className="font-bold text-stone-800">{asp.targetName}:</span>
-                        <span className="font-semibold" style={{ color: asp.color }}>
-                          {asp.type} ({asp.exactDiff}°)
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-[11px] text-stone-500 italic">
-                    No major geometric aspects within classical 6° orb.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="py-16 text-center text-stone-500 text-[12px] italic">
-              Click any planet node on the 360° celestial wheel to inspect its complete coordinates and dignities.
+            );
+          })() : (
+            <div className="py-12 text-center text-stone-500 text-[13px] rounded-xl border border-stone-200 bg-stone-50/50">
+              Select a planet on the wheel or table below.
             </div>
           )}
         </div>
       </div>
 
-      {/* Explanatory Technical Notes & Classical Legend */}
-      <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 text-[11.5px] text-stone-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-        <div className="flex items-start space-x-2.5">
-          <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
-            <strong className="text-stone-900 font-bold block">Classical 360° Sidereal Astronomical Wheel:</strong>
-            <p className="text-stone-600 leading-relaxed">
-              Planets are mapped across the continuous 360° sidereal zodiac starting at 0°00&apos; Mesha (Aries).
-              Each of the 12 rashis encompasses exactly 30°, while the 27 Nakshatras span 13°20&apos; each.
-              <span className="font-bold text-amber-900 ml-1">→ Direct motion</span> indicates regular celestial progression, while
-              <span className="font-bold text-rose-700 ml-1">← Vakri (Retrograde)</span> indicates apparent backward motion.
-            </p>
-          </div>
-        </div>
+      {/* All Planets Positions Table */}
+      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+        <table className="w-full text-left text-[13px] border-collapse">
+          <thead>
+            <tr className="bg-stone-50 border-b border-stone-200 text-stone-700 font-bold">
+              <th className="px-3.5 py-2.5">Planet</th>
+              <th className="px-3.5 py-2.5">Sign</th>
+              <th className="px-3.5 py-2.5">Degree</th>
+              <th className="px-3.5 py-2.5">House</th>
+              <th className="px-3.5 py-2.5">Nakshatra (Pada)</th>
+              <th className="px-3.5 py-2.5">Dignity</th>
+              <th className="px-3.5 py-2.5">Motion</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-stone-100 text-stone-800">
+            {activePlanetsList.map((p) => {
+              const isSelected = activeDetailPlanet?.name === p.name;
+              const hNum = p.house || Math.floor((p.rasiNumber - lagnaRasi + 12) % 12) + 1;
+              return (
+                <tr
+                  key={p.name}
+                  onClick={() => setSelectedGraha(p.name as any)}
+                  className={`cursor-pointer transition-colors ${
+                    isSelected ? 'bg-[#FFF1EE] font-semibold' : 'hover:bg-[#FFF8F6]'
+                  }`}
+                >
+                  <td className="px-3.5 py-2 font-bold whitespace-nowrap">
+                    {p.symbol} {p.name}
+                  </td>
+                  <td className="px-3.5 py-2">{p.rasiName}</td>
+                  <td className="px-3.5 py-2 font-mono">{formatDegMin(p.degree, p.minute)}</td>
+                  <td className="px-3.5 py-2">H{hNum}</td>
+                  <td className="px-3.5 py-2">{p.nakshatra} (P{p.pada})</td>
+                  <td className="px-3.5 py-2">{p.dignity || '—'}</td>
+                  <td className={`px-3.5 py-2 font-semibold ${p.isRetrograde ? 'text-rose-700' : 'text-emerald-700'}`}>
+                    {p.isRetrograde ? '← Retrograde' : '→ Direct'}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );

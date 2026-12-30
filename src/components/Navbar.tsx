@@ -398,30 +398,30 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-                  className="flex items-center space-x-1 sm:space-x-1.5 bg-gradient-to-r from-amber-50/95 via-amber-50/80 to-[#FAF6EE] hover:from-amber-100 hover:to-amber-50 border border-amber-300 rounded-md px-1.5 py-0 text-left transition-all shadow-3xs cursor-pointer group max-w-[200px] sm:max-w-[310px] md:max-w-[360px]"
+                  className="flex items-center space-x-1 sm:space-x-1.5 bg-gradient-to-r from-[#FFF1EE] via-[#FFF6F4] to-[#FAF6F4] hover:from-[#FFE6E0] hover:to-[#FFF1EE] border border-[#EAB1A8] rounded-md px-1.5 py-0 text-left transition-all shadow-3xs cursor-pointer group max-w-[200px] sm:max-w-[310px] md:max-w-[360px]"
                   style={{ height: '23.8px', fontSize: '9px' }}
                   title="Switch Active Profile"
                 >
-                  <div className="w-4 h-4 rounded bg-gradient-to-br from-amber-700 via-orange-700 to-amber-900 text-amber-100 flex items-center justify-center font-bold text-[8px] shadow-3xs shrink-0 border border-amber-400/40">
+                  <div className="w-4 h-4 rounded bg-gradient-to-br from-[#C4554D] via-[#B8463F] to-[#7A1C24] text-[#FFF1EE] flex items-center justify-center font-bold text-[8px] shadow-3xs shrink-0 border border-[#EAB1A8]/50">
                     <User className="w-2.5 h-2.5" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center space-x-0.5 leading-tight truncate">
-                      <span className="font-sans font-bold text-amber-950 truncate max-w-[95px] sm:max-w-[130px]" style={{ fontSize: '11px' }}>
+                      <span className="font-sans font-bold text-[#7A1C24] truncate max-w-[95px] sm:max-w-[130px]" style={{ fontSize: '11px' }}>
                         {currentProfile.name && /profile\s*1\s*\(primary\s*\/\s*self\)/i.test(currentProfile.name) ? 'Munish Sharma' : currentProfile.name}
                       </span>
-                      <span className="text-amber-400 font-bold select-none" style={{ fontSize: '10.5px' }}>—</span>
+                      <span className="text-[#DF8A7E] font-bold select-none" style={{ fontSize: '10.5px' }}>—</span>
                       <span className="text-stone-800 font-semibold truncate max-w-[85px] sm:max-w-[120px]" style={{ fontSize: '10.5px' }}>
                         {formatProfileDoc(currentProfile.birthDate, currentProfile.birthTime)}
                       </span>
-                      <span className="text-amber-400 font-bold select-none hidden xl:inline" style={{ fontSize: '10.5px' }}>—</span>
+                      <span className="text-[#DF8A7E] font-bold select-none hidden xl:inline" style={{ fontSize: '10.5px' }}>—</span>
                       <span className="text-stone-600 font-medium truncate max-w-[90px] hidden xl:inline" style={{ fontSize: '10.5px' }}>
                         {currentProfile.place}
                       </span>
                     </div>
                   </div>
                   <ChevronDown
-                    className={`w-3 h-3 text-amber-800 transition-transform shrink-0 ml-0.5 ${
+                    className={`w-3 h-3 text-[#9E2A33] transition-transform shrink-0 ml-0.5 ${
                       isProfileDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -429,7 +429,7 @@ export function Navbar({
 
                 {/* Profiles Dropdown Switcher Menu (Reduced compact size) */}
                 {isProfileDropdownOpen && (
-                  <div className="absolute right-0 mt-1 w-72 sm:w-80 bg-white rounded-lg shadow-xl border border-amber-200 py-1 z-50 animate-in fade-in duration-100">
+                  <div className="absolute right-0 mt-1 w-72 sm:w-80 bg-white rounded-lg shadow-xl border border-[#F1BEB6] py-1 z-50 animate-in fade-in duration-100">
                     <div className="max-h-60 overflow-y-auto py-0.5 divide-y divide-stone-50">
                       {profiles.map((p) => {
                         const isSelected = p.id === currentProfile.id;
@@ -448,8 +448,8 @@ export function Navbar({
                             }}
                             className={`px-2.5 py-1.5 text-left transition-colors flex items-center justify-between gap-1.5 cursor-pointer group/item ${
                               isSelected
-                                ? 'bg-amber-50/90 text-amber-950 font-bold'
-                                : 'hover:bg-[#FAF8F5] text-stone-800'
+                                ? 'bg-[#FFF1EE] text-[#7A1C24] font-bold'
+                                : 'hover:bg-[#FFF7F5] text-stone-800'
                             }`}
                           >
                             <div className="min-w-0 flex-1">
@@ -479,9 +479,9 @@ export function Navbar({
                                   handleOpenEditModal(p);
                                 }}
                                 title={`Edit ${cleanDisplayName}`}
-                                className="p-1.5 rounded bg-amber-50/80 hover:bg-amber-100 text-amber-900 border border-amber-300 transition-colors cursor-pointer flex items-center justify-center shadow-3xs"
+                                className="p-1.5 rounded bg-[#FFF1EE] hover:bg-[#FFE6E0] text-[#7A1C24] border border-[#EAB1A8] transition-colors cursor-pointer flex items-center justify-center shadow-3xs"
                               >
-                                <Edit3 className="w-3.5 h-3.5 text-amber-800" />
+                                <Edit3 className="w-3.5 h-3.5 text-[#9E2A33]" />
                               </button>
 
                               {profiles.length > 1 && (
@@ -516,7 +516,7 @@ export function Navbar({
             <div className="hidden md:flex items-center space-x-1 text-[10.5px] text-stone-600 font-bold uppercase tracking-wider bg-stone-50 border border-stone-200/90 px-2 py-0.5 rounded-md shrink-0 shadow-3xs">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>
-                Gochar: <span className="text-amber-900 font-mono font-bold text-[10.5px]">{currentTransitTime}</span>
+                Gochar: <span className="text-[#9E2A33] font-mono font-bold text-[10.5px]">{currentTransitTime}</span>
               </span>
             </div>
           </div>
@@ -524,19 +524,19 @@ export function Navbar({
 
         {/* Mobile / Tablet Compact Profile Sub-Bar for smaller screens */}
         {currentProfile && (
-          <div className="md:hidden flex items-center justify-between py-1 px-1 border-t border-amber-100/60 text-[12px] text-stone-600">
+          <div className="md:hidden flex items-center justify-between py-1 px-1 border-t border-[#F6DDD8]/70 text-[12px] text-stone-600">
             <div className="flex items-center space-x-1 truncate">
-              <MapPin className="w-3 h-3 text-amber-700 shrink-0" />
+              <MapPin className="w-3 h-3 text-[#C4554D] shrink-0" />
               <span className="truncate">{currentProfile.place}</span>
             </div>
             <div className="flex items-center space-x-1.5 shrink-0">
-              <span className="text-[12px] text-amber-900 font-semibold bg-amber-50 px-1.5 py-0.5 rounded">
+              <span className="text-[12px] text-[#7A1C24] font-semibold bg-[#FFF1EE] px-1.5 py-0.5 rounded">
                 {currentProfile.birthDate} ({currentProfile.birthTime})
               </span>
               <button
                 type="button"
                 onClick={() => handleOpenEditModal(currentProfile)}
-                className="text-amber-800 font-bold hover:underline text-[12px]"
+                className="text-[#9E2A33] font-bold hover:underline text-[12px]"
               >
                 Edit
               </button>
@@ -568,12 +568,12 @@ export function Navbar({
                   }}
                   className={`group rounded-md px-2.5 sm:px-3 py-1 text-[11.5px] font-bold transition-all duration-150 cursor-pointer flex items-center space-x-1.5 border select-none ${
                     isCatActive
-                      ? 'bg-amber-100/90 border-amber-400 text-amber-950 shadow-3xs ring-1 ring-amber-300'
-                      : 'bg-white border-stone-200 text-stone-700 hover:border-amber-300 hover:bg-[#FAF8F5]'
+                      ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24] shadow-3xs ring-1 ring-[#EAB1A8]'
+                      : 'bg-white border-stone-200 text-stone-700 hover:border-[#EAB1A8] hover:bg-[#FFF5F3]'
                   }`}
                   style={{ height: '30px' }}
                 >
-                  <CatIcon className={`w-3.5 h-3.5 ${isCatActive ? 'text-amber-800' : 'text-stone-500'}`} />
+                  <CatIcon className={`w-3.5 h-3.5 ${isCatActive ? 'text-[#9E2A33]' : 'text-stone-500'}`} />
                   <span>{cat.label}</span>
                   <ChevronDown className={`w-3 h-3 text-stone-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -583,7 +583,7 @@ export function Navbar({
                   <div
                     data-dropdown-menu="true"
                     onMouseDown={(e) => e.stopPropagation()}
-                    className="category-dropdown-menu absolute left-0 mt-1 w-64 bg-white rounded-lg shadow-2xl border border-amber-300 py-1.5 z-[100] animate-in fade-in duration-100 ring-1 ring-black/5"
+                    className="category-dropdown-menu absolute left-0 mt-1 w-64 bg-white rounded-lg shadow-2xl border border-[#EAB1A8] py-1.5 z-[100] animate-in fade-in duration-100 ring-1 ring-black/5"
                     style={{ height: 'auto', minHeight: 'fit-content' }}
                   >
                     <div className="space-y-0.5 px-1">
@@ -603,16 +603,16 @@ export function Navbar({
                             }}
                             className={`category-dropdown-item w-full px-2.5 py-1.5 rounded-md text-left transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                               isSubActive
-                                ? 'bg-amber-100 text-amber-950 font-bold border border-amber-300 shadow-3xs'
-                                : 'hover:bg-[#FAF8F5] text-stone-800 hover:text-amber-950'
+                                ? 'bg-[#FFE6E0] text-[#7A1C24] font-bold border border-[#EAB1A8] shadow-3xs'
+                                : 'hover:bg-[#FFF5F3] text-stone-800 hover:text-[#7A1C24]'
                             }`}
                             style={{ height: 'auto', minHeight: '34px' }}
                           >
                             <div className="flex items-center space-x-2 truncate">
-                              <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-amber-800' : 'text-stone-400'}`} />
+                              <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-[#9E2A33]' : 'text-stone-400'}`} />
                               <span className="text-[12px] truncate">{subTab.label}</span>
                             </div>
-                            {isSubActive && <Check className="w-3.5 h-3.5 text-amber-700 shrink-0 font-bold" />}
+                            {isSubActive && <Check className="w-3.5 h-3.5 text-[#9E2A33] shrink-0 font-bold" />}
                           </button>
                         );
                       })}
@@ -637,14 +637,14 @@ export function Navbar({
                 onClick={() => setActiveTab(tab.id)}
                 className={`rounded-md px-2 py-0.5 min-h-[24px] transition-all duration-150 cursor-pointer flex items-center space-x-1 whitespace-nowrap shrink-0 shadow-3xs ${
                   isActive
-                    ? 'bg-amber-50 border-t border-l border-r border-amber-400 border-b-2 border-b-amber-700 text-amber-950 font-bold'
+                    ? 'bg-[#FFE6E0] border-t border-l border-r border-[#DF8A7E] border-b-2 border-b-[#B8463F] text-[#7A1C24] font-bold'
                     : 'bg-white border-t border-l border-r border-stone-200 border-b-2 border-b-stone-300 text-stone-700'
                 }`}
               >
                 <span className="font-ui font-semibold text-[11px] leading-none">{tab.label}</span>
                 <Icon
                   className={`w-3 h-3 shrink-0 ${
-                    isActive ? 'text-amber-800' : 'text-stone-500'
+                    isActive ? 'text-[#9E2A33]' : 'text-stone-500'
                   }`}
                 />
               </div>
@@ -662,11 +662,11 @@ export function Navbar({
           }}
         >
           <div className="w-full max-w-6xl mx-auto px-2 sm:px-3 pt-2 sm:pt-2.5 pb-6 flex justify-center sm:justify-end pr-1 sm:pr-4">
-            <div className="bg-white rounded-xl shadow-2xl border border-amber-300 w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 shadow-amber-950/15 mt-1 sm:mt-0">
+            <div className="bg-white rounded-xl shadow-2xl border border-[#EAB1A8] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 shadow-rose-950/15 mt-1 sm:mt-0">
             {/* Modal Header */}
-            <div className="px-3.5 py-2.5 bg-gradient-to-r from-amber-50 to-[#FAF8F5] border-b border-amber-200/80 flex items-center justify-between">
+            <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#FFF1EE] to-[#FAF8F5] border-b border-[#F1BEB6]/80 flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <div className="w-6 h-6 rounded-md bg-amber-700 text-white flex items-center justify-center shadow-3xs">
+                <div className="w-6 h-6 rounded-md bg-[#C4554D] text-white flex items-center justify-center shadow-3xs">
                   {modalMode === 'edit' ? <Edit3 className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                 </div>
                 <div>
@@ -699,7 +699,7 @@ export function Navbar({
                   placeholder="e.g. Ramesh Kumar"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white text-[13px]"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[13px]"
                 />
               </div>
 
@@ -713,7 +713,7 @@ export function Navbar({
                     required
                     value={formBirthDate}
                     onChange={(e) => setFormBirthDate(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                   />
                 </div>
                 <div>
@@ -725,7 +725,7 @@ export function Navbar({
                     required
                     value={formBirthTime}
                     onChange={(e) => setFormBirthTime(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                   />
                 </div>
               </div>
@@ -754,7 +754,7 @@ export function Navbar({
                   <select
                     value={formGender}
                     onChange={(e) => setFormGender(e.target.value as any)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-1 py-0 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[10px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-1 py-0 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[10px]"
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -770,7 +770,7 @@ export function Navbar({
                     placeholder="e.g. Partner, Child, Self"
                     value={formLabel}
                     onChange={(e) => setFormLabel(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                   />
                 </div>
               </div>
@@ -784,7 +784,7 @@ export function Navbar({
                   placeholder="e.g. Accurate birth time from hospital record"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                 />
               </div>
 
@@ -835,7 +835,7 @@ export function Navbar({
                   </button>
                   <button
                     type="submit"
-                    className="bg-amber-700 hover:bg-amber-800 text-white font-bold py-1.5 px-5 rounded shadow-2xs transition-colors flex items-center space-x-1 cursor-pointer text-[14px]"
+                    className="bg-[#C4554D] hover:bg-[#AA433C] text-white font-bold py-1.5 px-5 rounded shadow-2xs transition-colors flex items-center space-x-1 cursor-pointer text-[14px]"
                   >
                     {modalMode === 'edit' ? (
                       <>
@@ -866,11 +866,11 @@ export function Navbar({
             if (e.target === e.currentTarget) setIsProfileModalOpen(false);
           }}
         >
-          <div className="bg-white rounded-xl shadow-2xl border border-amber-300 w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 shadow-amber-950/25 my-auto">
+          <div className="bg-white rounded-xl shadow-2xl border border-[#EAB1A8] w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 shadow-rose-950/25 my-auto">
             {/* Modal Header */}
-            <div className="px-3.5 py-2.5 bg-gradient-to-r from-amber-50 to-[#FAF8F5] border-b border-amber-200/80 flex items-center justify-between">
+            <div className="px-3.5 py-2.5 bg-gradient-to-r from-[#FFF1EE] to-[#FAF8F5] border-b border-[#F1BEB6]/80 flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <div className="w-6 h-6 rounded-md bg-amber-700 text-white flex items-center justify-center shadow-3xs">
+                <div className="w-6 h-6 rounded-md bg-[#C4554D] text-white flex items-center justify-center shadow-3xs">
                   {modalMode === 'edit' ? <Edit3 className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
                 </div>
                 <div>
@@ -903,7 +903,7 @@ export function Navbar({
                   placeholder="e.g. Ramesh Kumar"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-600 focus:bg-white text-[13px]"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2.5 py-1 text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[13px]"
                 />
               </div>
 
@@ -917,7 +917,7 @@ export function Navbar({
                     required
                     value={formBirthDate}
                     onChange={(e) => setFormBirthDate(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                   />
                 </div>
                 <div>
@@ -929,7 +929,7 @@ export function Navbar({
                     required
                     value={formBirthTime}
                     onChange={(e) => setFormBirthTime(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                   />
                 </div>
               </div>
@@ -958,7 +958,7 @@ export function Navbar({
                   <select
                     value={formGender}
                     onChange={(e) => setFormGender(e.target.value as any)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-1 py-0 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[10px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-1 py-0 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[10px]"
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -974,7 +974,7 @@ export function Navbar({
                     placeholder="e.g. Partner, Child, Self"
                     value={formLabel}
                     onChange={(e) => setFormLabel(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                    className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                   />
                 </div>
               </div>
@@ -988,7 +988,7 @@ export function Navbar({
                   placeholder="e.g. Accurate birth time from hospital record"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-amber-600 focus:bg-white text-[12px]"
+                  className="w-full bg-[#FAF8F5] border border-stone-300 rounded px-2 py-1 text-stone-900 focus:outline-none focus:border-[#D46B62] focus:bg-white text-[12px]"
                 />
               </div>
 
@@ -1039,7 +1039,7 @@ export function Navbar({
                   </button>
                   <button
                     type="submit"
-                    className="bg-amber-700 hover:bg-amber-800 text-white font-bold py-1.5 px-5 rounded shadow-2xs transition-colors flex items-center space-x-1 cursor-pointer text-[14px]"
+                    className="bg-[#C4554D] hover:bg-[#AA433C] text-white font-bold py-1.5 px-5 rounded shadow-2xs transition-colors flex items-center space-x-1 cursor-pointer text-[14px]"
                   >
                     {modalMode === 'edit' ? (
                       <>

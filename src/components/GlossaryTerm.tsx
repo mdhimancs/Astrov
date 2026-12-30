@@ -11,7 +11,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({ term, children }) =>
 
   return (
     <span
-      className="relative cursor-help border-b border-dotted border-stone-400 hover:border-amber-600 transition-colors"
+      className="relative cursor-help border-b border-dotted border-stone-400 hover:border-[#C4554D] transition-colors"
       onMouseEnter={() => setIsVisible(true)}
       onMouseLeave={() => setIsVisible(false)}
     >

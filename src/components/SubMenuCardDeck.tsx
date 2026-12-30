@@ -33,19 +33,19 @@ export function SubMenuCardDeck({
   const normalizedActiveTab = normalizeTabId(activeTab);
 
   return (
-    <div className="w-full bg-[#FAF8F5]/90 backdrop-blur-md rounded-xl border border-amber-200/80 px-2 py-1.5 sm:px-3 sm:py-2 shadow-3xs space-y-1.5 mb-2">
+    <div className="w-full bg-[#FAF8F5]/90 backdrop-blur-md rounded-xl border border-[#F1BEB6] px-2 py-1.5 sm:px-3 sm:py-2 shadow-3xs space-y-1.5 mb-2">
       {/* Category Header Row - Compact */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-amber-200/60 pb-1 px-0.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-[#F5D0C9] pb-1 px-0.5">
         <div className="flex items-center space-x-2">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-amber-600 via-orange-700 to-stone-900 text-amber-100 flex items-center justify-center shadow-2xs border border-amber-400/40 shrink-0">
-            <CategoryIcon className="w-3.5 h-3.5 text-amber-100" />
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#C4554D] via-[#9E2A33] to-stone-900 text-[#FFE6E0] flex items-center justify-center shadow-2xs border border-[#EAB1A8]/50 shrink-0">
+            <CategoryIcon className="w-3.5 h-3.5 text-[#FFE6E0]" />
           </div>
           <div>
             <div className="flex items-center space-x-2">
               <h2 className="font-vedic font-black text-stone-950 text-[13.5px] sm:text-[14px] leading-tight">
                 {category.label}
               </h2>
-              <span className="text-amber-800 font-vedic text-[11.5px] font-semibold hidden md:inline">
+              <span className="text-[#9E2A33] font-vedic text-[11.5px] font-semibold hidden md:inline">
                 ({category.hindiLabel})
               </span>
             </div>
@@ -59,11 +59,11 @@ export function SubMenuCardDeck({
         <div className="flex items-center space-x-2 text-[10.5px] text-stone-500 shrink-0 self-start sm:self-auto">
           {seekerName && (
             <span className="px-1.5 py-0.25 rounded bg-white border border-stone-200 text-stone-700 font-medium">
-              Seeker: <strong className="text-amber-950">{seekerName}</strong>
+              Seeker: <strong className="text-[#7A1C24]">{seekerName}</strong>
             </span>
           )}
           {currentTransitTime && (
-            <span className="hidden lg:inline-block px-1.5 py-0.25 rounded bg-amber-50/80 border border-amber-200/80 text-amber-900 font-mono text-[10px]">
+            <span className="hidden lg:inline-block px-1.5 py-0.25 rounded bg-[#FFF1EE] border border-[#F1BEB6] text-[#9E2A33] font-mono text-[10px]">
               {currentTransitTime}
             </span>
           )}
@@ -72,7 +72,7 @@ export function SubMenuCardDeck({
 
       {/* SUB MENU DECK OF CARDS (COMPACT HEIGHT -30%) */}
       <div className="w-full">
-        <div className="flex items-stretch gap-1.5 overflow-x-auto scrollbar-none pb-0.5 pt-0.5">
+        <div className="flex items-stretch gap-1.5 overflow-x-auto scrollbar-none border-b border-stone-300 pt-0.5">
           {category.tabs.map((tab, idx) => {
             const TabIcon = tab.icon;
             const isActive =
@@ -84,10 +84,10 @@ export function SubMenuCardDeck({
               <div
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`group relative flex-1 min-w-[145px] sm:min-w-[170px] rounded-lg py-1.5 px-2 transition-all duration-150 cursor-pointer border flex flex-col justify-center text-left select-none ${
+                className={`group relative flex-1 min-w-[145px] sm:min-w-[170px] rounded-t-lg rounded-b-none py-1.5 px-2 transition-colors duration-150 cursor-pointer border -mb-px flex flex-col justify-center text-left select-none ${
                   isActive
-                    ? 'bg-gradient-to-r from-amber-50/95 via-white to-orange-50/60 border-amber-400 ring-1 ring-amber-300 shadow-2xs'
-                    : 'bg-white/95 border-stone-200/85 hover:border-amber-300 hover:bg-[#FAF8F5] shadow-3xs'
+                    ? 'bg-[#FFE6E0] border-[#DF8A7E] text-[#7A1C24]'
+                    : 'bg-white border-stone-300 hover:bg-[#FFF5F3] hover:text-stone-900'
                 }`}
               >
                 {/* Header Row: Icon + Title + Active dot */}
@@ -95,8 +95,8 @@ export function SubMenuCardDeck({
                   <div
                     className={`w-5 h-5 rounded flex items-center justify-center shrink-0 transition-colors ${
                       isActive
-                        ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                        : 'bg-stone-100 text-stone-500 group-hover:bg-amber-50 group-hover:text-amber-800'
+                        ? 'bg-[#FFE6E0] text-[#9E2A33] border border-[#EAB1A8]'
+                        : 'bg-stone-100 text-stone-500 group-hover:bg-[#FFF1EE] group-hover:text-[#9E2A33]'
                     }`}
                   >
                     <TabIcon className="w-3 h-3" />
@@ -105,13 +105,13 @@ export function SubMenuCardDeck({
                     <div className="flex items-center justify-between gap-1">
                       <h3
                         className={`font-vedic font-bold text-[12px] leading-tight truncate ${
-                          isActive ? 'text-amber-950 font-black' : 'text-stone-900 group-hover:text-stone-950'
+                          isActive ? 'text-[#7A1C24] font-black' : 'text-stone-900 group-hover:text-stone-950'
                         }`}
                       >
                         {tab.label}
                       </h3>
                       {isActive && (
-                        <div className="w-1.5 h-1.5 rounded-full bg-amber-600 shadow-2xs shrink-0" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#C4554D] shadow-2xs shrink-0" />
                       )}
                     </div>
                   </div>
@@ -119,7 +119,7 @@ export function SubMenuCardDeck({
 
                 {/* Subtitle & Hindi Label */}
                 <div className="flex items-center space-x-1 text-[9.5px] text-stone-500 truncate mt-0.5 pl-6.5">
-                  <span className="text-amber-800/90 font-medium shrink-0">{tab.hindiLabel}</span>
+                  <span className="text-[#9E2A33] font-medium shrink-0">{tab.hindiLabel}</span>
                   <span className="text-stone-300">•</span>
                   <span className="truncate">{tab.description}</span>
                 </div>
