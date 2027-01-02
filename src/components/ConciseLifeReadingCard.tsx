@@ -232,7 +232,67 @@ export function ConciseLifeReadingCard({
         </div>
       </div>
 
-      {/* 3. TAILORED KARMIC REMEDIAL BLUEPRINT */}
+      {/* 3. CHIEF LIFE QUESTIONS & CHART-BACKED ACTION PLANS */}
+      {reading.chiefQuestions && reading.chiefQuestions.length > 0 && (
+        <div className="space-y-3 pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 border-b border-stone-200 pb-2">
+            <h3 className="font-vedic font-bold text-stone-950 text-[16px]">
+              Chief Life Questions &amp; Strategic Chart Answers
+            </h3>
+            <span className="text-[12px] text-stone-500">
+              High-Paying Job, Research, ₹100–200 Cr Portfolio, Impact, Marriage, In-Law Boundaries &amp; Protection from Enemies/Ill Fame
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            {reading.chiefQuestions.map((item, idx) => (
+              <div
+                key={item.id}
+                className="rounded-xl border border-stone-200 bg-white p-4 space-y-2.5 shadow-2xs"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-stone-100 pb-2">
+                  <div>
+                    <h4 className="font-bold text-stone-950 text-[14.5px]">
+                      {idx + 1}. {item.question}
+                    </h4>
+                    <p className="text-[11.5px] font-mono text-[#7A1C24] mt-0.5">
+                      Vedic Basis: {item.vedicBasis}
+                    </p>
+                  </div>
+                  <span className="self-start shrink-0 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono font-bold text-[12px]">
+                    Chart Support: {item.score}%
+                  </span>
+                </div>
+
+                <p className="text-[13.5px] text-stone-800 leading-relaxed">
+                  {item.directAnswer}
+                </p>
+
+                <div className="bg-[#FAF8F5] border border-stone-200 rounded-lg p-3 space-y-1.5">
+                  <span className="text-[11.5px] font-bold uppercase tracking-wider text-stone-600 block">
+                    Actionable Strategy
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[13px] text-stone-700 leading-snug">
+                    {item.actionPlan.map((step, sIdx) => (
+                      <li key={sIdx}>{step}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex items-start space-x-2 bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 text-[12.5px] text-amber-950">
+                  <Sparkles className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <strong className="font-semibold text-amber-900">Targeted Vedic Upay: </strong>
+                    <span>{item.vedicRemedy}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 4. TAILORED KARMIC REMEDIAL BLUEPRINT */}
       <div className="rounded-xl border border-stone-200 bg-white p-4 sm:p-5 space-y-3 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 border-b border-stone-100 pb-2">
           <h3 className="font-vedic font-bold text-stone-950 text-[16px] flex items-center gap-1.5">

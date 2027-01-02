@@ -38,6 +38,7 @@ export interface ConciseLifeReading {
     lesson: string;
   };
   pillars: LifeReadingPillar[];
+  chiefQuestions: ChiefQuestionGuidance[];
   karmicRemedies: {
     ishtaDevata: string;
     beejMantra: string;
@@ -45,6 +46,16 @@ export interface ConciseLifeReading {
     luckyColorsAndDays: string;
     vitalKarmaGuidance: string;
   };
+}
+
+export interface ChiefQuestionGuidance {
+  id: string;
+  question: string;
+  vedicBasis: string;
+  score: number;
+  directAnswer: string;
+  actionPlan: string[];
+  vedicRemedy: string;
 }
 
 export function generateConciseLifeReading(
@@ -385,6 +396,160 @@ export function generateConciseLifeReading(
 
   const selectedRemedy = lagnaRemedies[lagnaRasiObj.sanskritName] || lagnaRemedies.Mesha;
 
+  // ==========================================
+  // CHIEF QUESTIONS: CHART-BACKED STRATEGIC ANSWERS
+  // ==========================================
+  const lord6 = getHouseLord(6);
+  const lord6Graha = planets.find((p) => p.name === lord6);
+  const lord5 = getHouseLord(5);
+  const lord5Graha = planets.find((p) => p.name === lord5);
+  const lord8 = getHouseLord(8);
+  const lord8Graha = planets.find((p) => p.name === lord8);
+  const lord12 = getHouseLord(12);
+  const lord12Graha = planets.find((p) => p.name === lord12);
+
+  const isMercuryStrong = ['Exalted', 'Moolatrikona', 'Own Sign'].includes(mercury?.dignity || '') || [1, 4, 5, 9, 10, 11].includes(mercury?.house || 0);
+  const isJupiterStrong = ['Exalted', 'Moolatrikona', 'Own Sign'].includes(jupiter?.dignity || '') || [1, 4, 5, 9, 10, 11].includes(jupiter?.house || 0);
+  const isSaturnStrong = ['Exalted', 'Moolatrikona', 'Own Sign'].includes(saturn?.dignity || '') || [3, 6, 10, 11].includes(saturn?.house || 0);
+
+  // Q1: High-Paying Job Quickly
+  const quickJobScore = Math.min(96, Math.round((careerScore + (isMercuryStrong ? 88 : 74) + (isJupiterStrong ? 88 : 76)) / 3));
+  const q1: ChiefQuestionGuidance = {
+    id: 'quick_high_paying_job',
+    question: 'How to secure a high-paying job quickly?',
+    vedicBasis: `6th Lord ${lord6} (H${lord6Graha?.house || 6}) • 10th Lord ${lord10} (H${lord10Graha?.house || 10}) • 11th Lord ${lord11} (H${lord11Graha?.house || 11}) • Active ${activeDashaName} Dasha`,
+    score: quickJobScore,
+    directAnswer: `Rapid compensation growth activates through the 6th–10th–11th Artha triangle. With 10th lord ${lord10} in House ${lord10Graha?.house || 10} and 11th lord ${lord11} in House ${lord11Graha?.house || 11}, target decision-maker roles (strategy, architecture, revenue-owning P&L, or specialized advisory) rather than generic lateral roles. Mercury (${mercury?.rasiName || ''}, H${mercury?.house || 1}) governs offer negotiation—direct outreach to hiring directors and executive recruiters converts twice as fast as portal applications.`,
+    actionPlan: [
+      'Target top-decile compensation bands by pitching measurable ROI case studies (cost saved, revenue unlocked, or risk mitigated) in your first outreach.',
+      `Leverage ${activeDashaName} Dasha alignment by scheduling final compensation and interview rounds on Thursdays (Guru) or Wednesdays (Budha) between 9:30 AM and 12:00 PM.`,
+      'Activate dormant 11th-house (Labha) network channels: re-engage former bosses, senior alumni, and industry mentors directly within 14 days.',
+    ],
+    vedicRemedy: 'Recite Vishnu Sahasranama or Budha Beej Mantra on Wednesdays; offer green moong / sweet saffron rice and keep a small solid silver piece in your work wallet during interviews.',
+  };
+
+  // Q2: Deep Research & Expertise in Job / Education
+  const researchPlanets = [ketu, mercury, jupiter].filter(Boolean);
+  const has8thResearch = [mercury?.house, ketu?.house, jupiter?.house, sun?.house, lord5Graha?.house, lord9Graha?.house].includes(8);
+  const researchScore = has8thResearch || [8, 5, 9, 12].includes(lord8Graha?.house || 0) ? 91 : 83;
+  const q2: ChiefQuestionGuidance = {
+    id: 'deep_research_expertise',
+    question: 'How to build deep research capability & rare domain expertise in job/education?',
+    vedicBasis: `5th Lord ${lord5} (H${lord5Graha?.house || 5}) • 8th House (Deep R&D, Lord ${lord8} in H${lord8Graha?.house || 8}) • Ketu (H${ketu?.house || 7}) & Budha (H${mercury?.house || 1})`,
+    score: researchScore,
+    directAnswer: `True mastery comes from uniting the 5th House (analytical scholarship), 8th House (forensic/deep R&D), and Ketu (hyper-focused micro-precision, currently in H${ketu?.house || 7} ${ketu?.rasiName || ''}). Rather than surface-level generalist skills, your chart rewards going 10x deeper into one defensible specialization—quantitative systems, deep tech/AI, policy/regulatory mastery, or proprietary research methodologies.`,
+    actionPlan: [
+      'Block 90 uninterrupted minutes every morning (ideally before 8:00 AM, Surya/Brahma Muhurta window) strictly for deep primary research, whitepapers, or technical synthesis with zero notifications.',
+      `Channel Ketu (H${ketu?.house || 7}) and 8th Lord ${lord8} (H${lord8Graha?.house || 8}) by maintaining a structured "Second Brain" / research monograph and publishing authoritative technical teardowns or patents.`,
+      'Sit facing North or North-East (Ishanya) during study and deep problem-solving to maximize Mercury and Jupiter Digbala.',
+    ],
+    vedicRemedy: 'Chant Sankat Nashana Ganesha Stotra before starting deep study; apply a light saffron or sandalwood tilak and donate books/stationery to students on Thursdays.',
+  };
+
+  // Q3: Steady Financial Growth — 100-200 Crore Portfolio & Healthy Debt-Equity Ratio
+  const hasStrongDhana = isWealthLordStrong || isJupiterStrong || isSaturnStrong;
+  const debtHouseStress = [6, 8, 12].includes(lord2Graha?.house || 0) || [6, 8].includes(mars?.house || 0) || [6, 8].includes(rahu?.house || 0);
+  const wealthScaleScore = hasStrongDhana ? (debtHouseStress ? 82 : 91) : 78;
+  const recommendedDebtCap = debtHouseStress ? '≤ 0.25x (Strict Conservative Leverage)' : '≤ 0.35x (Low-Leverage Growth)';
+  const q3: ChiefQuestionGuidance = {
+    id: 'portfolio_100_200cr_debt_equity',
+    question: 'How to achieve steady financial stability & build a ₹100–200 Cr portfolio with a healthy debt-equity ratio?',
+    vedicBasis: `2nd Lord ${lord2} (H${lord2Graha?.house || 2}) • 11th Lord ${lord11} (H${lord11Graha?.house || 11}) • 6th Debt Lord ${lord6} (H${lord6Graha?.house || 6}) • Guru (H${jupiter?.house || 1}) & Shani (H${saturn?.house || 1})`,
+    score: wealthScaleScore,
+    directAnswer: `Scaling to ₹100–200 Crore requires shifting from linear salary savings to Shani-backed (H${saturn?.house || 1}) multi-year equity compounding paired with Guru (H${jupiter?.house || 1}) governance over capital allocation. ${debtHouseStress ? 'Because your 6th/8th debt axis carries active planetary intensity, avoid over-leveraged margin, personal guarantees, or unhedged high-interest debt.' : 'Your 6th/11th structure supports disciplined, productive asset-backed credit while keeping liquid equity dominant.'} Maintain a target Debt-to-Equity ratio of ${recommendedDebtCap}.`,
+    actionPlan: [
+      `Target Portfolio Architecture (Healthy Debt-Equity ${recommendedDebtCap}): 60–65% high-conviction compounding equity / equity ownership & IP; 20–25% cash-flowing commercial/prime real estate (low LTV ≤ 30%); 15% sovereign/AAA liquid reserves so you are never a forced seller during downturns.`,
+      'Treat cash flow from high-paying career/advisory (H10/H6) solely as fuel to acquire non-linear appreciating equity stakes, ESOPs, or scalable business equity.',
+      'Rebalance semi-annually and enforce a strict "zero lifestyle debt / zero speculative F&O leverage" rule whenever Rahu or 8th-house transits peak.',
+    ],
+    vedicRemedy: 'Recite Sri Suktam every Friday morning and light a cow-ghee lamp; donate black sesame/mustard oil on Saturdays to keep Shani compounding steady and protect against 6th/8th debt shocks.',
+  };
+
+  // Q4: High-Impact Profession
+  const highImpactScore = Math.min(95, Math.round((careerScore + dharmaScore) / 2));
+  const q4: ChiefQuestionGuidance = {
+    id: 'high_impact_profession',
+    question: 'How to establish a high-impact, influential profession?',
+    vedicBasis: `Surya (H${sun.house} ${sun.rasiName}) • Atmakaraka ${akGraha.name} (H${akGraha.house}) • 10th Lord ${lord10} (H${lord10Graha?.house || 10})`,
+    score: highImpactScore,
+    directAnswer: `High-impact authority flows through Surya (H${sun.house} in ${sun.rasiName}) and Atmakaraka ${akGraha.name} (H${akGraha.house}). Your chart does not find fulfillment in invisible routine tasks; true stature rises when you own mission-critical mandates—building scalable systems, leading cross-functional teams, advising executive boards, or shaping institutional strategy.`,
+    actionPlan: [
+      'Transition from individual contributor tasks to owning system-level outcomes, governance frameworks, or flagship enterprise initiatives.',
+      'Cultivate public intellectual authority: speak on panels, mentor junior leaders, and become the go-to escalation solver for high-stakes problems.',
+      'Face East while conducting major leadership meetings and uphold zero-compromise integrity to compound Surya and 10th-house reputation.',
+    ],
+    vedicRemedy: 'Offer Surya Arghya in a copper vessel at sunrise facing East while chanting Aditya Hridaya Stotra on Sundays; honor father figures and senior mentors.',
+  };
+
+  // Q5: Healthy, Constructive Married Life
+  const is7thAfflicted = [rahu?.house, ketu?.house, saturn?.house, mars?.house].includes(7) || [6, 8, 12].includes(lord7Graha?.house || 0);
+  const marriageScore = is7thAfflicted ? 76 : 86;
+  const q5: ChiefQuestionGuidance = {
+    id: 'healthy_constructive_marriage',
+    question: 'How to build a healthy, constructive & emotionally strong married life?',
+    vedicBasis: `7th Lord ${lord7} (H${lord7Graha?.house || 7}) • Shukra (H${venus?.house || 1} ${venus?.rasiName || ''}) • Chandra (H${moon.house} ${moon.rasiName})`,
+    score: marriageScore,
+    directAnswer: `Marital resilience relies on balancing 7th Lord ${lord7} (H${lord7Graha?.house || 7}) with Venus (${venus?.rasiName || ''}) and Moon (${moon.rasiName}). ${is7thAfflicted ? 'Planetary intensity around the 7th/8th axis means small daily stressors or external noise can escalate if left unspoken.' : 'The 7th-house signature strongly supports enduring loyalty and mutual respect.'} A constructive marriage flourishes when both partners operate as a unified private team with shared rituals, appreciation, and clear conflict-resolution rules.`,
+    actionPlan: [
+      'Institute a weekly 30-minute calm "couple alignment check-in" (handling logistics, finances, and emotional needs without interruption or blame).',
+      'Never carry unresolved work stress (H10) or external family debates into evening bedroom hours (H12/Shukra sanctuary).',
+      'Invest intentionally in shared experiences, peaceful travel (H9/H12), and joint long-term goals rather than keeping parallel schedules.',
+    ],
+    vedicRemedy: 'Keep fresh white flowers or mild natural sandalwood/rose fragrance in the bedroom; observe Friday harmony rituals and recite Uma-Maheshwara or Shiva-Parvati prayers together.',
+  };
+
+  // Q6: Stopping Interference & Influence from In-Laws
+  const has8thStress = [rahu?.house, mars?.house, saturn?.house, sun?.house, ketu?.house].includes(8) || [8, 12].includes(lord7Graha?.house || 0) || [7, 2].includes(lord8Graha?.house || 0);
+  const boundaryScore = has8thStress ? 74 : 84;
+  const q6: ChiefQuestionGuidance = {
+    id: 'stop_inlaw_interference',
+    question: 'How to stop interference and external influence from in-laws cleanly?',
+    vedicBasis: `8th House (In-Laws / Spouse Kutumba, Lord ${lord8} in H${lord8Graha?.house || 8}) • 7th Lord ${lord7} (H${lord7Graha?.house || 7}) • Rahu (H${rahu?.house || 1}) & Mangal (H${mars?.house || 1})`,
+    score: boundaryScore,
+    directAnswer: `In Jyotish, the 8th House (2nd from the 7th) governs the spouse’s parental family (in-laws), joint family politics, and hidden emotional undercurrents. ${has8thStress ? `With active planetary tension touching the 8th/7th boundary (Lord ${lord8} in H${lord8Graha?.house || 8}, Rahu in H${rahu?.house || 1}), unguarded openness invites unsolicited advice or micromanagement.` : `While 8th Lord ${lord8} in H${lord8Graha?.house || 8} shows cordial baseline intentions, clear boundaries remain essential so advice never turns into control.`} The antidote is calm, united, private boundaries—never reactive confrontation.`,
+    actionPlan: [
+      'Maintain strict "Information & Financial Privacy": neither partner shares marital disagreements, career compensation details, or major investment decisions with either set of parents before the couple finalizes them together.',
+      'Present a 100% Unified Spousal Front: politely thank elders for their wishes ("We appreciate your concern, we have already handled this together") without justifying or arguing.',
+      'Preserve independent residential/decision-making space (4th House Sukha Sthana) and establish warm, time-bounded courtesy visits rather than open-ended household involvement.',
+    ],
+    vedicRemedy: 'Keep the South-West corner of the home clean, heavy, and clutter-free (stabilizes Rahu); keep a small solid silver square in your bedroom sanctuary and chant Durga Kavach or Hanuman Chalisa on Saturdays/Tuesdays to dissolve outside interference peacefully.',
+  };
+
+  // Q7: Negative People, Conspiracies, Interference, Ill Fame & Obstacles in Job, Finances & Normal Growth
+  const has6th8th12thMalefics =
+    [6, 8, 12].includes(rahu?.house || 0) ||
+    [6, 8, 12].includes(saturn?.house || 0) ||
+    [6, 8, 12].includes(mars?.house || 0) ||
+    [6, 8, 12].includes(ketu?.house || 0);
+  const hasApayashaRisk =
+    [rahu?.house, saturn?.house, ketu?.house].includes(10) ||
+    [rahu?.house, ketu?.house].includes(1) ||
+    [6, 8, 12].includes(lord10Graha?.house || 0);
+  const protectionScore = has6th8th12thMalefics ? (hasApayashaRisk ? 74 : 82) : 87;
+
+  const q7: ChiefQuestionGuidance = {
+    id: 'hidden_enemies_conspiracies_ill_fame',
+    question:
+      'How to stop people who constantly think negatively, conspire, interfere, spread ill fame & create obstacles in job, finances & normal growth?',
+    vedicBasis: `6th Enemy Lord ${lord6} (H${lord6Graha?.house || 6}) • 8th Conspiracy/Obstruction Lord ${lord8} (H${lord8Graha?.house || 8}) • 12th Loss Lord ${lord12} (H${lord12Graha?.house || 12}) • Rahu (H${rahu?.house || 1}) & Shani (H${saturn?.house || 1})`,
+    score: protectionScore,
+    directAnswer: `In classical Jyotish, hidden enemies, office jealousy, gossip, and deliberate roadblocks stem from the 6th–8th–12th Trik axis combined with Rahu (H${rahu?.house || 1}) and Shani (H${saturn?.house || 1}). ${
+      hasApayashaRisk
+        ? `Because Rahu/Shani or the 10th lord (${lord10} in H${lord10Graha?.house || 10}) connects with sensitive reputation houses, envious peers or interfering relatives attempt to trigger Apayasha (ill fame) and slow normal career/financial momentum through misinformation.`
+        : `Your 6th Lord ${lord6} (H${lord6Graha?.house || 6}) and 10th Lord ${lord10} (H${lord10Graha?.house || 10}) grant strong natural Shatru-Hanta (enemy-defeating) resilience once you starve conspirators of information and emotional reaction.`
+    } Conspiracies only thrive on ambiguity and open vulnerability—documenting facts and operating quietly strips negative actors of power.`,
+    actionPlan: [
+      'Enforce Strict "Silent Execution Protocol" (Gupta Karma): never announce job interviews, salary negotiations, business expansions, investments, or family milestones until they are legally signed and irreversible. Rahu thrives on envy triggered by premature disclosure.',
+      'Build an Unassailable Paper Trail at Work: follow up verbal meetings with concise email summaries, copy decision-makers on key deliverables, and keep objective metrics visible so workplace detractors cannot manufacture false blame or ill fame.',
+      'Cut Negative Energetic & Social Channels: identify chronic pessimists, gossipers, and meddling outsiders; limit interactions to brief, neutral courtesy without sharing private weaknesses, financial figures, or household matters.',
+      'Separate Financial Reserves (H2/H11) & Legal Agreements: maintain written contracts, clean compliance, and independent asset custody so external interference cannot freeze normal cash flow or growth.',
+    ],
+    vedicRemedy:
+      'Recite Narasimha Kavach or Hanuman Bahuk / Bajrang Baan on Tuesdays & Saturdays to shatter hidden conspiracies and negative envy; offer Surya Arghya in copper at sunrise (shields 10th house against ill fame/Apayasha); and feed street dogs sweet rotis or black-sesame treats silently without discussing your remedies with others.',
+  };
+
+  const chiefQuestions: ChiefQuestionGuidance[] = [q1, q2, q3, q4, q5, q6, q7];
+
   return {
     seekerName,
     lagnaSign: lagnaRasiObj.sanskritName,
@@ -404,6 +569,7 @@ export function generateConciseLifeReading(
       lesson: akLessons[akGraha.name] || 'Spiritual self-mastery and integrity.',
     },
     pillars,
+    chiefQuestions,
     karmicRemedies: {
       ishtaDevata: selectedRemedy.ishta,
       beejMantra: selectedRemedy.mantra,
